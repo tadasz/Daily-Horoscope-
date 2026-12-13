@@ -6,7 +6,11 @@
   "scripts": {
     "test:api": "node --test api/tests/*.test.js",
     "test:ui": "npx playwright test",
-    "test": "npm run test:api && npm run test:ui"
+    "test": "npm run test:api && npm run test:ui",
+    "eval": "node eval/run.js",
+    "eval:dry": "node eval/run.js --dry-run",
+    "eval:report": "node eval/report.js",
+    "eval:astro": "node eval/fixtures/build-astro.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.1"

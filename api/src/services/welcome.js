@@ -311,7 +311,7 @@ export async function generateWelcomeReading(user, natalChart, currentSky) {
     try {
       const { data: reviewed } = await generateJSON({
         role: 'lt_editor',
-        system: `Esi lietuvių kalbos redaktorius. Patikrink ir ištaisyk gramatikos, linksnių, šauksmininko, prielinksnių klaidas. Grąžink VISĄ tekstą su pataisymais. Nekeisk stiliaus, turinio ar struktūros — tik kalbos klaidas. Grąžink TIK pataisytą tekstą, be komentarų.`,
+        system: `Esi lietuvių kalbos redaktorius. Gausi JSON objektą su laukais „subject“, „preheader“, „reading“ ir „technical_section“. Kiekviename lauke patikrink ir ištaisyk gramatikos, linksnių, šauksmininko ir prielinksnių klaidas, nenatūralias frazes perrašyk natūraliai lietuviškai. Nekeisk turinio, struktūros, Markdown žymėjimo ir faktų (datų, skaičių, planetų). Grąžink tą patį JSON objektą su pataisytu VISU kiekvieno lauko tekstu — be komentarų ir be papildomų laukų.`,
         user: JSON.stringify(result),
         schema: WELCOME_SCHEMA,
         effort: 'low',
