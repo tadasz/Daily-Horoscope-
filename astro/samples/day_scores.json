@@ -1,0 +1,5369 @@
+{
+  "status": "ok",
+  "year": 2027,
+  "birth_time_known": true,
+  "tz": "Europe/Vilnius",
+  "best_month": 10,
+  "worst_month": 11,
+  "year_score": 1.3,
+  "superlatives": {
+    "best_day": "2027-10-11",
+    "hardest_day": "2027-11-23",
+    "best_love_day": "2027-10-11",
+    "best_work_day": "2027-10-11",
+    "best_money_day": "2027-10-28",
+    "best_health_day": "2027-10-11"
+  },
+  "months": [
+    {
+      "month": 1,
+      "mean_score": 0.92,
+      "lucky_days": [
+        "2027-01-01",
+        "2027-01-11",
+        "2027-01-22",
+        "2027-01-25"
+      ],
+      "difficult_days": [
+        "2027-01-02",
+        "2027-01-06",
+        "2027-01-14",
+        "2027-01-26"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "health",
+      "area_means": {
+        "love": 0.35,
+        "work": 1.24,
+        "money": 0.68,
+        "health": 1.51
+      }
+    },
+    {
+      "month": 2,
+      "mean_score": -0.84,
+      "lucky_days": [
+        "2027-02-12",
+        "2027-02-14",
+        "2027-02-21",
+        "2027-02-27"
+      ],
+      "difficult_days": [
+        "2027-02-02",
+        "2027-02-06",
+        "2027-02-09",
+        "2027-02-19"
+      ],
+      "verdict": "tense",
+      "strongest_area": "health",
+      "area_means": {
+        "love": 0.05,
+        "work": -1.14,
+        "money": -2.94,
+        "health": 0.45
+      }
+    },
+    {
+      "month": 3,
+      "mean_score": -1.89,
+      "lucky_days": [
+        "2027-03-07",
+        "2027-03-11",
+        "2027-03-24",
+        "2027-03-30"
+      ],
+      "difficult_days": [
+        "2027-03-09",
+        "2027-03-17",
+        "2027-03-19",
+        "2027-03-25"
+      ],
+      "verdict": "tense",
+      "strongest_area": "love",
+      "area_means": {
+        "love": -0.72,
+        "work": -1.61,
+        "money": -1.41,
+        "health": -1.98
+      }
+    },
+    {
+      "month": 4,
+      "mean_score": -1.28,
+      "lucky_days": [
+        "2027-04-03",
+        "2027-04-07",
+        "2027-04-13",
+        "2027-04-27"
+      ],
+      "difficult_days": [
+        "2027-04-15",
+        "2027-04-18",
+        "2027-04-22",
+        "2027-04-25"
+      ],
+      "verdict": "tense",
+      "strongest_area": "love",
+      "area_means": {
+        "love": -0.59,
+        "work": -0.7,
+        "money": -0.87,
+        "health": -0.77
+      }
+    },
+    {
+      "month": 5,
+      "mean_score": 0.1,
+      "lucky_days": [
+        "2027-05-05",
+        "2027-05-11",
+        "2027-05-18",
+        "2027-05-24"
+      ],
+      "difficult_days": [
+        "2027-05-03",
+        "2027-05-13",
+        "2027-05-16",
+        "2027-05-30"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "work",
+      "area_means": {
+        "love": -0.73,
+        "work": 0.66,
+        "money": -1.1,
+        "health": 0.53
+      }
+    },
+    {
+      "month": 6,
+      "mean_score": 1.5,
+      "lucky_days": [
+        "2027-06-07",
+        "2027-06-21",
+        "2027-06-24",
+        "2027-06-28"
+      ],
+      "difficult_days": [
+        "2027-06-12",
+        "2027-06-15",
+        "2027-06-17",
+        "2027-06-19"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "health",
+      "area_means": {
+        "love": 0.93,
+        "work": 1.41,
+        "money": 1.6,
+        "health": 2.41
+      }
+    },
+    {
+      "month": 7,
+      "mean_score": 0.07,
+      "lucky_days": [
+        "2027-07-01",
+        "2027-07-07",
+        "2027-07-18",
+        "2027-07-26"
+      ],
+      "difficult_days": [
+        "2027-07-09",
+        "2027-07-16",
+        "2027-07-20",
+        "2027-07-23"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "money",
+      "area_means": {
+        "love": 0.79,
+        "work": 0.34,
+        "money": 2.23,
+        "health": -1.64
+      }
+    },
+    {
+      "month": 8,
+      "mean_score": 0.69,
+      "lucky_days": [
+        "2027-08-18",
+        "2027-08-23",
+        "2027-08-28",
+        "2027-08-31"
+      ],
+      "difficult_days": [
+        "2027-08-03",
+        "2027-08-06",
+        "2027-08-12",
+        "2027-08-20"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "work",
+      "area_means": {
+        "love": -1.04,
+        "work": 1.45,
+        "money": 1.25,
+        "health": 0.79
+      }
+    },
+    {
+      "month": 9,
+      "mean_score": 0.24,
+      "lucky_days": [
+        "2027-09-04",
+        "2027-09-06",
+        "2027-09-11",
+        "2027-09-14"
+      ],
+      "difficult_days": [
+        "2027-09-02",
+        "2027-09-16",
+        "2027-09-26",
+        "2027-09-30"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "money",
+      "area_means": {
+        "love": -0.03,
+        "work": -0.83,
+        "money": 0.84,
+        "health": -1.1
+      }
+    },
+    {
+      "month": 10,
+      "mean_score": 2.36,
+      "lucky_days": [
+        "2027-10-11",
+        "2027-10-19",
+        "2027-10-26",
+        "2027-10-28"
+      ],
+      "difficult_days": [
+        "2027-10-02",
+        "2027-10-06",
+        "2027-10-14",
+        "2027-10-23"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "money",
+      "area_means": {
+        "love": 0.59,
+        "work": 2.43,
+        "money": 3.32,
+        "health": 2.87
+      }
+    },
+    {
+      "month": 11,
+      "mean_score": -3.19,
+      "lucky_days": [
+        "2027-11-04",
+        "2027-11-08",
+        "2027-11-15",
+        "2027-11-25"
+      ],
+      "difficult_days": [
+        "2027-11-02",
+        "2027-11-10",
+        "2027-11-23",
+        "2027-11-29"
+      ],
+      "verdict": "tense",
+      "strongest_area": "love",
+      "area_means": {
+        "love": -2.37,
+        "work": -3.37,
+        "money": -2.49,
+        "health": -3.3
+      }
+    },
+    {
+      "month": 12,
+      "mean_score": -0.51,
+      "lucky_days": [
+        "2027-12-05",
+        "2027-12-22",
+        "2027-12-29",
+        "2027-12-31"
+      ],
+      "difficult_days": [
+        "2027-12-07",
+        "2027-12-17",
+        "2027-12-20",
+        "2027-12-27"
+      ],
+      "verdict": "tense",
+      "strongest_area": "love",
+      "area_means": {
+        "love": 1.28,
+        "work": -2.15,
+        "money": 0.02,
+        "health": 0.56
+      }
+    }
+  ],
+  "days": [
+    {
+      "date": "2027-01-01",
+      "score": 7.8,
+      "love": 8.3,
+      "work": 8.5,
+      "money": 9.2,
+      "health": 6.1,
+      "reasons": [
+        "moon_trine_sun",
+        "venus_conjunction_saturn",
+        "moon_trine_mercury",
+        "moon_trine_mc"
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "score": -4.7,
+      "love": -6.0,
+      "work": -1.4,
+      "money": -5.6,
+      "health": -5.5,
+      "reasons": [
+        "jupiter_sextile_mc",
+        "moon_opposition_moon",
+        "moon_square_jupiter",
+        "moon_opposition_venus"
+      ]
+    },
+    {
+      "date": "2027-01-03",
+      "score": -1.7,
+      "love": -2.7,
+      "work": -0.5,
+      "money": -5.2,
+      "health": -2.6,
+      "reasons": [
+        "moon_opposition_moon",
+        "moon_sextile_ascendant",
+        "jupiter_sextile_mc",
+        "moon_conjunction_saturn"
+      ]
+    },
+    {
+      "date": "2027-01-04",
+      "score": 1.0,
+      "love": 0.6,
+      "work": -1.6,
+      "money": 2.4,
+      "health": 0.3,
+      "reasons": [
+        "venus_sextile_ascendant",
+        "jupiter_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-01-05",
+      "score": 0.4,
+      "love": 0.1,
+      "work": -4.0,
+      "money": 4.7,
+      "health": -0.2,
+      "reasons": [
+        "venus_sextile_ascendant",
+        "moon_opposition_sun",
+        "jupiter_sextile_mc",
+        "moon_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-01-06",
+      "score": -8.1,
+      "love": -8.9,
+      "work": -7.8,
+      "money": 0.2,
+      "health": -8.5,
+      "reasons": [
+        "moon_square_ascendant",
+        "moon_opposition_sun",
+        "venus_sextile_ascendant",
+        "moon_opposition_mercury"
+      ]
+    },
+    {
+      "date": "2027-01-07",
+      "score": -0.4,
+      "love": -0.7,
+      "work": -1.8,
+      "money": 0.5,
+      "health": -0.9,
+      "reasons": [
+        "moon_trine_venus",
+        "jupiter_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-01-08",
+      "score": 3.8,
+      "love": 5.0,
+      "work": -0.2,
+      "money": -2.9,
+      "health": 4.2,
+      "reasons": [
+        "moon_trine_moon",
+        "moon_trine_ascendant",
+        "moon_sextile_saturn",
+        "jupiter_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-01-09",
+      "score": -1.2,
+      "love": -0.6,
+      "work": 1.6,
+      "money": -4.2,
+      "health": -0.8,
+      "reasons": [
+        "sun_trine_moon",
+        "jupiter_sextile_mc",
+        "moon_square_venus",
+        "new_moon"
+      ]
+    },
+    {
+      "date": "2027-01-10",
+      "score": -0.6,
+      "love": -0.6,
+      "work": 2.6,
+      "money": -1.9,
+      "health": -0.8,
+      "reasons": [
+        "sun_trine_moon",
+        "moon_square_moon",
+        "moon_trine_sun",
+        "moon_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-01-11",
+      "score": 6.2,
+      "love": 7.8,
+      "work": 7.3,
+      "money": -4.7,
+      "health": 7.0,
+      "reasons": [
+        "sun_trine_moon",
+        "moon_trine_sun",
+        "moon_trine_mercury",
+        "moon_trine_mc"
+      ]
+    },
+    {
+      "date": "2027-01-12",
+      "score": -0.4,
+      "love": -1.5,
+      "work": 0.7,
+      "money": -2.6,
+      "health": 0.7,
+      "reasons": [
+        "sun_sextile_saturn",
+        "moon_sextile_venus"
+      ]
+    },
+    {
+      "date": "2027-01-13",
+      "score": -4.6,
+      "love": -6.3,
+      "work": -1.8,
+      "money": -4.7,
+      "health": -3.9,
+      "reasons": [
+        "moon_square_sun",
+        "sun_sextile_saturn",
+        "moon_trine_saturn",
+        "moon_square_mc"
+      ]
+    },
+    {
+      "date": "2027-01-14",
+      "score": -6.3,
+      "love": -7.2,
+      "work": -6.0,
+      "money": -4.7,
+      "health": -5.8,
+      "reasons": [
+        "moon_square_mercury",
+        "moon_square_mars",
+        "sun_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-01-15",
+      "score": 2.3,
+      "love": 2.5,
+      "work": 1.9,
+      "money": 4.2,
+      "health": 3.4,
+      "reasons": [
+        "moon_sextile_sun",
+        "moon_sextile_jupiter",
+        "jupiter_sextile_sun",
+        "moon_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-01-16",
+      "score": 3.1,
+      "love": 3.4,
+      "work": 3.5,
+      "money": 5.2,
+      "health": 4.2,
+      "reasons": [
+        "moon_sextile_mercury",
+        "moon_sextile_mc",
+        "moon_sextile_mars",
+        "jupiter_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-01-17",
+      "score": 0.8,
+      "love": -4.5,
+      "work": 1.2,
+      "money": -1.3,
+      "health": 1.9,
+      "reasons": [
+        "sun_trine_ascendant",
+        "moon_opposition_saturn",
+        "jupiter_sextile_sun",
+        "moon_conjunction_moon"
+      ]
+    },
+    {
+      "date": "2027-01-18",
+      "score": 3.6,
+      "love": -1.5,
+      "work": 2.1,
+      "money": -2.2,
+      "health": 4.7,
+      "reasons": [
+        "sun_trine_ascendant",
+        "moon_trine_ascendant",
+        "jupiter_sextile_sun",
+        "moon_opposition_saturn"
+      ]
+    },
+    {
+      "date": "2027-01-19",
+      "score": 3.0,
+      "love": 0.1,
+      "work": 1.9,
+      "money": 1.4,
+      "health": 4.0,
+      "reasons": [
+        "moon_trine_jupiter",
+        "sun_trine_ascendant",
+        "jupiter_sextile_sun",
+        "moon_conjunction_sun"
+      ]
+    },
+    {
+      "date": "2027-01-20",
+      "score": 0.4,
+      "love": -0.6,
+      "work": 1.6,
+      "money": 0.1,
+      "health": 1.5,
+      "reasons": [
+        "moon_square_ascendant",
+        "jupiter_sextile_sun",
+        "moon_sextile_venus",
+        "moon_conjunction_sun"
+      ]
+    },
+    {
+      "date": "2027-01-21",
+      "score": 4.0,
+      "love": 3.6,
+      "work": 5.2,
+      "money": 0.8,
+      "health": 5.0,
+      "reasons": [
+        "jupiter_sextile_sun",
+        "moon_trine_saturn",
+        "moon_sextile_moon",
+        "moon_sextile_venus"
+      ]
+    },
+    {
+      "date": "2027-01-22",
+      "score": 6.0,
+      "love": 6.0,
+      "work": 5.8,
+      "money": 5.0,
+      "health": 4.9,
+      "reasons": [
+        "venus_sextile_jupiter",
+        "mars_trine_venus",
+        "jupiter_sextile_sun",
+        "moon_sextile_ascendant"
+      ]
+    },
+    {
+      "date": "2027-01-23",
+      "score": -1.7,
+      "love": -2.9,
+      "work": 1.8,
+      "money": 4.7,
+      "health": -2.9,
+      "reasons": [
+        "mars_trine_venus",
+        "venus_sextile_jupiter",
+        "moon_square_moon",
+        "jupiter_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-01-24",
+      "score": 7.2,
+      "love": 7.2,
+      "work": 7.2,
+      "money": 6.0,
+      "health": 7.9,
+      "reasons": [
+        "mars_trine_venus",
+        "jupiter_sextile_sun",
+        "moon_sextile_sun",
+        "moon_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-01-25",
+      "score": 7.2,
+      "love": 7.3,
+      "work": 5.0,
+      "money": 6.7,
+      "health": 7.9,
+      "reasons": [
+        "mars_trine_venus",
+        "moon_trine_moon",
+        "jupiter_sextile_sun",
+        "moon_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-01-26",
+      "score": -4.1,
+      "love": -5.9,
+      "work": -4.6,
+      "money": 4.7,
+      "health": -3.3,
+      "reasons": [
+        "mars_trine_venus",
+        "moon_square_sun",
+        "jupiter_sextile_sun",
+        "moon_square_mercury"
+      ]
+    },
+    {
+      "date": "2027-01-27",
+      "score": 4.1,
+      "love": 3.7,
+      "work": 3.3,
+      "money": 6.3,
+      "health": 5.2,
+      "reasons": [
+        "mars_trine_venus",
+        "jupiter_sextile_sun",
+        "moon_trine_jupiter",
+        "sun_square_venus"
+      ]
+    },
+    {
+      "date": "2027-01-28",
+      "score": 5.9,
+      "love": 6.0,
+      "work": 7.0,
+      "money": 8.0,
+      "health": 6.7,
+      "reasons": [
+        "mars_trine_venus",
+        "moon_trine_sun",
+        "moon_trine_mc",
+        "jupiter_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-01-29",
+      "score": 1.2,
+      "love": 2.5,
+      "work": 3.1,
+      "money": 2.7,
+      "health": 4.0,
+      "reasons": [
+        "mars_trine_venus",
+        "moon_trine_mercury",
+        "moon_trine_mars",
+        "jupiter_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-01-30",
+      "score": -3.2,
+      "love": -2.3,
+      "work": -1.0,
+      "money": -6.6,
+      "health": 0.4,
+      "reasons": [
+        "mars_trine_venus",
+        "moon_opposition_moon",
+        "jupiter_square_saturn",
+        "jupiter_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-01-31",
+      "score": -2.5,
+      "love": -1.0,
+      "work": -2.3,
+      "money": -5.1,
+      "health": 2.0,
+      "reasons": [
+        "mars_trine_venus",
+        "jupiter_square_saturn",
+        "moon_sextile_ascendant",
+        "jupiter_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-02-01",
+      "score": -5.8,
+      "love": -5.0,
+      "work": -5.1,
+      "money": -7.0,
+      "health": -2.1,
+      "reasons": [
+        "jupiter_square_saturn",
+        "venus_square_ascendant",
+        "moon_sextile_jupiter",
+        "jupiter_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-02-02",
+      "score": -9.5,
+      "love": -9.4,
+      "work": -8.9,
+      "money": -8.1,
+      "health": -9.1,
+      "reasons": [
+        "moon_square_ascendant",
+        "jupiter_square_saturn",
+        "moon_opposition_sun",
+        "moon_opposition_mc"
+      ]
+    },
+    {
+      "date": "2027-02-03",
+      "score": -6.9,
+      "love": -4.8,
+      "work": -7.9,
+      "money": -5.2,
+      "health": -4.4,
+      "reasons": [
+        "jupiter_square_saturn",
+        "moon_trine_venus",
+        "moon_opposition_mercury",
+        "moon_opposition_mars"
+      ]
+    },
+    {
+      "date": "2027-02-04",
+      "score": 0.2,
+      "love": 5.0,
+      "work": -4.0,
+      "money": -6.9,
+      "health": 4.2,
+      "reasons": [
+        "jupiter_square_saturn",
+        "moon_trine_moon",
+        "moon_trine_ascendant",
+        "moon_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-02-05",
+      "score": -3.9,
+      "love": 0.6,
+      "work": -5.1,
+      "money": -7.2,
+      "health": 0.2,
+      "reasons": [
+        "jupiter_square_saturn",
+        "moon_trine_ascendant",
+        "sun_conjunction_jupiter",
+        "moon_square_venus"
+      ]
+    },
+    {
+      "date": "2027-02-06",
+      "score": -8.7,
+      "love": -7.8,
+      "work": -7.8,
+      "money": -8.9,
+      "health": -6.7,
+      "reasons": [
+        "jupiter_square_saturn",
+        "venus_opposition_mars",
+        "moon_square_moon",
+        "sun_conjunction_jupiter"
+      ]
+    },
+    {
+      "date": "2027-02-07",
+      "score": -8.0,
+      "love": -6.1,
+      "work": -6.5,
+      "money": -9.2,
+      "health": -4.8,
+      "reasons": [
+        "venus_opposition_mars",
+        "jupiter_square_saturn",
+        "moon_trine_sun",
+        "moon_trine_mc"
+      ]
+    },
+    {
+      "date": "2027-02-08",
+      "score": -4.6,
+      "love": -3.2,
+      "work": -4.2,
+      "money": -7.3,
+      "health": -1.2,
+      "reasons": [
+        "sun_square_moon",
+        "jupiter_square_saturn",
+        "moon_trine_mercury",
+        "moon_trine_mars"
+      ]
+    },
+    {
+      "date": "2027-02-09",
+      "score": -7.6,
+      "love": -8.5,
+      "work": -6.3,
+      "money": -7.1,
+      "health": -5.8,
+      "reasons": [
+        "sun_square_moon",
+        "moon_square_sun",
+        "jupiter_square_saturn",
+        "mars_sextile_mars"
+      ]
+    },
+    {
+      "date": "2027-02-10",
+      "score": -6.6,
+      "love": -8.3,
+      "work": -7.4,
+      "money": -2.7,
+      "health": -7.1,
+      "reasons": [
+        "venus_trine_venus",
+        "mars_sextile_mars",
+        "mars_sextile_mercury",
+        "jupiter_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-02-11",
+      "score": 3.4,
+      "love": 0.8,
+      "work": -1.4,
+      "money": 2.0,
+      "health": 2.6,
+      "reasons": [
+        "venus_trine_venus",
+        "sun_square_saturn",
+        "mars_sextile_mars",
+        "mars_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-02-12",
+      "score": 6.4,
+      "love": 5.1,
+      "work": 7.4,
+      "money": 2.1,
+      "health": 8.0,
+      "reasons": [
+        "sun_trine_sun",
+        "mars_sextile_mercury",
+        "sun_square_saturn",
+        "mars_sextile_mars"
+      ]
+    },
+    {
+      "date": "2027-02-13",
+      "score": 4.3,
+      "love": 3.0,
+      "work": 4.6,
+      "money": -5.4,
+      "health": 6.5,
+      "reasons": [
+        "sun_trine_sun",
+        "mars_sextile_mercury",
+        "mars_sextile_mars",
+        "jupiter_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-02-14",
+      "score": 6.0,
+      "love": 4.8,
+      "work": 4.0,
+      "money": -3.2,
+      "health": 6.8,
+      "reasons": [
+        "moon_trine_ascendant",
+        "sun_trine_sun",
+        "sun_trine_mc",
+        "mars_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-02-15",
+      "score": 1.6,
+      "love": 3.4,
+      "work": 0.4,
+      "money": -1.7,
+      "health": 2.7,
+      "reasons": [
+        "sun_trine_mc",
+        "moon_trine_jupiter"
+      ]
+    },
+    {
+      "date": "2027-02-16",
+      "score": -0.3,
+      "love": 1.2,
+      "work": -1.1,
+      "money": -2.5,
+      "health": 0.8,
+      "reasons": [
+        "sun_trine_mc",
+        "moon_square_ascendant",
+        "moon_trine_jupiter",
+        "moon_conjunction_sun"
+      ]
+    },
+    {
+      "date": "2027-02-17",
+      "score": -0.7,
+      "love": 0.7,
+      "work": 0.4,
+      "money": -2.6,
+      "health": 0.4,
+      "reasons": [
+        "moon_sextile_venus",
+        "moon_conjunction_mercury",
+        "moon_conjunction_mars"
+      ]
+    },
+    {
+      "date": "2027-02-18",
+      "score": 2.2,
+      "love": 4.0,
+      "work": 3.4,
+      "money": -4.7,
+      "health": 3.3,
+      "reasons": [
+        "moon_trine_saturn",
+        "moon_sextile_moon",
+        "moon_sextile_ascendant"
+      ]
+    },
+    {
+      "date": "2027-02-19",
+      "score": -3.6,
+      "love": -2.9,
+      "work": -3.4,
+      "money": -4.2,
+      "health": -2.8,
+      "reasons": [
+        "venus_trine_moon",
+        "moon_square_venus",
+        "jupiter_square_moon",
+        "moon_opposition_jupiter"
+      ]
+    },
+    {
+      "date": "2027-02-20",
+      "score": -2.1,
+      "love": -1.0,
+      "work": -2.0,
+      "money": 0.2,
+      "health": -1.2,
+      "reasons": [
+        "venus_trine_moon",
+        "moon_square_moon",
+        "moon_square_saturn",
+        "moon_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-02-21",
+      "score": 6.9,
+      "love": 8.5,
+      "work": 4.4,
+      "money": 3.4,
+      "health": 7.9,
+      "reasons": [
+        "venus_trine_moon",
+        "sun_trine_mercury",
+        "moon_trine_venus",
+        "sun_trine_mars"
+      ]
+    },
+    {
+      "date": "2027-02-22",
+      "score": 4.4,
+      "love": 6.2,
+      "work": 3.0,
+      "money": -2.9,
+      "health": 3.2,
+      "reasons": [
+        "sun_trine_mercury",
+        "sun_trine_mars",
+        "moon_trine_moon",
+        "moon_square_sun"
+      ]
+    },
+    {
+      "date": "2027-02-23",
+      "score": -0.9,
+      "love": 0.5,
+      "work": 1.5,
+      "money": -2.5,
+      "health": -2.8,
+      "reasons": [
+        "sun_trine_mars",
+        "venus_sextile_saturn",
+        "sun_trine_mercury",
+        "moon_square_mercury"
+      ]
+    },
+    {
+      "date": "2027-02-24",
+      "score": 3.4,
+      "love": 5.3,
+      "work": 3.8,
+      "money": 5.6,
+      "health": 3.1,
+      "reasons": [
+        "moon_trine_sun",
+        "moon_trine_mc",
+        "moon_trine_jupiter",
+        "venus_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-02-25",
+      "score": 0.0,
+      "love": 1.5,
+      "work": 3.4,
+      "money": 1.0,
+      "health": 1.1,
+      "reasons": [
+        "moon_trine_mercury",
+        "moon_trine_mars",
+        "moon_trine_mc",
+        "jupiter_square_moon"
+      ]
+    },
+    {
+      "date": "2027-02-26",
+      "score": -1.9,
+      "love": -0.8,
+      "work": -0.4,
+      "money": -3.0,
+      "health": -0.9,
+      "reasons": [
+        "venus_trine_ascendant",
+        "moon_opposition_moon",
+        "sun_sextile_venus",
+        "jupiter_square_moon"
+      ]
+    },
+    {
+      "date": "2027-02-27",
+      "score": 5.7,
+      "love": 6.1,
+      "work": 2.1,
+      "money": 3.6,
+      "health": 6.6,
+      "reasons": [
+        "venus_trine_ascendant",
+        "sun_sextile_venus",
+        "moon_sextile_ascendant",
+        "mars_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-02-28",
+      "score": 3.1,
+      "love": 2.4,
+      "work": 1.3,
+      "money": 2.1,
+      "health": 4.2,
+      "reasons": [
+        "venus_trine_ascendant",
+        "mars_sextile_mc",
+        "sun_sextile_venus",
+        "moon_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-03-01",
+      "score": -7.0,
+      "love": -8.5,
+      "work": -4.4,
+      "money": -5.2,
+      "health": -6.6,
+      "reasons": [
+        "mars_sextile_mc",
+        "moon_square_ascendant",
+        "moon_opposition_sun",
+        "moon_opposition_mc"
+      ]
+    },
+    {
+      "date": "2027-03-02",
+      "score": -3.6,
+      "love": -6.0,
+      "work": -3.8,
+      "money": -3.6,
+      "health": -2.8,
+      "reasons": [
+        "mars_sextile_mc",
+        "moon_trine_venus",
+        "moon_opposition_mercury",
+        "moon_opposition_mars"
+      ]
+    },
+    {
+      "date": "2027-03-03",
+      "score": 1.8,
+      "love": 0.4,
+      "work": 1.4,
+      "money": -6.1,
+      "health": 2.9,
+      "reasons": [
+        "moon_trine_moon",
+        "mars_sextile_mc",
+        "moon_sextile_saturn",
+        "jupiter_square_moon"
+      ]
+    },
+    {
+      "date": "2027-03-04",
+      "score": 1.0,
+      "love": 0.1,
+      "work": 0.4,
+      "money": -6.0,
+      "health": 2.1,
+      "reasons": [
+        "moon_trine_ascendant",
+        "mars_sextile_mc",
+        "moon_sextile_saturn",
+        "jupiter_square_moon"
+      ]
+    },
+    {
+      "date": "2027-03-05",
+      "score": -3.5,
+      "love": -4.5,
+      "work": -1.6,
+      "money": -5.9,
+      "health": -2.7,
+      "reasons": [
+        "mars_sextile_mc",
+        "jupiter_square_moon",
+        "moon_square_venus",
+        "moon_conjunction_jupiter"
+      ]
+    },
+    {
+      "date": "2027-03-06",
+      "score": -2.1,
+      "love": -3.6,
+      "work": 2.3,
+      "money": -5.0,
+      "health": -1.1,
+      "reasons": [
+        "moon_trine_sun",
+        "moon_square_moon",
+        "mars_sextile_sun",
+        "moon_trine_mc"
+      ]
+    },
+    {
+      "date": "2027-03-07",
+      "score": 2.9,
+      "love": 1.5,
+      "work": 5.9,
+      "money": -5.2,
+      "health": 4.9,
+      "reasons": [
+        "mars_sextile_sun",
+        "moon_trine_mercury",
+        "moon_trine_mars",
+        "moon_sextile_venus"
+      ]
+    },
+    {
+      "date": "2027-03-08",
+      "score": -1.6,
+      "love": -4.4,
+      "work": 2.2,
+      "money": -7.1,
+      "health": 1.2,
+      "reasons": [
+        "mars_sextile_sun",
+        "moon_square_sun",
+        "moon_trine_saturn",
+        "moon_sextile_moon"
+      ]
+    },
+    {
+      "date": "2027-03-09",
+      "score": -8.1,
+      "love": -9.2,
+      "work": -5.7,
+      "money": -5.9,
+      "health": -7.0,
+      "reasons": [
+        "mars_sextile_sun",
+        "moon_square_sun",
+        "moon_square_mercury",
+        "moon_square_mc"
+      ]
+    },
+    {
+      "date": "2027-03-10",
+      "score": 4.2,
+      "love": 2.1,
+      "work": 4.0,
+      "money": -2.6,
+      "health": 5.2,
+      "reasons": [
+        "mars_sextile_sun",
+        "sun_sextile_moon",
+        "moon_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-03-11",
+      "score": 5.1,
+      "love": 6.2,
+      "work": 6.3,
+      "money": 3.8,
+      "health": 6.0,
+      "reasons": [
+        "mars_sextile_sun",
+        "sun_sextile_moon",
+        "mars_square_saturn",
+        "moon_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-03-12",
+      "score": 1.3,
+      "love": 0.5,
+      "work": 2.5,
+      "money": -0.2,
+      "health": 2.4,
+      "reasons": [
+        "mars_square_saturn",
+        "mars_sextile_sun",
+        "sun_trine_saturn",
+        "moon_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-03-13",
+      "score": -0.8,
+      "love": -1.9,
+      "work": -3.1,
+      "money": -4.4,
+      "health": 0.3,
+      "reasons": [
+        "mars_square_saturn",
+        "sun_trine_saturn",
+        "moon_trine_ascendant",
+        "mars_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-03-14",
+      "score": -5.7,
+      "love": 0.3,
+      "work": -7.4,
+      "money": -0.5,
+      "health": -7.1,
+      "reasons": [
+        "mars_square_saturn",
+        "sun_square_sun",
+        "venus_conjunction_jupiter",
+        "sun_trine_saturn"
+      ]
+    },
+    {
+      "date": "2027-03-15",
+      "score": -6.4,
+      "love": 3.3,
+      "work": -8.9,
+      "money": 4.2,
+      "health": -8.1,
+      "reasons": [
+        "mars_square_saturn",
+        "sun_square_sun",
+        "venus_conjunction_jupiter",
+        "moon_square_ascendant"
+      ]
+    },
+    {
+      "date": "2027-03-16",
+      "score": -7.3,
+      "love": 1.7,
+      "work": -8.4,
+      "money": 1.3,
+      "health": -8.2,
+      "reasons": [
+        "mars_square_saturn",
+        "venus_conjunction_jupiter",
+        "sun_square_sun",
+        "moon_square_ascendant"
+      ]
+    },
+    {
+      "date": "2027-03-17",
+      "score": -7.9,
+      "love": -2.2,
+      "work": -6.9,
+      "money": -6.7,
+      "health": -7.7,
+      "reasons": [
+        "mars_square_saturn",
+        "sun_square_mc",
+        "sun_opposition_ascendant",
+        "moon_trine_saturn"
+      ]
+    },
+    {
+      "date": "2027-03-18",
+      "score": -9.1,
+      "love": -7.1,
+      "work": -8.4,
+      "money": -7.4,
+      "health": -9.0,
+      "reasons": [
+        "mars_square_saturn",
+        "sun_opposition_ascendant",
+        "sun_square_mc",
+        "venus_square_moon"
+      ]
+    },
+    {
+      "date": "2027-03-19",
+      "score": -9.3,
+      "love": -8.9,
+      "work": -8.6,
+      "money": -7.9,
+      "health": -8.5,
+      "reasons": [
+        "venus_square_saturn",
+        "mars_square_saturn",
+        "moon_square_moon",
+        "sun_opposition_ascendant"
+      ]
+    },
+    {
+      "date": "2027-03-20",
+      "score": 0.4,
+      "love": 5.0,
+      "work": -1.0,
+      "money": -3.1,
+      "health": 5.3,
+      "reasons": [
+        "venus_square_saturn",
+        "venus_trine_sun",
+        "mars_square_saturn",
+        "moon_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-03-21",
+      "score": -0.9,
+      "love": 3.3,
+      "work": -4.3,
+      "money": 0.7,
+      "health": 2.8,
+      "reasons": [
+        "venus_trine_sun",
+        "moon_trine_moon",
+        "moon_square_sun",
+        "venus_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-03-22",
+      "score": -5.0,
+      "love": -4.7,
+      "work": -5.5,
+      "money": 4.2,
+      "health": -6.1,
+      "reasons": [
+        "venus_trine_sun",
+        "moon_square_sun",
+        "venus_trine_mc",
+        "moon_square_mercury"
+      ]
+    },
+    {
+      "date": "2027-03-23",
+      "score": -0.5,
+      "love": 0.9,
+      "work": -2.0,
+      "money": 5.6,
+      "health": -4.8,
+      "reasons": [
+        "venus_trine_mc",
+        "sun_square_mercury",
+        "moon_trine_jupiter",
+        "sun_square_mars"
+      ]
+    },
+    {
+      "date": "2027-03-24",
+      "score": 3.5,
+      "love": 5.4,
+      "work": 4.8,
+      "money": 9.3,
+      "health": -0.3,
+      "reasons": [
+        "sun_square_mercury",
+        "sun_square_mars",
+        "venus_trine_mc",
+        "moon_trine_sun"
+      ]
+    },
+    {
+      "date": "2027-03-25",
+      "score": -7.8,
+      "love": -8.0,
+      "work": -6.2,
+      "money": -4.6,
+      "health": -8.2,
+      "reasons": [
+        "sun_square_mars",
+        "sun_square_mercury",
+        "saturn_sextile_jupiter",
+        "moon_trine_mars"
+      ]
+    },
+    {
+      "date": "2027-03-26",
+      "score": -1.7,
+      "love": -0.5,
+      "work": -0.5,
+      "money": -5.2,
+      "health": -2.6,
+      "reasons": [
+        "moon_opposition_moon",
+        "moon_sextile_ascendant",
+        "saturn_sextile_jupiter",
+        "moon_conjunction_saturn"
+      ]
+    },
+    {
+      "date": "2027-03-27",
+      "score": -2.2,
+      "love": -1.1,
+      "work": -1.3,
+      "money": -2.1,
+      "health": -3.2,
+      "reasons": [
+        "saturn_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-03-28",
+      "score": 1.3,
+      "love": 3.1,
+      "work": 0.8,
+      "money": 6.5,
+      "health": -2.6,
+      "reasons": [
+        "venus_trine_mercury",
+        "moon_opposition_sun",
+        "venus_trine_mars",
+        "saturn_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-03-29",
+      "score": -2.3,
+      "love": -1.2,
+      "work": 0.4,
+      "money": 8.4,
+      "health": -6.7,
+      "reasons": [
+        "venus_trine_mercury",
+        "venus_trine_mars",
+        "moon_square_ascendant",
+        "saturn_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-03-30",
+      "score": 7.3,
+      "love": 8.6,
+      "work": 5.8,
+      "money": 8.2,
+      "health": 4.7,
+      "reasons": [
+        "venus_trine_mars",
+        "venus_trine_mercury",
+        "saturn_sextile_jupiter",
+        "moon_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-03-31",
+      "score": 5.3,
+      "love": 7.0,
+      "work": 1.2,
+      "money": -1.3,
+      "health": 4.2,
+      "reasons": [
+        "moon_trine_moon",
+        "moon_trine_ascendant",
+        "saturn_sextile_jupiter",
+        "moon_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-04-01",
+      "score": -0.6,
+      "love": 0.9,
+      "work": 1.5,
+      "money": 0.2,
+      "health": -2.2,
+      "reasons": [
+        "saturn_sextile_jupiter",
+        "venus_sextile_venus",
+        "moon_square_venus"
+      ]
+    },
+    {
+      "date": "2027-04-02",
+      "score": -0.2,
+      "love": 1.3,
+      "work": 3.0,
+      "money": 3.9,
+      "health": -1.7,
+      "reasons": [
+        "venus_sextile_venus",
+        "moon_trine_sun",
+        "moon_square_moon",
+        "saturn_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-04-03",
+      "score": 7.5,
+      "love": 8.7,
+      "work": 8.3,
+      "money": 1.3,
+      "health": 7.1,
+      "reasons": [
+        "moon_trine_sun",
+        "moon_trine_mercury",
+        "moon_trine_mc",
+        "moon_trine_mars"
+      ]
+    },
+    {
+      "date": "2027-04-04",
+      "score": 1.3,
+      "love": 3.0,
+      "work": 2.5,
+      "money": 0.4,
+      "health": 0.2,
+      "reasons": [
+        "saturn_sextile_jupiter",
+        "moon_sextile_moon",
+        "moon_sextile_venus"
+      ]
+    },
+    {
+      "date": "2027-04-05",
+      "score": -4.9,
+      "love": -4.6,
+      "work": -2.2,
+      "money": -0.4,
+      "health": -5.8,
+      "reasons": [
+        "moon_square_sun",
+        "moon_trine_saturn",
+        "moon_square_mc",
+        "moon_opposition_ascendant"
+      ]
+    },
+    {
+      "date": "2027-04-06",
+      "score": -3.6,
+      "love": -2.9,
+      "work": -3.8,
+      "money": 2.3,
+      "health": -4.4,
+      "reasons": [
+        "sun_sextile_jupiter",
+        "moon_square_mercury",
+        "moon_square_mars",
+        "saturn_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-04-07",
+      "score": 4.7,
+      "love": 6.5,
+      "work": 4.6,
+      "money": 6.9,
+      "health": 4.4,
+      "reasons": [
+        "sun_sextile_jupiter",
+        "moon_sextile_sun",
+        "moon_sextile_mc",
+        "moon_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-04-08",
+      "score": 0.7,
+      "love": 3.2,
+      "work": 1.7,
+      "money": 3.0,
+      "health": 1.1,
+      "reasons": [
+        "moon_sextile_mercury",
+        "moon_sextile_mars",
+        "saturn_sextile_jupiter",
+        "moon_conjunction_venus"
+      ]
+    },
+    {
+      "date": "2027-04-09",
+      "score": -3.9,
+      "love": -3.3,
+      "work": -5.1,
+      "money": -4.4,
+      "health": -3.2,
+      "reasons": [
+        "moon_opposition_saturn",
+        "moon_trine_ascendant",
+        "moon_conjunction_moon",
+        "moon_square_jupiter"
+      ]
+    },
+    {
+      "date": "2027-04-10",
+      "score": -1.3,
+      "love": 0.0,
+      "work": -3.4,
+      "money": -4.7,
+      "health": -0.3,
+      "reasons": [
+        "moon_trine_ascendant"
+      ]
+    },
+    {
+      "date": "2027-04-11",
+      "score": 2.9,
+      "love": 4.7,
+      "work": 1.8,
+      "money": 3.5,
+      "health": 4.0,
+      "reasons": [
+        "venus_sextile_moon",
+        "moon_trine_jupiter",
+        "moon_conjunction_sun"
+      ]
+    },
+    {
+      "date": "2027-04-12",
+      "score": 1.9,
+      "love": 3.7,
+      "work": 3.2,
+      "money": 2.4,
+      "health": 3.0,
+      "reasons": [
+        "venus_sextile_moon",
+        "moon_square_ascendant",
+        "moon_sextile_venus",
+        "moon_conjunction_sun"
+      ]
+    },
+    {
+      "date": "2027-04-13",
+      "score": 4.6,
+      "love": 6.6,
+      "work": 5.8,
+      "money": 5.1,
+      "health": 5.5,
+      "reasons": [
+        "venus_trine_saturn",
+        "mars_square_saturn",
+        "moon_trine_saturn",
+        "sun_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-04-14",
+      "score": 3.0,
+      "love": 4.7,
+      "work": 4.3,
+      "money": 3.3,
+      "health": 4.1,
+      "reasons": [
+        "venus_trine_saturn",
+        "sun_sextile_sun",
+        "mars_square_saturn",
+        "moon_trine_saturn"
+      ]
+    },
+    {
+      "date": "2027-04-15",
+      "score": -7.3,
+      "love": -7.0,
+      "work": -3.9,
+      "money": -3.4,
+      "health": -7.0,
+      "reasons": [
+        "mars_square_saturn",
+        "moon_square_moon",
+        "sun_sextile_sun",
+        "venus_trine_saturn"
+      ]
+    },
+    {
+      "date": "2027-04-16",
+      "score": -5.0,
+      "love": -3.4,
+      "work": -2.6,
+      "money": -5.0,
+      "health": -4.3,
+      "reasons": [
+        "mars_square_saturn",
+        "sun_sextile_mc",
+        "moon_square_saturn",
+        "moon_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-04-17",
+      "score": -2.3,
+      "love": 0.6,
+      "work": -4.4,
+      "money": -2.4,
+      "health": -1.4,
+      "reasons": [
+        "mars_square_saturn",
+        "sun_sextile_mc",
+        "moon_trine_venus",
+        "moon_trine_moon"
+      ]
+    },
+    {
+      "date": "2027-04-18",
+      "score": -8.5,
+      "love": -7.5,
+      "work": -9.1,
+      "money": -6.2,
+      "health": -8.3,
+      "reasons": [
+        "mars_square_saturn",
+        "moon_trine_moon",
+        "moon_square_sun",
+        "moon_square_mc"
+      ]
+    },
+    {
+      "date": "2027-04-19",
+      "score": -8.5,
+      "love": -6.5,
+      "work": -8.8,
+      "money": -3.4,
+      "health": -8.3,
+      "reasons": [
+        "mars_square_saturn",
+        "moon_square_mercury",
+        "moon_square_mars",
+        "moon_trine_jupiter"
+      ]
+    },
+    {
+      "date": "2027-04-20",
+      "score": -1.0,
+      "love": 5.1,
+      "work": -2.5,
+      "money": 5.3,
+      "health": 0.0,
+      "reasons": [
+        "mars_square_saturn",
+        "moon_trine_sun",
+        "moon_trine_mc",
+        "moon_trine_jupiter"
+      ]
+    },
+    {
+      "date": "2027-04-21",
+      "score": -4.5,
+      "love": 1.3,
+      "work": -2.7,
+      "money": 0.7,
+      "health": -3.2,
+      "reasons": [
+        "mars_square_saturn",
+        "moon_trine_mercury",
+        "moon_trine_mars",
+        "moon_opposition_venus"
+      ]
+    },
+    {
+      "date": "2027-04-22",
+      "score": -8.2,
+      "love": -8.1,
+      "work": -6.7,
+      "money": -9.2,
+      "health": -7.5,
+      "reasons": [
+        "mars_square_saturn",
+        "venus_square_mars",
+        "mars_sextile_sun",
+        "moon_opposition_moon"
+      ]
+    },
+    {
+      "date": "2027-04-23",
+      "score": -3.9,
+      "love": -6.7,
+      "work": -5.1,
+      "money": -6.5,
+      "health": -1.4,
+      "reasons": [
+        "venus_square_mars",
+        "mars_square_saturn",
+        "mars_sextile_sun",
+        "sun_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-04-24",
+      "score": -0.9,
+      "love": -5.7,
+      "work": -1.6,
+      "money": -1.6,
+      "health": 1.2,
+      "reasons": [
+        "mars_sextile_sun",
+        "venus_square_mars",
+        "sun_sextile_mercury",
+        "sun_sextile_mars"
+      ]
+    },
+    {
+      "date": "2027-04-25",
+      "score": -5.9,
+      "love": -9.1,
+      "work": -3.1,
+      "money": -0.1,
+      "health": -5.4,
+      "reasons": [
+        "mars_sextile_sun",
+        "moon_square_ascendant",
+        "moon_opposition_sun",
+        "sun_sextile_mars"
+      ]
+    },
+    {
+      "date": "2027-04-26",
+      "score": -1.5,
+      "love": -4.8,
+      "work": -3.0,
+      "money": -1.7,
+      "health": -0.5,
+      "reasons": [
+        "mars_sextile_sun",
+        "moon_trine_venus",
+        "moon_opposition_mercury",
+        "moon_opposition_mars"
+      ]
+    },
+    {
+      "date": "2027-04-27",
+      "score": 5.6,
+      "love": 4.3,
+      "work": 2.4,
+      "money": -4.7,
+      "health": 6.5,
+      "reasons": [
+        "mars_sextile_sun",
+        "moon_trine_moon",
+        "moon_trine_ascendant",
+        "moon_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-04-28",
+      "score": 2.3,
+      "love": 0.4,
+      "work": 1.5,
+      "money": -4.3,
+      "health": 3.4,
+      "reasons": [
+        "mars_sextile_sun",
+        "moon_trine_ascendant",
+        "sun_conjunction_venus",
+        "moon_square_venus"
+      ]
+    },
+    {
+      "date": "2027-04-29",
+      "score": -2.9,
+      "love": -4.8,
+      "work": 1.1,
+      "money": -2.9,
+      "health": -2.0,
+      "reasons": [
+        "moon_square_moon",
+        "mars_sextile_sun",
+        "sun_conjunction_venus",
+        "moon_conjunction_jupiter"
+      ]
+    },
+    {
+      "date": "2027-04-30",
+      "score": 2.1,
+      "love": 1.6,
+      "work": 5.4,
+      "money": -3.6,
+      "health": 3.3,
+      "reasons": [
+        "moon_trine_sun",
+        "moon_trine_mc",
+        "moon_square_saturn",
+        "moon_square_moon"
+      ]
+    },
+    {
+      "date": "2027-05-01",
+      "score": 3.6,
+      "love": 3.9,
+      "work": 4.9,
+      "money": -2.6,
+      "health": 4.7,
+      "reasons": [
+        "moon_trine_mercury",
+        "moon_trine_mars",
+        "mars_sextile_mc",
+        "moon_sextile_venus"
+      ]
+    },
+    {
+      "date": "2027-05-02",
+      "score": -4.7,
+      "love": -6.2,
+      "work": -2.0,
+      "money": -4.7,
+      "health": -4.0,
+      "reasons": [
+        "moon_square_sun",
+        "moon_trine_saturn",
+        "moon_square_mc",
+        "moon_opposition_ascendant"
+      ]
+    },
+    {
+      "date": "2027-05-03",
+      "score": -6.4,
+      "love": -7.9,
+      "work": -6.4,
+      "money": -1.1,
+      "health": -7.5,
+      "reasons": [
+        "venus_sextile_jupiter",
+        "mars_sextile_mc",
+        "moon_square_mercury",
+        "moon_square_mars"
+      ]
+    },
+    {
+      "date": "2027-05-04",
+      "score": 4.8,
+      "love": 3.9,
+      "work": 1.9,
+      "money": 3.9,
+      "health": 3.4,
+      "reasons": [
+        "mars_sextile_mc",
+        "venus_sextile_jupiter",
+        "moon_sextile_sun",
+        "moon_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-05-05",
+      "score": 5.8,
+      "love": 5.1,
+      "work": 6.5,
+      "money": 5.3,
+      "health": 6.7,
+      "reasons": [
+        "mars_sextile_mc",
+        "moon_sextile_sun",
+        "moon_sextile_mercury",
+        "moon_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-05-06",
+      "score": -2.3,
+      "love": -3.4,
+      "work": -2.6,
+      "money": -4.4,
+      "health": -1.3,
+      "reasons": [
+        "mars_sextile_mc",
+        "moon_opposition_saturn",
+        "moon_conjunction_moon",
+        "moon_square_jupiter"
+      ]
+    },
+    {
+      "date": "2027-05-07",
+      "score": -2.8,
+      "love": -2.2,
+      "work": -4.3,
+      "money": -6.1,
+      "health": -1.2,
+      "reasons": [
+        "moon_trine_ascendant",
+        "mars_sextile_mc",
+        "moon_opposition_saturn",
+        "sun_square_jupiter"
+      ]
+    },
+    {
+      "date": "2027-05-08",
+      "score": -1.3,
+      "love": -0.7,
+      "work": -2.8,
+      "money": -3.3,
+      "health": -0.2,
+      "reasons": [
+        "moon_trine_jupiter",
+        "mars_sextile_mc",
+        "sun_square_jupiter"
+      ]
+    },
+    {
+      "date": "2027-05-09",
+      "score": 0.9,
+      "love": 2.6,
+      "work": 2.1,
+      "money": 0.8,
+      "health": 2.0,
+      "reasons": [
+        "venus_sextile_sun",
+        "moon_square_ascendant",
+        "moon_conjunction_sun",
+        "sun_conjunction_moon"
+      ]
+    },
+    {
+      "date": "2027-05-10",
+      "score": 5.2,
+      "love": 6.9,
+      "work": 6.3,
+      "money": 4.8,
+      "health": 6.1,
+      "reasons": [
+        "venus_sextile_sun",
+        "sun_conjunction_moon",
+        "moon_sextile_venus",
+        "moon_sextile_moon"
+      ]
+    },
+    {
+      "date": "2027-05-11",
+      "score": 6.8,
+      "love": 8.2,
+      "work": 7.7,
+      "money": 3.7,
+      "health": 6.2,
+      "reasons": [
+        "venus_sextile_mc",
+        "moon_trine_saturn",
+        "venus_sextile_sun",
+        "moon_sextile_moon"
+      ]
+    },
+    {
+      "date": "2027-05-12",
+      "score": -4.3,
+      "love": -1.9,
+      "work": -2.1,
+      "money": -3.1,
+      "health": -5.9,
+      "reasons": [
+        "venus_sextile_mc",
+        "sun_opposition_saturn",
+        "moon_square_venus",
+        "moon_opposition_jupiter"
+      ]
+    },
+    {
+      "date": "2027-05-13",
+      "score": -6.3,
+      "love": -3.7,
+      "work": -3.1,
+      "money": -3.2,
+      "health": -6.8,
+      "reasons": [
+        "moon_square_moon",
+        "sun_opposition_saturn",
+        "moon_square_saturn",
+        "moon_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-05-14",
+      "score": -1.2,
+      "love": 3.1,
+      "work": -2.7,
+      "money": -1.7,
+      "health": -0.1,
+      "reasons": [
+        "sun_opposition_saturn",
+        "moon_trine_venus",
+        "moon_sextile_mercury",
+        "moon_sextile_mars"
+      ]
+    },
+    {
+      "date": "2027-05-15",
+      "score": -3.6,
+      "love": -2.9,
+      "work": -6.4,
+      "money": -4.7,
+      "health": -2.7,
+      "reasons": [
+        "moon_trine_moon",
+        "moon_square_sun",
+        "moon_square_mc",
+        "moon_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-05-16",
+      "score": -7.1,
+      "love": -7.2,
+      "work": -7.0,
+      "money": -4.7,
+      "health": -6.7,
+      "reasons": [
+        "moon_square_mercury",
+        "moon_square_mars"
+      ]
+    },
+    {
+      "date": "2027-05-17",
+      "score": 7.8,
+      "love": 8.1,
+      "work": 7.7,
+      "money": 8.5,
+      "health": 7.2,
+      "reasons": [
+        "moon_trine_sun",
+        "venus_sextile_mercury",
+        "sun_trine_ascendant",
+        "venus_sextile_mars"
+      ]
+    },
+    {
+      "date": "2027-05-18",
+      "score": 8.2,
+      "love": 7.7,
+      "work": 9.1,
+      "money": 8.2,
+      "health": 7.6,
+      "reasons": [
+        "sun_trine_ascendant",
+        "venus_sextile_mercury",
+        "venus_sextile_mars",
+        "moon_trine_mercury"
+      ]
+    },
+    {
+      "date": "2027-05-19",
+      "score": -2.5,
+      "love": -5.7,
+      "work": 3.4,
+      "money": -7.4,
+      "health": -1.6,
+      "reasons": [
+        "sun_trine_ascendant",
+        "moon_opposition_moon",
+        "venus_sextile_mars",
+        "moon_square_jupiter"
+      ]
+    },
+    {
+      "date": "2027-05-20",
+      "score": -2.2,
+      "love": -1.1,
+      "work": -2.4,
+      "money": -5.7,
+      "health": -1.2,
+      "reasons": [
+        "moon_sextile_ascendant",
+        "jupiter_square_moon",
+        "moon_conjunction_saturn"
+      ]
+    },
+    {
+      "date": "2027-05-21",
+      "score": 1.6,
+      "love": 2.1,
+      "work": -1.5,
+      "money": 1.7,
+      "health": -0.8,
+      "reasons": [
+        "venus_conjunction_venus",
+        "mars_sextile_mercury",
+        "moon_sextile_jupiter",
+        "jupiter_square_moon"
+      ]
+    },
+    {
+      "date": "2027-05-22",
+      "score": -2.2,
+      "love": -5.7,
+      "work": -3.1,
+      "money": 1.6,
+      "health": -5.1,
+      "reasons": [
+        "venus_conjunction_venus",
+        "moon_square_ascendant",
+        "mars_sextile_mercury",
+        "moon_opposition_sun"
+      ]
+    },
+    {
+      "date": "2027-05-23",
+      "score": -1.0,
+      "love": -5.9,
+      "work": -1.1,
+      "money": -3.4,
+      "health": 0.1,
+      "reasons": [
+        "mars_sextile_mercury",
+        "mars_sextile_mars",
+        "moon_trine_venus",
+        "moon_opposition_mercury"
+      ]
+    },
+    {
+      "date": "2027-05-24",
+      "score": 6.2,
+      "love": 0.3,
+      "work": 6.3,
+      "money": -4.3,
+      "health": 7.0,
+      "reasons": [
+        "mars_sextile_mercury",
+        "mars_sextile_mars",
+        "moon_trine_moon",
+        "saturn_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-05-25",
+      "score": 5.6,
+      "love": 0.0,
+      "work": 5.8,
+      "money": -4.2,
+      "health": 6.5,
+      "reasons": [
+        "mars_sextile_mars",
+        "moon_trine_ascendant",
+        "mars_sextile_mercury",
+        "saturn_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-05-26",
+      "score": 0.7,
+      "love": -4.9,
+      "work": 3.5,
+      "money": -4.1,
+      "health": 1.8,
+      "reasons": [
+        "mars_sextile_mars",
+        "saturn_sextile_sun",
+        "mars_sextile_mercury",
+        "jupiter_square_moon"
+      ]
+    },
+    {
+      "date": "2027-05-27",
+      "score": -1.7,
+      "love": -4.9,
+      "work": 3.9,
+      "money": -3.9,
+      "health": 0.1,
+      "reasons": [
+        "moon_trine_sun",
+        "moon_square_moon",
+        "moon_trine_mc",
+        "moon_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-05-28",
+      "score": 1.2,
+      "love": 0.1,
+      "work": 5.4,
+      "money": -3.8,
+      "health": 3.9,
+      "reasons": [
+        "saturn_sextile_sun",
+        "moon_trine_mercury",
+        "moon_trine_mars",
+        "venus_square_jupiter"
+      ]
+    },
+    {
+      "date": "2027-05-29",
+      "score": -1.8,
+      "love": -3.6,
+      "work": 2.4,
+      "money": -5.2,
+      "health": 0.7,
+      "reasons": [
+        "saturn_sextile_sun",
+        "moon_trine_saturn",
+        "moon_sextile_moon",
+        "moon_square_sun"
+      ]
+    },
+    {
+      "date": "2027-05-30",
+      "score": -7.0,
+      "love": -8.4,
+      "work": -7.2,
+      "money": 2.8,
+      "health": -6.7,
+      "reasons": [
+        "venus_conjunction_moon",
+        "moon_square_sun",
+        "saturn_sextile_sun",
+        "moon_square_mercury"
+      ]
+    },
+    {
+      "date": "2027-05-31",
+      "score": 3.0,
+      "love": 1.8,
+      "work": -1.6,
+      "money": 6.2,
+      "health": 4.1,
+      "reasons": [
+        "venus_conjunction_moon",
+        "saturn_sextile_sun",
+        "moon_sextile_jupiter",
+        "jupiter_square_moon"
+      ]
+    },
+    {
+      "date": "2027-06-01",
+      "score": 4.5,
+      "love": 3.5,
+      "work": 4.1,
+      "money": 6.7,
+      "health": 6.8,
+      "reasons": [
+        "venus_conjunction_moon",
+        "saturn_sextile_sun",
+        "mars_trine_venus",
+        "moon_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-06-02",
+      "score": 1.5,
+      "love": -0.5,
+      "work": 3.6,
+      "money": 3.2,
+      "health": 5.5,
+      "reasons": [
+        "mars_trine_venus",
+        "venus_opposition_saturn",
+        "saturn_sextile_sun",
+        "moon_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-06-03",
+      "score": 1.2,
+      "love": -1.0,
+      "work": 0.0,
+      "money": 1.2,
+      "health": 4.7,
+      "reasons": [
+        "mars_trine_venus",
+        "saturn_sextile_sun",
+        "moon_trine_ascendant",
+        "venus_opposition_saturn"
+      ]
+    },
+    {
+      "date": "2027-06-04",
+      "score": 2.7,
+      "love": 1.0,
+      "work": 4.7,
+      "money": 4.6,
+      "health": 3.8,
+      "reasons": [
+        "mars_trine_venus",
+        "saturn_sextile_sun",
+        "jupiter_square_moon"
+      ]
+    },
+    {
+      "date": "2027-06-05",
+      "score": 5.7,
+      "love": 5.8,
+      "work": 3.0,
+      "money": 8.5,
+      "health": 7.0,
+      "reasons": [
+        "mars_trine_venus",
+        "venus_trine_ascendant",
+        "saturn_sextile_sun",
+        "moon_square_ascendant"
+      ]
+    },
+    {
+      "date": "2027-06-06",
+      "score": 8.3,
+      "love": 7.7,
+      "work": 7.0,
+      "money": 9.2,
+      "health": 8.8,
+      "reasons": [
+        "venus_trine_ascendant",
+        "saturn_sextile_sun",
+        "mars_trine_venus",
+        "sun_trine_jupiter"
+      ]
+    },
+    {
+      "date": "2027-06-07",
+      "score": 8.5,
+      "love": 7.3,
+      "work": 7.8,
+      "money": 7.6,
+      "health": 8.9,
+      "reasons": [
+        "venus_trine_ascendant",
+        "sun_trine_jupiter",
+        "saturn_sextile_sun",
+        "moon_trine_saturn"
+      ]
+    },
+    {
+      "date": "2027-06-08",
+      "score": 0.7,
+      "love": -4.3,
+      "work": 2.9,
+      "money": 2.0,
+      "health": 1.8,
+      "reasons": [
+        "sun_trine_jupiter",
+        "saturn_sextile_sun",
+        "moon_square_venus"
+      ]
+    },
+    {
+      "date": "2027-06-09",
+      "score": -3.9,
+      "love": -5.5,
+      "work": 0.6,
+      "money": -2.6,
+      "health": -3.1,
+      "reasons": [
+        "moon_square_moon",
+        "saturn_sextile_sun",
+        "moon_square_saturn",
+        "moon_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-06-10",
+      "score": 2.6,
+      "love": 4.0,
+      "work": 1.5,
+      "money": -1.0,
+      "health": 5.2,
+      "reasons": [
+        "moon_trine_venus",
+        "saturn_sextile_sun",
+        "jupiter_square_saturn",
+        "moon_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-06-11",
+      "score": -4.1,
+      "love": -3.6,
+      "work": -6.0,
+      "money": -4.6,
+      "health": -1.3,
+      "reasons": [
+        "moon_trine_moon",
+        "moon_square_sun",
+        "saturn_sextile_sun",
+        "jupiter_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-06-12",
+      "score": -7.8,
+      "love": -7.8,
+      "work": -8.2,
+      "money": -5.0,
+      "health": -6.3,
+      "reasons": [
+        "moon_square_mercury",
+        "moon_square_mc",
+        "moon_square_mars",
+        "jupiter_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-06-13",
+      "score": -1.1,
+      "love": 1.1,
+      "work": -2.6,
+      "money": -0.6,
+      "health": 2.5,
+      "reasons": [
+        "jupiter_square_saturn",
+        "moon_trine_jupiter",
+        "saturn_sextile_sun",
+        "moon_trine_sun"
+      ]
+    },
+    {
+      "date": "2027-06-14",
+      "score": 5.2,
+      "love": 6.9,
+      "work": 6.3,
+      "money": 6.5,
+      "health": 7.6,
+      "reasons": [
+        "moon_trine_sun",
+        "jupiter_square_saturn",
+        "moon_trine_mercury",
+        "moon_trine_mc"
+      ]
+    },
+    {
+      "date": "2027-06-15",
+      "score": -6.8,
+      "love": -6.1,
+      "work": -4.6,
+      "money": -8.8,
+      "health": -4.2,
+      "reasons": [
+        "jupiter_square_saturn",
+        "sun_conjunction_sun",
+        "moon_opposition_moon",
+        "moon_square_jupiter"
+      ]
+    },
+    {
+      "date": "2027-06-16",
+      "score": -4.9,
+      "love": -2.7,
+      "work": -4.2,
+      "money": -8.7,
+      "health": -1.1,
+      "reasons": [
+        "jupiter_square_saturn",
+        "moon_opposition_moon",
+        "moon_sextile_ascendant",
+        "sun_conjunction_sun"
+      ]
+    },
+    {
+      "date": "2027-06-17",
+      "score": -5.5,
+      "love": -3.4,
+      "work": -5.2,
+      "money": -7.5,
+      "health": -2.0,
+      "reasons": [
+        "jupiter_square_saturn",
+        "sun_conjunction_mc"
+      ]
+    },
+    {
+      "date": "2027-06-18",
+      "score": -8.2,
+      "love": -5.2,
+      "work": -8.8,
+      "money": -6.1,
+      "health": -6.6,
+      "reasons": [
+        "sun_square_ascendant",
+        "jupiter_square_saturn",
+        "moon_opposition_sun",
+        "moon_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-06-19",
+      "score": -9.4,
+      "love": -8.7,
+      "work": -9.3,
+      "money": -4.3,
+      "health": -9.1,
+      "reasons": [
+        "sun_square_ascendant",
+        "moon_square_ascendant",
+        "jupiter_square_saturn",
+        "moon_opposition_mercury"
+      ]
+    },
+    {
+      "date": "2027-06-20",
+      "score": -1.3,
+      "love": 2.5,
+      "work": -5.2,
+      "money": -0.8,
+      "health": 0.8,
+      "reasons": [
+        "moon_trine_moon",
+        "sun_square_ascendant",
+        "jupiter_square_saturn",
+        "moon_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-06-21",
+      "score": 6.4,
+      "love": 7.3,
+      "work": -0.4,
+      "money": 1.3,
+      "health": 5.7,
+      "reasons": [
+        "venus_trine_jupiter",
+        "moon_trine_moon",
+        "moon_trine_ascendant",
+        "jupiter_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-06-22",
+      "score": 0.9,
+      "love": 0.4,
+      "work": -1.5,
+      "money": 2.3,
+      "health": -2.1,
+      "reasons": [
+        "venus_trine_jupiter",
+        "jupiter_sextile_sun",
+        "jupiter_square_saturn",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-06-23",
+      "score": 1.1,
+      "love": -1.9,
+      "work": 1.6,
+      "money": 5.4,
+      "health": -2.3,
+      "reasons": [
+        "moon_trine_sun",
+        "moon_square_moon",
+        "venus_trine_jupiter",
+        "moon_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-06-24",
+      "score": 8.0,
+      "love": 6.4,
+      "work": 8.7,
+      "money": 1.3,
+      "health": 7.9,
+      "reasons": [
+        "jupiter_sextile_sun",
+        "moon_trine_mercury",
+        "moon_trine_mc",
+        "moon_trine_mars"
+      ]
+    },
+    {
+      "date": "2027-06-25",
+      "score": 7.9,
+      "love": 4.9,
+      "work": 8.6,
+      "money": 4.0,
+      "health": 7.7,
+      "reasons": [
+        "mars_trine_moon",
+        "jupiter_sextile_sun",
+        "saturn_sextile_mc",
+        "moon_sextile_venus"
+      ]
+    },
+    {
+      "date": "2027-06-26",
+      "score": 5.2,
+      "love": -0.3,
+      "work": 7.6,
+      "money": 2.0,
+      "health": 4.6,
+      "reasons": [
+        "mars_trine_moon",
+        "moon_square_sun",
+        "jupiter_sextile_sun",
+        "moon_trine_saturn"
+      ]
+    },
+    {
+      "date": "2027-06-27",
+      "score": 4.8,
+      "love": 2.2,
+      "work": 6.0,
+      "money": 6.1,
+      "health": 4.2,
+      "reasons": [
+        "mars_trine_moon",
+        "venus_conjunction_sun",
+        "jupiter_sextile_sun",
+        "moon_square_mercury"
+      ]
+    },
+    {
+      "date": "2027-06-28",
+      "score": 9.1,
+      "love": 8.9,
+      "work": 9.2,
+      "money": 9.4,
+      "health": 9.0,
+      "reasons": [
+        "venus_conjunction_sun",
+        "mars_trine_moon",
+        "jupiter_sextile_sun",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-06-29",
+      "score": 8.9,
+      "love": 8.7,
+      "work": 9.2,
+      "money": 9.7,
+      "health": 7.9,
+      "reasons": [
+        "venus_conjunction_sun",
+        "venus_conjunction_mc",
+        "saturn_sextile_mc",
+        "jupiter_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-06-30",
+      "score": 4.9,
+      "love": 0.4,
+      "work": 6.0,
+      "money": 6.9,
+      "health": -0.1,
+      "reasons": [
+        "venus_conjunction_mc",
+        "sun_sextile_venus",
+        "saturn_sextile_mc",
+        "mars_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-07-01",
+      "score": 6.5,
+      "love": 2.3,
+      "work": 5.7,
+      "money": 4.8,
+      "health": 3.4,
+      "reasons": [
+        "mars_sextile_saturn",
+        "venus_conjunction_mc",
+        "moon_trine_ascendant",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-07-02",
+      "score": 3.4,
+      "love": -1.1,
+      "work": 2.4,
+      "money": 0.4,
+      "health": 2.1,
+      "reasons": [
+        "mars_sextile_saturn",
+        "saturn_sextile_mc",
+        "moon_trine_jupiter",
+        "venus_square_ascendant"
+      ]
+    },
+    {
+      "date": "2027-07-03",
+      "score": -0.5,
+      "love": -0.5,
+      "work": 0.5,
+      "money": 0.8,
+      "health": -2.2,
+      "reasons": [
+        "mars_square_sun",
+        "moon_square_ascendant",
+        "mars_sextile_saturn",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-07-04",
+      "score": 1.7,
+      "love": 3.6,
+      "work": 3.0,
+      "money": 2.9,
+      "health": -1.1,
+      "reasons": [
+        "mars_square_sun",
+        "saturn_sextile_mc",
+        "moon_trine_saturn",
+        "moon_sextile_moon"
+      ]
+    },
+    {
+      "date": "2027-07-05",
+      "score": 2.8,
+      "love": 6.7,
+      "work": 5.4,
+      "money": 7.2,
+      "health": -3.0,
+      "reasons": [
+        "mars_square_sun",
+        "venus_conjunction_mercury",
+        "venus_conjunction_mars",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-07-06",
+      "score": -1.6,
+      "love": -0.0,
+      "work": 4.1,
+      "money": 7.9,
+      "health": -7.3,
+      "reasons": [
+        "mars_square_sun",
+        "venus_conjunction_mercury",
+        "venus_conjunction_mars",
+        "moon_square_moon"
+      ]
+    },
+    {
+      "date": "2027-07-07",
+      "score": 7.3,
+      "love": 8.0,
+      "work": 7.4,
+      "money": 8.1,
+      "health": 3.9,
+      "reasons": [
+        "venus_conjunction_mars",
+        "mars_square_mc",
+        "saturn_sextile_mc",
+        "venus_conjunction_mercury"
+      ]
+    },
+    {
+      "date": "2027-07-08",
+      "score": 2.8,
+      "love": 4.2,
+      "work": -1.5,
+      "money": 4.4,
+      "health": -0.5,
+      "reasons": [
+        "mars_square_mc",
+        "moon_trine_moon",
+        "moon_trine_venus",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-07-09",
+      "score": -8.3,
+      "love": -7.1,
+      "work": -8.7,
+      "money": 4.9,
+      "health": -9.6,
+      "reasons": [
+        "mars_square_mc",
+        "mars_conjunction_ascendant",
+        "moon_square_sun",
+        "venus_sextile_venus"
+      ]
+    },
+    {
+      "date": "2027-07-10",
+      "score": -3.0,
+      "love": 2.8,
+      "work": -4.6,
+      "money": 7.2,
+      "health": -7.6,
+      "reasons": [
+        "mars_conjunction_ascendant",
+        "mars_square_mc",
+        "venus_sextile_venus",
+        "moon_trine_jupiter"
+      ]
+    },
+    {
+      "date": "2027-07-11",
+      "score": 2.8,
+      "love": 7.2,
+      "work": 4.1,
+      "money": 8.6,
+      "health": -0.1,
+      "reasons": [
+        "mars_conjunction_ascendant",
+        "moon_trine_sun",
+        "mars_square_mc",
+        "moon_trine_mc"
+      ]
+    },
+    {
+      "date": "2027-07-12",
+      "score": 2.5,
+      "love": 4.0,
+      "work": 4.9,
+      "money": 5.0,
+      "health": -0.2,
+      "reasons": [
+        "mars_conjunction_ascendant",
+        "sun_sextile_moon",
+        "moon_trine_mercury",
+        "moon_trine_mars"
+      ]
+    },
+    {
+      "date": "2027-07-13",
+      "score": 1.5,
+      "love": -0.9,
+      "work": 3.9,
+      "money": -4.3,
+      "health": -1.1,
+      "reasons": [
+        "sun_sextile_moon",
+        "moon_opposition_moon",
+        "moon_sextile_ascendant",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-07-14",
+      "score": 3.2,
+      "love": -1.5,
+      "work": 2.9,
+      "money": -0.3,
+      "health": 1.2,
+      "reasons": [
+        "sun_trine_saturn",
+        "saturn_sextile_mc",
+        "moon_sextile_ascendant",
+        "jupiter_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-07-15",
+      "score": 2.7,
+      "love": -1.5,
+      "work": 2.4,
+      "money": 0.0,
+      "health": 2.0,
+      "reasons": [
+        "sun_trine_saturn",
+        "saturn_sextile_mc",
+        "moon_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-07-16",
+      "score": -7.8,
+      "love": -9.3,
+      "work": -6.2,
+      "money": -2.4,
+      "health": -8.3,
+      "reasons": [
+        "moon_square_ascendant",
+        "sun_trine_saturn",
+        "moon_opposition_sun",
+        "moon_opposition_mercury"
+      ]
+    },
+    {
+      "date": "2027-07-17",
+      "score": -2.8,
+      "love": -3.8,
+      "work": -4.3,
+      "money": 0.9,
+      "health": -3.5,
+      "reasons": [
+        "moon_trine_venus",
+        "saturn_sextile_mc",
+        "moon_opposition_mars",
+        "moon_opposition_mercury"
+      ]
+    },
+    {
+      "date": "2027-07-18",
+      "score": 6.4,
+      "love": 7.1,
+      "work": 3.1,
+      "money": 1.4,
+      "health": 6.3,
+      "reasons": [
+        "moon_trine_moon",
+        "moon_trine_ascendant",
+        "venus_sextile_moon",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-07-19",
+      "score": 3.6,
+      "love": 2.3,
+      "work": 4.4,
+      "money": 1.3,
+      "health": 3.8,
+      "reasons": [
+        "venus_sextile_moon",
+        "moon_trine_ascendant",
+        "sun_sextile_ascendant",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-07-20",
+      "score": -4.7,
+      "love": -2.3,
+      "work": -2.3,
+      "money": 5.0,
+      "health": -6.9,
+      "reasons": [
+        "mars_square_mercury",
+        "sun_sextile_ascendant",
+        "mars_square_mars",
+        "moon_square_moon"
+      ]
+    },
+    {
+      "date": "2027-07-21",
+      "score": 2.5,
+      "love": 7.8,
+      "work": 3.8,
+      "money": 3.2,
+      "health": -2.2,
+      "reasons": [
+        "mars_square_mercury",
+        "mars_square_mars",
+        "venus_trine_saturn",
+        "moon_trine_sun"
+      ]
+    },
+    {
+      "date": "2027-07-22",
+      "score": -2.0,
+      "love": 6.7,
+      "work": -1.1,
+      "money": 4.3,
+      "health": -5.6,
+      "reasons": [
+        "mars_square_mars",
+        "mars_square_mercury",
+        "venus_trine_saturn",
+        "moon_trine_mars"
+      ]
+    },
+    {
+      "date": "2027-07-23",
+      "score": -8.5,
+      "love": -6.3,
+      "work": -7.7,
+      "money": -2.9,
+      "health": -8.8,
+      "reasons": [
+        "mars_square_mars",
+        "mars_square_mercury",
+        "moon_square_sun",
+        "moon_trine_saturn"
+      ]
+    },
+    {
+      "date": "2027-07-24",
+      "score": -7.1,
+      "love": -7.9,
+      "work": -5.6,
+      "money": 0.1,
+      "health": -7.5,
+      "reasons": [
+        "moon_square_mercury",
+        "moon_square_mars",
+        "venus_sextile_ascendant",
+        "moon_opposition_ascendant"
+      ]
+    },
+    {
+      "date": "2027-07-25",
+      "score": 3.4,
+      "love": 3.9,
+      "work": 3.1,
+      "money": 5.5,
+      "health": 3.2,
+      "reasons": [
+        "venus_sextile_ascendant",
+        "moon_sextile_jupiter",
+        "saturn_sextile_mc",
+        "moon_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-07-26",
+      "score": 6.1,
+      "love": 6.9,
+      "work": 7.1,
+      "money": 8.1,
+      "health": 6.1,
+      "reasons": [
+        "venus_sextile_ascendant",
+        "moon_sextile_sun",
+        "moon_sextile_mercury",
+        "moon_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-07-27",
+      "score": -2.0,
+      "love": -2.4,
+      "work": -2.0,
+      "money": -1.9,
+      "health": -2.4,
+      "reasons": [
+        "saturn_sextile_mc",
+        "moon_square_jupiter",
+        "moon_conjunction_venus",
+        "moon_conjunction_moon"
+      ]
+    },
+    {
+      "date": "2027-07-28",
+      "score": -2.0,
+      "love": -0.8,
+      "work": -5.1,
+      "money": -3.2,
+      "health": -1.0,
+      "reasons": [
+        "moon_trine_ascendant",
+        "moon_opposition_saturn",
+        "moon_conjunction_moon"
+      ]
+    },
+    {
+      "date": "2027-07-29",
+      "score": -1.8,
+      "love": -0.7,
+      "work": -3.4,
+      "money": -1.7,
+      "health": -0.9,
+      "reasons": [
+        "moon_trine_jupiter"
+      ]
+    },
+    {
+      "date": "2027-07-30",
+      "score": -2.8,
+      "love": -1.9,
+      "work": -4.1,
+      "money": -1.9,
+      "health": -1.9,
+      "reasons": [
+        "moon_square_ascendant",
+        "moon_trine_jupiter",
+        "moon_conjunction_sun",
+        "moon_conjunction_mc"
+      ]
+    },
+    {
+      "date": "2027-07-31",
+      "score": -2.0,
+      "love": -0.9,
+      "work": -1.1,
+      "money": -4.3,
+      "health": -1.0,
+      "reasons": [
+        "moon_sextile_venus",
+        "sun_square_venus",
+        "moon_conjunction_mercury",
+        "moon_conjunction_mars"
+      ]
+    },
+    {
+      "date": "2027-08-01",
+      "score": 0.8,
+      "love": 2.5,
+      "work": 2.0,
+      "money": -6.1,
+      "health": 1.9,
+      "reasons": [
+        "moon_trine_saturn",
+        "moon_sextile_moon",
+        "moon_sextile_ascendant",
+        "sun_square_venus"
+      ]
+    },
+    {
+      "date": "2027-08-02",
+      "score": -6.5,
+      "love": -6.5,
+      "work": -4.1,
+      "money": -7.7,
+      "health": -5.3,
+      "reasons": [
+        "venus_square_venus",
+        "moon_square_venus",
+        "sun_square_venus",
+        "moon_opposition_jupiter"
+      ]
+    },
+    {
+      "date": "2027-08-03",
+      "score": -7.1,
+      "love": -6.8,
+      "work": -2.0,
+      "money": -6.9,
+      "health": -5.1,
+      "reasons": [
+        "moon_square_moon",
+        "moon_square_saturn",
+        "moon_sextile_sun",
+        "venus_square_venus"
+      ]
+    },
+    {
+      "date": "2027-08-04",
+      "score": 0.2,
+      "love": 1.7,
+      "work": 0.1,
+      "money": -3.3,
+      "health": 2.5,
+      "reasons": [
+        "moon_trine_venus",
+        "moon_sextile_mercury",
+        "moon_sextile_mars",
+        "venus_square_venus"
+      ]
+    },
+    {
+      "date": "2027-08-05",
+      "score": -3.6,
+      "love": -2.9,
+      "work": -6.4,
+      "money": -4.7,
+      "health": -2.7,
+      "reasons": [
+        "moon_trine_moon",
+        "moon_square_sun",
+        "moon_square_mc",
+        "moon_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-08-06",
+      "score": -6.4,
+      "love": -6.5,
+      "work": -7.0,
+      "money": -3.2,
+      "health": -6.0,
+      "reasons": [
+        "moon_square_mercury",
+        "moon_square_mars",
+        "moon_trine_jupiter"
+      ]
+    },
+    {
+      "date": "2027-08-07",
+      "score": 3.2,
+      "love": 5.1,
+      "work": 2.2,
+      "money": 5.3,
+      "health": 4.3,
+      "reasons": [
+        "moon_trine_sun",
+        "moon_trine_mc",
+        "moon_trine_jupiter"
+      ]
+    },
+    {
+      "date": "2027-08-08",
+      "score": 0.4,
+      "love": 1.3,
+      "work": 2.3,
+      "money": 1.6,
+      "health": 0.1,
+      "reasons": [
+        "moon_trine_mercury",
+        "moon_trine_mars",
+        "jupiter_sextile_mercury",
+        "moon_opposition_venus"
+      ]
+    },
+    {
+      "date": "2027-08-09",
+      "score": -5.3,
+      "love": -6.4,
+      "work": -0.6,
+      "money": -7.1,
+      "health": -5.0,
+      "reasons": [
+        "moon_opposition_moon",
+        "jupiter_sextile_mercury",
+        "jupiter_sextile_mars",
+        "venus_opposition_jupiter"
+      ]
+    },
+    {
+      "date": "2027-08-10",
+      "score": 1.5,
+      "love": -2.5,
+      "work": 1.9,
+      "money": 0.2,
+      "health": 2.0,
+      "reasons": [
+        "mars_trine_jupiter",
+        "moon_sextile_ascendant",
+        "jupiter_sextile_mercury",
+        "jupiter_sextile_mars"
+      ]
+    },
+    {
+      "date": "2027-08-11",
+      "score": 1.0,
+      "love": -5.8,
+      "work": 2.3,
+      "money": 5.3,
+      "health": 0.7,
+      "reasons": [
+        "mars_trine_jupiter",
+        "sun_square_moon",
+        "jupiter_sextile_mercury",
+        "jupiter_sextile_mars"
+      ]
+    },
+    {
+      "date": "2027-08-12",
+      "score": -7.1,
+      "love": -9.6,
+      "work": -3.0,
+      "money": 4.5,
+      "health": -7.8,
+      "reasons": [
+        "mars_trine_jupiter",
+        "sun_square_moon",
+        "moon_square_ascendant",
+        "moon_opposition_sun"
+      ]
+    },
+    {
+      "date": "2027-08-13",
+      "score": -3.1,
+      "love": -8.5,
+      "work": -3.0,
+      "money": 6.6,
+      "health": -4.4,
+      "reasons": [
+        "sun_square_moon",
+        "mars_trine_jupiter",
+        "moon_trine_venus",
+        "jupiter_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-08-14",
+      "score": 1.1,
+      "love": -2.8,
+      "work": -0.9,
+      "money": -1.1,
+      "health": 4.1,
+      "reasons": [
+        "venus_square_saturn",
+        "moon_trine_moon",
+        "mars_trine_jupiter",
+        "jupiter_sextile_mars"
+      ]
+    },
+    {
+      "date": "2027-08-15",
+      "score": -2.5,
+      "love": -2.1,
+      "work": -4.1,
+      "money": -1.9,
+      "health": 0.9,
+      "reasons": [
+        "venus_square_saturn",
+        "sun_square_saturn",
+        "venus_sextile_sun",
+        "moon_trine_ascendant"
+      ]
+    },
+    {
+      "date": "2027-08-16",
+      "score": -0.2,
+      "love": -1.6,
+      "work": 3.1,
+      "money": 4.8,
+      "health": -0.7,
+      "reasons": [
+        "venus_sextile_sun",
+        "sun_square_saturn",
+        "sun_sextile_sun",
+        "moon_square_moon"
+      ]
+    },
+    {
+      "date": "2027-08-17",
+      "score": 5.1,
+      "love": 1.9,
+      "work": 8.1,
+      "money": 5.2,
+      "health": 3.6,
+      "reasons": [
+        "sun_sextile_sun",
+        "moon_trine_sun",
+        "moon_square_moon",
+        "venus_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-08-18",
+      "score": 7.0,
+      "love": 6.4,
+      "work": 7.9,
+      "money": 3.4,
+      "health": 6.1,
+      "reasons": [
+        "venus_sextile_mc",
+        "moon_trine_mercury",
+        "moon_trine_mars",
+        "sun_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-08-19",
+      "score": 1.3,
+      "love": 0.3,
+      "work": 2.5,
+      "money": -2.6,
+      "health": 0.7,
+      "reasons": [
+        "moon_square_sun",
+        "sun_sextile_mc",
+        "moon_trine_saturn",
+        "moon_sextile_moon"
+      ]
+    },
+    {
+      "date": "2027-08-20",
+      "score": -8.7,
+      "love": -9.4,
+      "work": -8.0,
+      "money": -4.7,
+      "health": -8.6,
+      "reasons": [
+        "sun_sextile_mc",
+        "moon_square_mercury",
+        "moon_square_mc",
+        "moon_square_mars"
+      ]
+    },
+    {
+      "date": "2027-08-21",
+      "score": -1.2,
+      "love": -1.5,
+      "work": -2.0,
+      "money": -2.6,
+      "health": -0.2,
+      "reasons": [
+        "moon_sextile_jupiter",
+        "sun_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-08-22",
+      "score": 3.6,
+      "love": 2.0,
+      "work": 4.8,
+      "money": 5.7,
+      "health": 4.6,
+      "reasons": [
+        "mars_trine_sun",
+        "moon_sextile_sun",
+        "moon_sextile_mc",
+        "moon_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-08-23",
+      "score": 8.2,
+      "love": 6.5,
+      "work": 8.7,
+      "money": 9.5,
+      "health": 7.1,
+      "reasons": [
+        "mars_trine_sun",
+        "venus_sextile_mercury",
+        "venus_sextile_mars",
+        "moon_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-08-24",
+      "score": 7.6,
+      "love": 4.6,
+      "work": 7.0,
+      "money": 8.9,
+      "health": 6.2,
+      "reasons": [
+        "mars_trine_sun",
+        "venus_sextile_mars",
+        "moon_trine_ascendant",
+        "venus_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-08-25",
+      "score": 3.5,
+      "love": -1.2,
+      "work": 3.0,
+      "money": 3.5,
+      "health": 3.3,
+      "reasons": [
+        "mars_trine_sun",
+        "moon_trine_ascendant",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-08-26",
+      "score": 5.8,
+      "love": -0.3,
+      "work": 5.3,
+      "money": 4.3,
+      "health": 5.7,
+      "reasons": [
+        "mars_trine_mc",
+        "moon_trine_jupiter",
+        "sun_sextile_mercury",
+        "sun_sextile_mars"
+      ]
+    },
+    {
+      "date": "2027-08-27",
+      "score": 8.4,
+      "love": 3.3,
+      "work": 7.6,
+      "money": 8.3,
+      "health": 6.7,
+      "reasons": [
+        "mars_trine_mc",
+        "venus_trine_venus",
+        "moon_square_ascendant",
+        "sun_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-08-28",
+      "score": 8.8,
+      "love": 5.6,
+      "work": 8.4,
+      "money": 7.4,
+      "health": 7.6,
+      "reasons": [
+        "mars_trine_mc",
+        "venus_trine_venus",
+        "moon_trine_saturn",
+        "moon_sextile_moon"
+      ]
+    },
+    {
+      "date": "2027-08-29",
+      "score": 1.8,
+      "love": -2.1,
+      "work": 4.0,
+      "money": 0.8,
+      "health": 1.4,
+      "reasons": [
+        "mars_trine_mc",
+        "moon_sextile_ascendant",
+        "saturn_sextile_mc",
+        "moon_square_venus"
+      ]
+    },
+    {
+      "date": "2027-08-30",
+      "score": -4.4,
+      "love": -5.5,
+      "work": -2.0,
+      "money": -1.2,
+      "health": -6.3,
+      "reasons": [
+        "moon_square_moon",
+        "moon_square_saturn",
+        "moon_sextile_sun",
+        "jupiter_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-08-31",
+      "score": 8.1,
+      "love": 8.6,
+      "work": 7.0,
+      "money": 6.7,
+      "health": 7.1,
+      "reasons": [
+        "sun_trine_venus",
+        "moon_trine_venus",
+        "jupiter_trine_venus",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-09-01",
+      "score": 4.1,
+      "love": 5.1,
+      "work": 0.8,
+      "money": 5.4,
+      "health": 2.0,
+      "reasons": [
+        "sun_trine_venus",
+        "moon_trine_moon",
+        "moon_square_sun",
+        "jupiter_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-09-02",
+      "score": -4.9,
+      "love": -6.0,
+      "work": -7.2,
+      "money": 4.6,
+      "health": -7.3,
+      "reasons": [
+        "jupiter_trine_venus",
+        "sun_trine_venus",
+        "moon_square_mercury",
+        "moon_square_mc"
+      ]
+    },
+    {
+      "date": "2027-09-03",
+      "score": 5.0,
+      "love": 5.4,
+      "work": 1.2,
+      "money": 7.2,
+      "health": 1.7,
+      "reasons": [
+        "jupiter_trine_venus",
+        "moon_trine_sun",
+        "moon_trine_jupiter",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-09-04",
+      "score": 7.8,
+      "love": 8.3,
+      "work": 7.4,
+      "money": 9.2,
+      "health": 5.8,
+      "reasons": [
+        "jupiter_trine_venus",
+        "moon_trine_sun",
+        "moon_trine_mercury",
+        "moon_trine_mc"
+      ]
+    },
+    {
+      "date": "2027-09-05",
+      "score": 2.0,
+      "love": 1.7,
+      "work": -1.4,
+      "money": 3.8,
+      "health": -1.9,
+      "reasons": [
+        "venus_trine_moon",
+        "jupiter_trine_venus",
+        "moon_opposition_moon",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-09-06",
+      "score": 8.6,
+      "love": 6.5,
+      "work": 5.7,
+      "money": 9.2,
+      "health": 7.6,
+      "reasons": [
+        "venus_trine_moon",
+        "mars_trine_mercury",
+        "mars_trine_mars",
+        "jupiter_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-09-07",
+      "score": 8.6,
+      "love": 3.6,
+      "work": 8.1,
+      "money": 9.6,
+      "health": 6.3,
+      "reasons": [
+        "mars_trine_mercury",
+        "mars_trine_mars",
+        "venus_sextile_saturn",
+        "jupiter_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-09-08",
+      "score": 4.6,
+      "love": -5.3,
+      "work": 5.3,
+      "money": 9.5,
+      "health": -1.0,
+      "reasons": [
+        "mars_trine_mars",
+        "mars_trine_mercury",
+        "venus_sextile_saturn",
+        "moon_square_ascendant"
+      ]
+    },
+    {
+      "date": "2027-09-09",
+      "score": 0.3,
+      "love": -6.8,
+      "work": 1.3,
+      "money": 7.6,
+      "health": -2.4,
+      "reasons": [
+        "mars_trine_mars",
+        "mars_trine_mercury",
+        "moon_trine_venus",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-09-10",
+      "score": -0.3,
+      "love": -1.5,
+      "work": -2.4,
+      "money": -5.1,
+      "health": -0.4,
+      "reasons": [
+        "moon_trine_moon",
+        "saturn_sextile_mc",
+        "venus_square_sun",
+        "moon_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-09-11",
+      "score": 6.5,
+      "love": 6.8,
+      "work": 1.4,
+      "money": 2.5,
+      "health": 7.0,
+      "reasons": [
+        "venus_conjunction_ascendant",
+        "moon_trine_ascendant",
+        "saturn_sextile_mc",
+        "sun_trine_moon"
+      ]
+    },
+    {
+      "date": "2027-09-12",
+      "score": 5.6,
+      "love": 5.6,
+      "work": 2.6,
+      "money": 3.7,
+      "health": 5.7,
+      "reasons": [
+        "venus_conjunction_ascendant",
+        "sun_trine_moon",
+        "saturn_sextile_mc",
+        "venus_square_mc"
+      ]
+    },
+    {
+      "date": "2027-09-13",
+      "score": 3.6,
+      "love": 3.1,
+      "work": 4.3,
+      "money": 0.2,
+      "health": 2.5,
+      "reasons": [
+        "sun_trine_moon",
+        "moon_trine_sun",
+        "moon_square_moon",
+        "venus_conjunction_ascendant"
+      ]
+    },
+    {
+      "date": "2027-09-14",
+      "score": 5.5,
+      "love": 4.1,
+      "work": 6.6,
+      "money": -4.0,
+      "health": 4.6,
+      "reasons": [
+        "mars_opposition_venus",
+        "saturn_sextile_mc",
+        "moon_trine_mercury",
+        "moon_trine_mars"
+      ]
+    },
+    {
+      "date": "2027-09-15",
+      "score": 1.8,
+      "love": -2.3,
+      "work": 3.0,
+      "money": -4.8,
+      "health": 0.3,
+      "reasons": [
+        "mars_opposition_venus",
+        "saturn_sextile_mc",
+        "sun_sextile_saturn",
+        "moon_sextile_moon"
+      ]
+    },
+    {
+      "date": "2027-09-16",
+      "score": -9.7,
+      "love": -9.8,
+      "work": -9.5,
+      "money": -8.4,
+      "health": -9.8,
+      "reasons": [
+        "sun_square_sun",
+        "venus_square_mars",
+        "moon_square_sun",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-09-17",
+      "score": -8.9,
+      "love": -8.8,
+      "work": -9.3,
+      "money": -6.4,
+      "health": -9.3,
+      "reasons": [
+        "sun_square_sun",
+        "venus_square_mars",
+        "saturn_sextile_mc",
+        "moon_square_mars"
+      ]
+    },
+    {
+      "date": "2027-09-18",
+      "score": -2.2,
+      "love": -0.1,
+      "work": -3.0,
+      "money": 2.5,
+      "health": -3.7,
+      "reasons": [
+        "sun_square_sun",
+        "venus_square_mars",
+        "saturn_sextile_mc",
+        "moon_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-09-19",
+      "score": -0.1,
+      "love": 1.5,
+      "work": 0.0,
+      "money": 4.2,
+      "health": -1.5,
+      "reasons": [
+        "sun_square_mc",
+        "saturn_sextile_mc",
+        "moon_sextile_mercury",
+        "moon_sextile_mars"
+      ]
+    },
+    {
+      "date": "2027-09-20",
+      "score": -4.8,
+      "love": -5.0,
+      "work": -4.6,
+      "money": -1.4,
+      "health": -5.9,
+      "reasons": [
+        "sun_square_mc",
+        "saturn_sextile_mc",
+        "moon_opposition_saturn",
+        "sun_conjunction_ascendant"
+      ]
+    },
+    {
+      "date": "2027-09-21",
+      "score": 0.8,
+      "love": 0.0,
+      "work": -1.2,
+      "money": -1.8,
+      "health": -0.4,
+      "reasons": [
+        "moon_trine_ascendant",
+        "saturn_sextile_mc",
+        "sun_square_mc",
+        "sun_conjunction_ascendant"
+      ]
+    },
+    {
+      "date": "2027-09-22",
+      "score": 0.3,
+      "love": -0.7,
+      "work": -1.1,
+      "money": 1.4,
+      "health": -0.9,
+      "reasons": [
+        "moon_trine_jupiter",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-09-23",
+      "score": -1.1,
+      "love": -2.2,
+      "work": -0.1,
+      "money": -2.0,
+      "health": -2.2,
+      "reasons": [
+        "moon_square_ascendant",
+        "saturn_sextile_mc",
+        "moon_conjunction_sun",
+        "moon_conjunction_mercury"
+      ]
+    },
+    {
+      "date": "2027-09-24",
+      "score": 1.4,
+      "love": 0.9,
+      "work": 2.7,
+      "money": 0.2,
+      "health": 0.5,
+      "reasons": [
+        "moon_sextile_moon",
+        "saturn_sextile_mc",
+        "moon_sextile_venus"
+      ]
+    },
+    {
+      "date": "2027-09-25",
+      "score": 1.0,
+      "love": 3.6,
+      "work": 2.2,
+      "money": -5.5,
+      "health": 0.2,
+      "reasons": [
+        "mars_square_jupiter",
+        "moon_trine_saturn",
+        "moon_sextile_ascendant",
+        "saturn_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-09-26",
+      "score": -8.9,
+      "love": -4.9,
+      "work": -8.6,
+      "money": -6.3,
+      "health": -9.2,
+      "reasons": [
+        "mars_square_jupiter",
+        "sun_square_mercury",
+        "sun_square_mars",
+        "venus_trine_jupiter"
+      ]
+    },
+    {
+      "date": "2027-09-27",
+      "score": -6.8,
+      "love": 3.4,
+      "work": -7.4,
+      "money": -3.2,
+      "health": -7.3,
+      "reasons": [
+        "mars_square_jupiter",
+        "venus_trine_jupiter",
+        "sun_square_mercury",
+        "sun_square_mars"
+      ]
+    },
+    {
+      "date": "2027-09-28",
+      "score": -0.1,
+      "love": 7.2,
+      "work": -6.1,
+      "money": 0.5,
+      "health": -0.7,
+      "reasons": [
+        "mars_square_jupiter",
+        "venus_trine_jupiter",
+        "sun_square_mars",
+        "moon_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-09-29",
+      "score": -5.4,
+      "love": -6.4,
+      "work": -7.7,
+      "money": -2.8,
+      "health": -5.9,
+      "reasons": [
+        "moon_trine_moon",
+        "moon_square_sun",
+        "moon_square_mc",
+        "moon_square_mercury"
+      ]
+    },
+    {
+      "date": "2027-09-30",
+      "score": -7.0,
+      "love": -7.8,
+      "work": -8.0,
+      "money": -4.4,
+      "health": -7.4,
+      "reasons": [
+        "mars_opposition_moon",
+        "moon_trine_jupiter",
+        "moon_square_mercury",
+        "moon_square_mars"
+      ]
+    },
+    {
+      "date": "2027-10-01",
+      "score": -1.4,
+      "love": -0.9,
+      "work": -1.4,
+      "money": 0.0,
+      "health": -1.0,
+      "reasons": [
+        "mars_opposition_moon",
+        "moon_trine_sun",
+        "moon_trine_mc",
+        "moon_trine_jupiter"
+      ]
+    },
+    {
+      "date": "2027-10-02",
+      "score": -1.9,
+      "love": -0.8,
+      "work": 0.4,
+      "money": -1.7,
+      "health": -0.9,
+      "reasons": [
+        "mars_opposition_moon",
+        "venus_trine_sun",
+        "moon_trine_mercury",
+        "moon_trine_mars"
+      ]
+    },
+    {
+      "date": "2027-10-03",
+      "score": -1.8,
+      "love": -0.6,
+      "work": 0.5,
+      "money": -5.3,
+      "health": -0.8,
+      "reasons": [
+        "venus_trine_sun",
+        "mars_opposition_moon",
+        "moon_opposition_moon",
+        "moon_sextile_ascendant"
+      ]
+    },
+    {
+      "date": "2027-10-04",
+      "score": 1.8,
+      "love": 5.3,
+      "work": 1.9,
+      "money": 4.3,
+      "health": 0.4,
+      "reasons": [
+        "venus_trine_sun",
+        "venus_trine_mc",
+        "mars_conjunction_saturn",
+        "moon_sextile_ascendant"
+      ]
+    },
+    {
+      "date": "2027-10-05",
+      "score": -2.9,
+      "love": 0.7,
+      "work": -3.8,
+      "money": 3.3,
+      "health": -5.7,
+      "reasons": [
+        "venus_trine_mc",
+        "moon_opposition_sun",
+        "mars_conjunction_saturn",
+        "moon_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-10-06",
+      "score": -8.8,
+      "love": -8.5,
+      "work": -8.0,
+      "money": -0.3,
+      "health": -9.3,
+      "reasons": [
+        "venus_trine_mc",
+        "moon_square_ascendant",
+        "moon_opposition_sun",
+        "mars_conjunction_saturn"
+      ]
+    },
+    {
+      "date": "2027-10-07",
+      "score": 0.2,
+      "love": 1.3,
+      "work": -3.0,
+      "money": 0.8,
+      "health": 1.3,
+      "reasons": [
+        "moon_trine_venus",
+        "saturn_sextile_sun",
+        "moon_trine_moon",
+        "mars_conjunction_saturn"
+      ]
+    },
+    {
+      "date": "2027-10-08",
+      "score": 4.7,
+      "love": 5.0,
+      "work": 0.3,
+      "money": -2.3,
+      "health": 5.7,
+      "reasons": [
+        "moon_trine_moon",
+        "moon_trine_ascendant",
+        "saturn_sextile_sun",
+        "moon_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-10-09",
+      "score": -0.4,
+      "love": -4.3,
+      "work": 1.7,
+      "money": 0.4,
+      "health": 0.6,
+      "reasons": [
+        "sun_trine_jupiter",
+        "saturn_sextile_sun",
+        "moon_square_venus"
+      ]
+    },
+    {
+      "date": "2027-10-10",
+      "score": 5.5,
+      "love": 2.2,
+      "work": 7.7,
+      "money": 8.8,
+      "health": 3.7,
+      "reasons": [
+        "sun_trine_jupiter",
+        "venus_trine_mercury",
+        "moon_square_moon",
+        "venus_trine_mars"
+      ]
+    },
+    {
+      "date": "2027-10-11",
+      "score": 9.7,
+      "love": 9.4,
+      "work": 9.8,
+      "money": 8.9,
+      "health": 9.5,
+      "reasons": [
+        "venus_trine_mercury",
+        "venus_trine_mars",
+        "mars_sextile_ascendant",
+        "moon_trine_sun"
+      ]
+    },
+    {
+      "date": "2027-10-12",
+      "score": 7.2,
+      "love": 4.4,
+      "work": 8.1,
+      "money": 6.8,
+      "health": 6.7,
+      "reasons": [
+        "mars_sextile_ascendant",
+        "venus_trine_mars",
+        "saturn_sextile_sun",
+        "venus_trine_mercury"
+      ]
+    },
+    {
+      "date": "2027-10-13",
+      "score": -1.3,
+      "love": -6.3,
+      "work": 2.2,
+      "money": -1.4,
+      "health": -0.3,
+      "reasons": [
+        "mars_sextile_ascendant",
+        "moon_square_sun",
+        "saturn_sextile_sun",
+        "moon_trine_saturn"
+      ]
+    },
+    {
+      "date": "2027-10-14",
+      "score": -4.8,
+      "love": -7.8,
+      "work": -3.2,
+      "money": -2.8,
+      "health": -3.1,
+      "reasons": [
+        "saturn_sextile_sun",
+        "moon_square_mercury",
+        "moon_square_mars",
+        "mars_sextile_ascendant"
+      ]
+    },
+    {
+      "date": "2027-10-15",
+      "score": 2.1,
+      "love": 0.8,
+      "work": 3.0,
+      "money": 3.9,
+      "health": 4.3,
+      "reasons": [
+        "saturn_sextile_sun",
+        "moon_sextile_sun",
+        "moon_sextile_jupiter",
+        "venus_opposition_venus"
+      ]
+    },
+    {
+      "date": "2027-10-16",
+      "score": 5.4,
+      "love": 3.4,
+      "work": 6.4,
+      "money": 7.9,
+      "health": 6.7,
+      "reasons": [
+        "saturn_sextile_sun",
+        "sun_trine_sun",
+        "moon_sextile_mercury",
+        "moon_sextile_mc"
+      ]
+    },
+    {
+      "date": "2027-10-17",
+      "score": 2.5,
+      "love": -4.0,
+      "work": 2.8,
+      "money": 6.1,
+      "health": 3.6,
+      "reasons": [
+        "sun_trine_sun",
+        "saturn_sextile_sun",
+        "moon_opposition_saturn",
+        "moon_conjunction_moon"
+      ]
+    },
+    {
+      "date": "2027-10-18",
+      "score": 4.1,
+      "love": -2.2,
+      "work": 2.6,
+      "money": 5.3,
+      "health": 5.1,
+      "reasons": [
+        "sun_trine_sun",
+        "saturn_sextile_sun",
+        "moon_trine_ascendant",
+        "moon_opposition_saturn"
+      ]
+    },
+    {
+      "date": "2027-10-19",
+      "score": 5.5,
+      "love": -0.7,
+      "work": 5.0,
+      "money": 7.7,
+      "health": 6.4,
+      "reasons": [
+        "saturn_sextile_sun",
+        "sun_trine_mc",
+        "moon_trine_jupiter",
+        "sun_trine_sun"
+      ]
+    },
+    {
+      "date": "2027-10-20",
+      "score": 2.3,
+      "love": -3.6,
+      "work": 4.4,
+      "money": 3.4,
+      "health": 4.2,
+      "reasons": [
+        "sun_trine_mc",
+        "saturn_sextile_sun",
+        "moon_square_ascendant",
+        "moon_conjunction_sun"
+      ]
+    },
+    {
+      "date": "2027-10-21",
+      "score": 3.2,
+      "love": -1.3,
+      "work": 5.8,
+      "money": 3.1,
+      "health": 5.6,
+      "reasons": [
+        "saturn_sextile_sun",
+        "sun_trine_mc",
+        "venus_square_jupiter",
+        "moon_sextile_venus"
+      ]
+    },
+    {
+      "date": "2027-10-22",
+      "score": 3.6,
+      "love": 2.4,
+      "work": 6.0,
+      "money": -2.8,
+      "health": 5.8,
+      "reasons": [
+        "saturn_sextile_sun",
+        "moon_trine_saturn",
+        "moon_sextile_moon",
+        "moon_sextile_ascendant"
+      ]
+    },
+    {
+      "date": "2027-10-23",
+      "score": -3.4,
+      "love": -5.5,
+      "work": -0.3,
+      "money": -3.9,
+      "health": -2.5,
+      "reasons": [
+        "saturn_sextile_sun",
+        "venus_opposition_moon",
+        "moon_square_venus"
+      ]
+    },
+    {
+      "date": "2027-10-24",
+      "score": -2.9,
+      "love": -4.9,
+      "work": 1.0,
+      "money": -1.1,
+      "health": -2.0,
+      "reasons": [
+        "moon_square_moon",
+        "saturn_sextile_sun",
+        "moon_square_saturn",
+        "jupiter_trine_moon"
+      ]
+    },
+    {
+      "date": "2027-10-25",
+      "score": 6.9,
+      "love": 7.0,
+      "work": 5.4,
+      "money": 7.0,
+      "health": 6.1,
+      "reasons": [
+        "venus_conjunction_saturn",
+        "jupiter_trine_moon",
+        "saturn_sextile_sun",
+        "moon_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-10-26",
+      "score": 7.9,
+      "love": 5.2,
+      "work": 4.8,
+      "money": 9.2,
+      "health": 6.6,
+      "reasons": [
+        "venus_conjunction_saturn",
+        "jupiter_trine_moon",
+        "moon_trine_moon",
+        "moon_square_sun"
+      ]
+    },
+    {
+      "date": "2027-10-27",
+      "score": 5.8,
+      "love": -1.7,
+      "work": 3.5,
+      "money": 9.5,
+      "health": 4.5,
+      "reasons": [
+        "sun_trine_mercury",
+        "sun_trine_mars",
+        "jupiter_trine_moon",
+        "venus_conjunction_saturn"
+      ]
+    },
+    {
+      "date": "2027-10-28",
+      "score": 9.0,
+      "love": 7.5,
+      "work": 7.9,
+      "money": 9.8,
+      "health": 9.3,
+      "reasons": [
+        "jupiter_trine_moon",
+        "sun_trine_mars",
+        "moon_trine_sun",
+        "sun_trine_mercury"
+      ]
+    },
+    {
+      "date": "2027-10-29",
+      "score": 7.9,
+      "love": 8.4,
+      "work": 5.8,
+      "money": 9.3,
+      "health": 8.5,
+      "reasons": [
+        "jupiter_trine_moon",
+        "venus_sextile_ascendant",
+        "moon_trine_mercury",
+        "moon_trine_mc"
+      ]
+    },
+    {
+      "date": "2027-10-30",
+      "score": 2.4,
+      "love": 2.9,
+      "work": -0.3,
+      "money": 4.0,
+      "health": 4.1,
+      "reasons": [
+        "jupiter_trine_moon",
+        "venus_sextile_ascendant",
+        "moon_opposition_moon",
+        "saturn_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-10-31",
+      "score": 5.1,
+      "love": 5.4,
+      "work": -1.7,
+      "money": 4.9,
+      "health": 6.0,
+      "reasons": [
+        "jupiter_trine_moon",
+        "venus_sextile_ascendant",
+        "moon_sextile_ascendant",
+        "saturn_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-11-01",
+      "score": 1.4,
+      "love": 1.2,
+      "work": -2.7,
+      "money": 3.0,
+      "health": 2.5,
+      "reasons": [
+        "jupiter_trine_moon",
+        "saturn_sextile_sun",
+        "moon_sextile_jupiter",
+        "sun_opposition_venus"
+      ]
+    },
+    {
+      "date": "2027-11-02",
+      "score": -8.1,
+      "love": -8.4,
+      "work": -8.2,
+      "money": -1.8,
+      "health": -7.9,
+      "reasons": [
+        "jupiter_trine_moon",
+        "moon_square_ascendant",
+        "moon_opposition_sun",
+        "moon_opposition_mc"
+      ]
+    },
+    {
+      "date": "2027-11-03",
+      "score": -2.9,
+      "love": -2.1,
+      "work": -6.4,
+      "money": 2.0,
+      "health": -2.0,
+      "reasons": [
+        "jupiter_trine_moon",
+        "moon_trine_venus",
+        "moon_opposition_mercury",
+        "moon_opposition_mars"
+      ]
+    },
+    {
+      "date": "2027-11-04",
+      "score": 4.5,
+      "love": 6.3,
+      "work": -1.7,
+      "money": -1.8,
+      "health": 5.5,
+      "reasons": [
+        "moon_trine_moon",
+        "moon_trine_ascendant",
+        "jupiter_trine_moon",
+        "moon_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-11-05",
+      "score": -2.2,
+      "love": -1.1,
+      "work": -3.4,
+      "money": -5.7,
+      "health": -1.2,
+      "reasons": [
+        "moon_trine_ascendant",
+        "moon_square_venus"
+      ]
+    },
+    {
+      "date": "2027-11-06",
+      "score": -4.8,
+      "love": -6.0,
+      "work": -1.5,
+      "money": -2.3,
+      "health": -4.1,
+      "reasons": [
+        "moon_square_moon",
+        "mars_sextile_jupiter",
+        "moon_conjunction_jupiter",
+        "moon_square_venus"
+      ]
+    },
+    {
+      "date": "2027-11-07",
+      "score": 0.8,
+      "love": -1.1,
+      "work": 4.2,
+      "money": -0.6,
+      "health": 1.9,
+      "reasons": [
+        "mars_sextile_jupiter",
+        "moon_trine_sun",
+        "moon_trine_mc",
+        "moon_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-11-08",
+      "score": 4.1,
+      "love": 3.9,
+      "work": 5.3,
+      "money": 0.6,
+      "health": 5.1,
+      "reasons": [
+        "mars_sextile_jupiter",
+        "moon_trine_mercury",
+        "moon_trine_mars",
+        "moon_sextile_venus"
+      ]
+    },
+    {
+      "date": "2027-11-09",
+      "score": -4.1,
+      "love": -5.6,
+      "work": -2.0,
+      "money": -1.9,
+      "health": -4.5,
+      "reasons": [
+        "moon_square_sun",
+        "moon_trine_saturn",
+        "mars_sextile_jupiter",
+        "moon_square_mc"
+      ]
+    },
+    {
+      "date": "2027-11-10",
+      "score": -8.6,
+      "love": -9.0,
+      "work": -7.9,
+      "money": -4.2,
+      "health": -8.9,
+      "reasons": [
+        "moon_square_mercury",
+        "moon_square_mc",
+        "moon_square_mars",
+        "moon_opposition_ascendant"
+      ]
+    },
+    {
+      "date": "2027-11-11",
+      "score": -3.3,
+      "love": -4.2,
+      "work": -4.2,
+      "money": -3.7,
+      "health": -3.9,
+      "reasons": [
+        "sun_opposition_moon",
+        "moon_sextile_jupiter",
+        "jupiter_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-11-12",
+      "score": 1.0,
+      "love": 0.6,
+      "work": 2.2,
+      "money": 2.5,
+      "health": 0.3,
+      "reasons": [
+        "sun_opposition_moon",
+        "moon_sextile_sun",
+        "jupiter_sextile_saturn",
+        "moon_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-11-13",
+      "score": -2.3,
+      "love": -3.5,
+      "work": -2.1,
+      "money": -2.4,
+      "health": -3.3,
+      "reasons": [
+        "sun_opposition_moon",
+        "jupiter_sextile_saturn",
+        "moon_sextile_mars",
+        "moon_sextile_mercury"
+      ]
+    },
+    {
+      "date": "2027-11-14",
+      "score": 3.4,
+      "love": 2.6,
+      "work": -1.9,
+      "money": 3.8,
+      "health": 0.2,
+      "reasons": [
+        "venus_sextile_jupiter",
+        "moon_trine_ascendant",
+        "jupiter_sextile_saturn",
+        "moon_opposition_saturn"
+      ]
+    },
+    {
+      "date": "2027-11-15",
+      "score": 3.9,
+      "love": 2.0,
+      "work": 0.6,
+      "money": 4.6,
+      "health": 0.1,
+      "reasons": [
+        "venus_sextile_jupiter",
+        "jupiter_sextile_saturn",
+        "moon_trine_jupiter",
+        "sun_conjunction_saturn"
+      ]
+    },
+    {
+      "date": "2027-11-16",
+      "score": -1.9,
+      "love": -1.7,
+      "work": -3.5,
+      "money": 1.6,
+      "health": -3.2,
+      "reasons": [
+        "moon_square_ascendant",
+        "mars_opposition_sun",
+        "moon_trine_jupiter",
+        "jupiter_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-11-17",
+      "score": -2.8,
+      "love": 0.7,
+      "work": -2.0,
+      "money": 0.3,
+      "health": -3.9,
+      "reasons": [
+        "mars_opposition_sun",
+        "jupiter_sextile_saturn",
+        "moon_sextile_venus",
+        "moon_conjunction_mercury"
+      ]
+    },
+    {
+      "date": "2027-11-18",
+      "score": -0.5,
+      "love": 4.0,
+      "work": 0.5,
+      "money": -2.2,
+      "health": -1.5,
+      "reasons": [
+        "mars_opposition_sun",
+        "moon_trine_saturn",
+        "moon_sextile_moon",
+        "moon_sextile_ascendant"
+      ]
+    },
+    {
+      "date": "2027-11-19",
+      "score": -3.4,
+      "love": -2.9,
+      "work": -1.7,
+      "money": -4.8,
+      "health": -4.1,
+      "reasons": [
+        "mars_opposition_sun",
+        "sun_sextile_ascendant",
+        "jupiter_sextile_saturn",
+        "moon_sextile_ascendant"
+      ]
+    },
+    {
+      "date": "2027-11-20",
+      "score": -6.3,
+      "love": -6.7,
+      "work": -3.0,
+      "money": -6.4,
+      "health": -6.8,
+      "reasons": [
+        "sun_sextile_ascendant",
+        "mars_opposition_mc",
+        "moon_square_moon",
+        "moon_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-11-21",
+      "score": -4.2,
+      "love": 3.2,
+      "work": -5.6,
+      "money": -3.3,
+      "health": -4.7,
+      "reasons": [
+        "mars_square_ascendant",
+        "mars_opposition_mc",
+        "moon_trine_venus",
+        "sun_sextile_ascendant"
+      ]
+    },
+    {
+      "date": "2027-11-22",
+      "score": -8.8,
+      "love": -4.3,
+      "work": -9.2,
+      "money": -7.0,
+      "health": -8.7,
+      "reasons": [
+        "mars_square_ascendant",
+        "mars_opposition_mc",
+        "moon_trine_moon",
+        "moon_square_sun"
+      ]
+    },
+    {
+      "date": "2027-11-23",
+      "score": -9.8,
+      "love": -9.4,
+      "work": -9.8,
+      "money": -8.3,
+      "health": -9.7,
+      "reasons": [
+        "mars_square_ascendant",
+        "moon_square_sun",
+        "moon_square_mercury",
+        "moon_square_mc"
+      ]
+    },
+    {
+      "date": "2027-11-24",
+      "score": -4.6,
+      "love": -2.6,
+      "work": -4.7,
+      "money": -5.5,
+      "health": -3.9,
+      "reasons": [
+        "moon_trine_jupiter",
+        "venus_square_ascendant",
+        "jupiter_square_sun"
+      ]
+    },
+    {
+      "date": "2027-11-25",
+      "score": 3.9,
+      "love": 6.9,
+      "work": 5.2,
+      "money": 6.1,
+      "health": 5.0,
+      "reasons": [
+        "moon_trine_sun",
+        "moon_trine_mercury",
+        "moon_trine_mc",
+        "moon_trine_mars"
+      ]
+    },
+    {
+      "date": "2027-11-26",
+      "score": -7.4,
+      "love": -6.6,
+      "work": -4.9,
+      "money": -8.6,
+      "health": -7.1,
+      "reasons": [
+        "moon_opposition_moon",
+        "jupiter_square_sun",
+        "moon_square_jupiter",
+        "moon_opposition_venus"
+      ]
+    },
+    {
+      "date": "2027-11-27",
+      "score": -6.4,
+      "love": -5.2,
+      "work": -6.0,
+      "money": -8.9,
+      "health": -5.4,
+      "reasons": [
+        "moon_opposition_moon",
+        "moon_sextile_ascendant",
+        "venus_opposition_mars",
+        "jupiter_square_sun"
+      ]
+    },
+    {
+      "date": "2027-11-28",
+      "score": -7.3,
+      "love": -6.6,
+      "work": -7.7,
+      "money": -8.5,
+      "health": -6.2,
+      "reasons": [
+        "venus_opposition_mars",
+        "jupiter_square_sun",
+        "venus_opposition_mercury",
+        "moon_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-11-29",
+      "score": -9.7,
+      "love": -9.0,
+      "work": -9.6,
+      "money": -7.8,
+      "health": -9.5,
+      "reasons": [
+        "venus_opposition_mars",
+        "moon_square_ascendant",
+        "mars_opposition_mercury",
+        "moon_opposition_sun"
+      ]
+    },
+    {
+      "date": "2027-11-30",
+      "score": -9.3,
+      "love": -6.6,
+      "work": -9.4,
+      "money": -3.4,
+      "health": -9.2,
+      "reasons": [
+        "mars_opposition_mercury",
+        "mars_opposition_mars",
+        "moon_trine_venus",
+        "moon_square_ascendant"
+      ]
+    },
+    {
+      "date": "2027-12-01",
+      "score": -4.6,
+      "love": 5.0,
+      "work": -8.0,
+      "money": -2.4,
+      "health": -6.2,
+      "reasons": [
+        "mars_opposition_mars",
+        "mars_opposition_mercury",
+        "venus_trine_venus",
+        "moon_trine_moon"
+      ]
+    },
+    {
+      "date": "2027-12-02",
+      "score": -1.0,
+      "love": 6.0,
+      "work": -6.6,
+      "money": -0.5,
+      "health": -4.1,
+      "reasons": [
+        "venus_trine_venus",
+        "moon_trine_ascendant",
+        "mars_opposition_mars",
+        "mars_opposition_mercury"
+      ]
+    },
+    {
+      "date": "2027-12-03",
+      "score": -2.4,
+      "love": -0.2,
+      "work": -4.3,
+      "money": -2.4,
+      "health": -4.1,
+      "reasons": [
+        "venus_trine_venus",
+        "jupiter_square_sun",
+        "moon_square_venus",
+        "moon_conjunction_jupiter"
+      ]
+    },
+    {
+      "date": "2027-12-04",
+      "score": -3.9,
+      "love": -2.3,
+      "work": -1.3,
+      "money": -4.6,
+      "health": -3.2,
+      "reasons": [
+        "moon_trine_sun",
+        "moon_square_moon",
+        "moon_trine_mc",
+        "moon_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-12-05",
+      "score": 4.5,
+      "love": 6.3,
+      "work": 5.7,
+      "money": 1.3,
+      "health": 5.5,
+      "reasons": [
+        "mars_trine_venus",
+        "moon_trine_mercury",
+        "moon_trine_mars",
+        "moon_sextile_venus"
+      ]
+    },
+    {
+      "date": "2027-12-06",
+      "score": 4.0,
+      "love": 5.9,
+      "work": 5.3,
+      "money": 1.5,
+      "health": 5.0,
+      "reasons": [
+        "mars_trine_venus",
+        "moon_sextile_moon",
+        "moon_trine_saturn"
+      ]
+    },
+    {
+      "date": "2027-12-07",
+      "score": -7.4,
+      "love": -7.5,
+      "work": -5.9,
+      "money": 1.7,
+      "health": -7.1,
+      "reasons": [
+        "mars_trine_venus",
+        "moon_square_sun",
+        "moon_trine_saturn",
+        "moon_square_mercury"
+      ]
+    },
+    {
+      "date": "2027-12-08",
+      "score": -1.2,
+      "love": -2.5,
+      "work": -2.0,
+      "money": 4.5,
+      "health": -0.2,
+      "reasons": [
+        "mars_trine_venus",
+        "sun_sextile_jupiter",
+        "moon_square_mars",
+        "moon_square_mercury"
+      ]
+    },
+    {
+      "date": "2027-12-09",
+      "score": 2.8,
+      "love": 2.8,
+      "work": 2.4,
+      "money": 4.8,
+      "health": 4.4,
+      "reasons": [
+        "sun_sextile_jupiter",
+        "moon_sextile_sun",
+        "moon_sextile_mc",
+        "moon_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-12-10",
+      "score": 3.6,
+      "love": 4.9,
+      "work": 0.9,
+      "money": 5.8,
+      "health": 5.3,
+      "reasons": [
+        "venus_trine_moon",
+        "moon_sextile_mercury",
+        "moon_sextile_mars",
+        "sun_sextile_jupiter"
+      ]
+    },
+    {
+      "date": "2027-12-11",
+      "score": 0.5,
+      "love": 3.1,
+      "work": -5.7,
+      "money": 1.7,
+      "health": 2.5,
+      "reasons": [
+        "venus_trine_moon",
+        "moon_trine_ascendant",
+        "moon_opposition_saturn",
+        "moon_conjunction_moon"
+      ]
+    },
+    {
+      "date": "2027-12-12",
+      "score": 1.9,
+      "love": 4.6,
+      "work": -4.2,
+      "money": -0.3,
+      "health": 3.9,
+      "reasons": [
+        "venus_trine_moon",
+        "moon_trine_ascendant",
+        "jupiter_square_mc"
+      ]
+    },
+    {
+      "date": "2027-12-13",
+      "score": 1.3,
+      "love": 4.0,
+      "work": -0.0,
+      "money": 1.2,
+      "health": 0.4,
+      "reasons": [
+        "venus_sextile_saturn",
+        "moon_trine_jupiter",
+        "moon_conjunction_sun",
+        "jupiter_square_mc"
+      ]
+    },
+    {
+      "date": "2027-12-14",
+      "score": -0.6,
+      "love": 2.8,
+      "work": 1.2,
+      "money": -0.0,
+      "health": -0.8,
+      "reasons": [
+        "moon_square_ascendant",
+        "venus_sextile_saturn",
+        "moon_sextile_venus",
+        "jupiter_square_mc"
+      ]
+    },
+    {
+      "date": "2027-12-15",
+      "score": -2.2,
+      "love": 3.0,
+      "work": -1.4,
+      "money": -4.6,
+      "health": -0.2,
+      "reasons": [
+        "sun_opposition_sun",
+        "moon_trine_saturn",
+        "moon_sextile_moon",
+        "moon_sextile_venus"
+      ]
+    },
+    {
+      "date": "2027-12-16",
+      "score": -5.7,
+      "love": -0.7,
+      "work": -4.6,
+      "money": -6.7,
+      "health": -4.2,
+      "reasons": [
+        "sun_opposition_sun",
+        "moon_sextile_ascendant",
+        "moon_trine_saturn",
+        "jupiter_square_mc"
+      ]
+    },
+    {
+      "date": "2027-12-17",
+      "score": -7.5,
+      "love": -3.6,
+      "work": -7.8,
+      "money": -1.4,
+      "health": -6.6,
+      "reasons": [
+        "venus_trine_ascendant",
+        "moon_square_moon",
+        "sun_opposition_sun",
+        "moon_square_saturn"
+      ]
+    },
+    {
+      "date": "2027-12-18",
+      "score": 0.8,
+      "love": 7.8,
+      "work": -4.8,
+      "money": 2.6,
+      "health": 3.1,
+      "reasons": [
+        "venus_trine_ascendant",
+        "sun_opposition_mc",
+        "sun_square_ascendant",
+        "moon_sextile_sun"
+      ]
+    },
+    {
+      "date": "2027-12-19",
+      "score": -3.9,
+      "love": 3.9,
+      "work": -8.2,
+      "money": -0.3,
+      "health": -1.8,
+      "reasons": [
+        "sun_square_ascendant",
+        "moon_trine_moon",
+        "sun_opposition_mc",
+        "moon_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-12-20",
+      "score": -7.7,
+      "love": -6.2,
+      "work": -8.9,
+      "money": -3.4,
+      "health": -6.8,
+      "reasons": [
+        "mars_trine_moon",
+        "sun_square_ascendant",
+        "moon_square_sun",
+        "moon_square_mercury"
+      ]
+    },
+    {
+      "date": "2027-12-21",
+      "score": 4.7,
+      "love": 5.6,
+      "work": 1.5,
+      "money": 0.0,
+      "health": 6.5,
+      "reasons": [
+        "mars_trine_moon",
+        "jupiter_conjunction_ascendant",
+        "moon_trine_jupiter",
+        "jupiter_square_mc"
+      ]
+    },
+    {
+      "date": "2027-12-22",
+      "score": 7.9,
+      "love": 8.6,
+      "work": 7.7,
+      "money": 7.1,
+      "health": 8.8,
+      "reasons": [
+        "mars_trine_moon",
+        "moon_trine_sun",
+        "jupiter_conjunction_ascendant",
+        "moon_trine_mc"
+      ]
+    },
+    {
+      "date": "2027-12-23",
+      "score": 3.5,
+      "love": 3.9,
+      "work": 3.5,
+      "money": 1.8,
+      "health": 5.5,
+      "reasons": [
+        "mars_trine_moon",
+        "jupiter_conjunction_ascendant",
+        "moon_trine_mercury",
+        "moon_trine_mars"
+      ]
+    },
+    {
+      "date": "2027-12-24",
+      "score": -1.7,
+      "love": -3.7,
+      "work": -2.5,
+      "money": -6.3,
+      "health": 0.5,
+      "reasons": [
+        "jupiter_conjunction_ascendant",
+        "mars_sextile_saturn",
+        "moon_opposition_moon",
+        "moon_sextile_ascendant"
+      ]
+    },
+    {
+      "date": "2027-12-25",
+      "score": -4.1,
+      "love": -3.1,
+      "work": -6.2,
+      "money": -3.5,
+      "health": -1.4,
+      "reasons": [
+        "mars_sextile_saturn",
+        "jupiter_conjunction_ascendant",
+        "sun_opposition_mercury",
+        "sun_opposition_mars"
+      ]
+    },
+    {
+      "date": "2027-12-26",
+      "score": -6.3,
+      "love": -5.6,
+      "work": -7.8,
+      "money": -2.3,
+      "health": -3.6,
+      "reasons": [
+        "jupiter_conjunction_ascendant",
+        "sun_opposition_mars",
+        "sun_opposition_mercury",
+        "mars_sextile_saturn"
+      ]
+    },
+    {
+      "date": "2027-12-27",
+      "score": -9.2,
+      "love": -9.5,
+      "work": -9.1,
+      "money": -4.0,
+      "health": -8.6,
+      "reasons": [
+        "jupiter_conjunction_ascendant",
+        "moon_square_ascendant",
+        "moon_opposition_sun",
+        "moon_opposition_mercury"
+      ]
+    },
+    {
+      "date": "2027-12-28",
+      "score": 1.6,
+      "love": 1.7,
+      "work": -4.3,
+      "money": 1.5,
+      "health": 4.3,
+      "reasons": [
+        "jupiter_conjunction_ascendant",
+        "moon_trine_venus",
+        "moon_trine_moon",
+        "jupiter_square_mc"
+      ]
+    },
+    {
+      "date": "2027-12-29",
+      "score": 6.7,
+      "love": 6.9,
+      "work": -0.1,
+      "money": 1.9,
+      "health": 7.8,
+      "reasons": [
+        "jupiter_conjunction_ascendant",
+        "moon_trine_moon",
+        "moon_trine_ascendant",
+        "sun_trine_venus"
+      ]
+    },
+    {
+      "date": "2027-12-30",
+      "score": 4.7,
+      "love": -0.4,
+      "work": 3.8,
+      "money": 2.2,
+      "health": 6.3,
+      "reasons": [
+        "mars_trine_ascendant",
+        "sun_trine_venus",
+        "jupiter_conjunction_ascendant",
+        "jupiter_square_mc"
+      ]
+    },
+    {
+      "date": "2027-12-31",
+      "score": 5.0,
+      "love": -1.9,
+      "work": 5.0,
+      "money": 3.8,
+      "health": 6.6,
+      "reasons": [
+        "mars_trine_ascendant",
+        "jupiter_conjunction_ascendant",
+        "moon_trine_sun",
+        "moon_square_moon"
+      ]
+    }
+  ]
+}

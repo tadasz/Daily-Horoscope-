@@ -134,8 +134,12 @@ def _get_moon_phase(sun_abs: float, moon_abs: float) -> str:
 def calculate_natal_chart(name: str, year: int, month: int, day: int,
                           hour: int, minute: int,
                           lat: float = None, lng: float = None,
-                          tz: str = "UTC") -> dict:
-    """Calculate a complete natal chart."""
+                          tz: str = "UTC",
+                          birth_time_known: bool = True) -> dict:
+    """Calculate a complete natal chart.
+
+    birth_time_known=False means the time is a noon placeholder: the Moon is
+    imprecise and Ascendant/MC/houses must not be used downstream."""
     
     kwargs = {
         "name": name,
@@ -180,6 +184,7 @@ def calculate_natal_chart(name: str, year: int, month: int, day: int,
         "moon_sign": moon_data["sign"] if moon_data else "Unknown",
         "rising_sign": houses[0]["sign"] if houses else "Unknown",
         "moon_phase_at_birth": moon_phase,
+        "birth_time_known": bool(birth_time_known),
         "planets": planets,
         "houses": houses,
         "natal_aspects": natal_aspects,

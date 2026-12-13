@@ -1,0 +1,451 @@
+{
+  "status": "ok",
+  "year": 2027,
+  "birth_time_known": true,
+  "tz": "Europe/Vilnius",
+  "events": [
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "sextile",
+      "natal_point": "MC",
+      "start": "2026-11-04",
+      "end": "2027-01-20",
+      "exact": [
+        "2026-11-29",
+        "2026-12-26"
+      ],
+      "natal_house": 10,
+      "transit_sign": "Leo",
+      "orb": 0.0,
+      "weight": 1.8
+    },
+    {
+      "type": "retrograde",
+      "transit_planet": "Mars",
+      "aspect": null,
+      "natal_point": null,
+      "natal_points_touched": [],
+      "start": "2027-01-10",
+      "end": "2027-04-01",
+      "exact": [
+        "2027-01-10",
+        "2027-04-01"
+      ],
+      "natal_house": 12,
+      "transit_sign": "Virgo",
+      "end_sign": "Leo",
+      "orb": null,
+      "weight": 5.5
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "sextile",
+      "natal_point": "Sun",
+      "start": "2027-01-04",
+      "end": "2027-02-08",
+      "exact": [
+        "2027-01-24"
+      ],
+      "natal_house": 9,
+      "transit_sign": "Leo",
+      "orb": 0.02,
+      "weight": 3.2
+    },
+    {
+      "type": "retrograde",
+      "transit_planet": "Mercury",
+      "aspect": null,
+      "natal_point": null,
+      "natal_points_touched": [],
+      "start": "2027-02-09",
+      "end": "2027-03-03",
+      "exact": [
+        "2027-02-09",
+        "2027-03-03"
+      ],
+      "natal_house": 6,
+      "transit_sign": "Pisces",
+      "end_sign": "Aquarius",
+      "orb": null,
+      "weight": 3.5
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "square",
+      "natal_point": "Moon",
+      "start": "2027-02-12",
+      "end": "2027-03-19",
+      "exact": [
+        "2027-02-27"
+      ],
+      "natal_house": 8,
+      "transit_sign": "Leo",
+      "orb": 0.05,
+      "weight": 5.5
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Neptune",
+      "aspect": "square",
+      "natal_point": "Mercury",
+      "start": "2027-01-28",
+      "end": "2027-04-24",
+      "exact": [
+        "2027-03-15"
+      ],
+      "natal_house": 10,
+      "transit_sign": "Aries",
+      "orb": 0.02,
+      "weight": 4.8
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Neptune",
+      "aspect": "square",
+      "natal_point": "Mars",
+      "start": "2027-02-07",
+      "end": "2027-05-02",
+      "exact": [
+        "2027-03-22"
+      ],
+      "natal_house": 10,
+      "transit_sign": "Aries",
+      "orb": 0.0,
+      "weight": 5.4
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Pluto",
+      "aspect": "square",
+      "natal_point": "Venus",
+      "start": "2027-04-14",
+      "end": "2027-06-01",
+      "exact": [],
+      "natal_house": 8,
+      "transit_sign": "Aquarius",
+      "orb": 1.36,
+      "weight": 4.1
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "square",
+      "natal_point": "Moon",
+      "start": "2027-05-07",
+      "end": "2027-06-10",
+      "exact": [
+        "2027-05-27"
+      ],
+      "natal_house": 8,
+      "transit_sign": "Leo",
+      "orb": 0.03,
+      "weight": 5.5
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Saturn",
+      "aspect": "sextile",
+      "natal_point": "Sun",
+      "start": "2027-05-15",
+      "end": "2027-06-26",
+      "exact": [
+        "2027-06-03"
+      ],
+      "natal_house": 9,
+      "transit_sign": "Aries",
+      "orb": 0.03,
+      "weight": 4.2
+    },
+    {
+      "type": "retrograde",
+      "transit_planet": "Mercury",
+      "aspect": null,
+      "natal_point": "Mercury",
+      "natal_points_touched": [
+        "Mercury",
+        "Mars"
+      ],
+      "start": "2027-06-10",
+      "end": "2027-07-04",
+      "exact": [
+        "2027-06-10",
+        "2027-07-04"
+      ],
+      "natal_house": 10,
+      "transit_sign": "Cancer",
+      "end_sign": "Gemini",
+      "orb": null,
+      "weight": 5.5
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "sextile",
+      "natal_point": "Sun",
+      "start": "2027-06-14",
+      "end": "2027-07-06",
+      "exact": [
+        "2027-06-26"
+      ],
+      "natal_house": 9,
+      "transit_sign": "Leo",
+      "orb": 0.07,
+      "weight": 3.2
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Saturn",
+      "aspect": "sextile",
+      "natal_point": "MC",
+      "start": "2027-06-08",
+      "end": "2027-10-13",
+      "exact": [
+        "2027-07-03",
+        "2027-09-16"
+      ],
+      "natal_house": 10,
+      "transit_sign": "Aries",
+      "orb": 0.02,
+      "weight": 4.2
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "sextile",
+      "natal_point": "MC",
+      "start": "2027-06-29",
+      "end": "2027-07-19",
+      "exact": [
+        "2027-07-09"
+      ],
+      "natal_house": 10,
+      "transit_sign": "Leo",
+      "orb": 0.02,
+      "weight": 2.9
+    },
+    {
+      "type": "ingress",
+      "transit_planet": "Jupiter",
+      "aspect": null,
+      "natal_point": null,
+      "sign": "Virgo",
+      "direction": [
+        "forward"
+      ],
+      "start": "2027-07-26",
+      "end": "2027-07-26",
+      "exact": [
+        "2027-07-26"
+      ],
+      "natal_house": 11,
+      "orb": null,
+      "weight": 5.0
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "sextile",
+      "natal_point": "Mercury",
+      "start": "2027-08-03",
+      "end": "2027-08-21",
+      "exact": [
+        "2027-08-12"
+      ],
+      "natal_house": 10,
+      "transit_sign": "Virgo",
+      "orb": 0.08,
+      "weight": 2.3
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "sextile",
+      "natal_point": "Mars",
+      "start": "2027-08-05",
+      "end": "2027-08-22",
+      "exact": [
+        "2027-08-14"
+      ],
+      "natal_house": 10,
+      "transit_sign": "Virgo",
+      "orb": 0.07,
+      "weight": 2.6
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "trine",
+      "natal_point": "Venus",
+      "start": "2027-08-26",
+      "end": "2027-09-12",
+      "exact": [
+        "2027-09-04"
+      ],
+      "natal_house": 8,
+      "transit_sign": "Virgo",
+      "orb": 0.06,
+      "weight": 3.6
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Neptune",
+      "aspect": "square",
+      "natal_point": "Mercury",
+      "start": "2027-09-30",
+      "end": "2028-02-24",
+      "exact": [],
+      "natal_house": 10,
+      "transit_sign": "Aries",
+      "orb": 0.15,
+      "weight": 2.9
+    },
+    {
+      "type": "retrograde",
+      "transit_planet": "Mercury",
+      "aspect": null,
+      "natal_point": null,
+      "natal_points_touched": [],
+      "start": "2027-10-07",
+      "end": "2027-10-28",
+      "exact": [
+        "2027-10-07",
+        "2027-10-28"
+      ],
+      "natal_house": 2,
+      "transit_sign": "Scorpio",
+      "end_sign": "Libra",
+      "orb": null,
+      "weight": 3.5
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Saturn",
+      "aspect": "sextile",
+      "natal_point": "Sun",
+      "start": "2027-09-23",
+      "end": "2027-11-15",
+      "exact": [
+        "2027-10-20"
+      ],
+      "natal_house": 9,
+      "transit_sign": "Aries",
+      "orb": 0.03,
+      "weight": 4.2
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "trine",
+      "natal_point": "Moon",
+      "start": "2027-10-19",
+      "end": "2027-11-09",
+      "exact": [
+        "2027-10-29"
+      ],
+      "natal_house": 8,
+      "transit_sign": "Virgo",
+      "orb": 0.04,
+      "weight": 4.5
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Neptune",
+      "aspect": "square",
+      "natal_point": "Mars",
+      "start": "2027-09-20",
+      "end": "2028-03-03",
+      "exact": [
+        "2027-11-23",
+        "2028-01-06"
+      ],
+      "natal_house": 10,
+      "transit_sign": "Aries",
+      "orb": 0.0,
+      "weight": 5.4
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "square",
+      "natal_point": "Sun",
+      "start": "2027-11-13",
+      "end": "2027-12-14",
+      "exact": [
+        "2027-11-26"
+      ],
+      "natal_house": 9,
+      "transit_sign": "Virgo",
+      "orb": 0.02,
+      "weight": 5.5
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "conjunction",
+      "natal_point": "Ascendant",
+      "start": "2027-12-08",
+      "end": "2028-02-16",
+      "exact": [],
+      "natal_house": 1,
+      "transit_sign": "Virgo",
+      "orb": 0.07,
+      "weight": 3.9
+    },
+    {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "square",
+      "natal_point": "MC",
+      "start": "2027-11-30",
+      "end": "2028-02-24",
+      "exact": [
+        "2027-12-21",
+        "2028-02-03"
+      ],
+      "natal_house": 10,
+      "transit_sign": "Virgo",
+      "orb": 0.01,
+      "weight": 5.0
+    }
+  ],
+  "eclipses": [
+    {
+      "kind": "solar",
+      "subtype": "annular",
+      "date": "2027-02-06",
+      "sign": "Aquarius",
+      "degree": 17.63
+    },
+    {
+      "kind": "lunar",
+      "subtype": "penumbral",
+      "date": "2027-02-21",
+      "sign": "Virgo",
+      "degree": 1.98
+    },
+    {
+      "kind": "lunar",
+      "subtype": "penumbral",
+      "date": "2027-07-18",
+      "sign": "Capricorn",
+      "degree": 25.96
+    },
+    {
+      "kind": "solar",
+      "subtype": "total",
+      "date": "2027-08-02",
+      "sign": "Leo",
+      "degree": 9.92
+    },
+    {
+      "kind": "lunar",
+      "subtype": "penumbral",
+      "date": "2027-08-17",
+      "sign": "Aquarius",
+      "degree": 24.07
+    }
+  ]
+}
