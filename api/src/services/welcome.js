@@ -3,10 +3,19 @@
  * Generates a rich, personalized birth chart reading on signup.
  * Style: Chani Nicholas warmth + Susan Miller depth + raw astro data
  */
-import Anthropic from '@anthropic-ai/sdk';
-import config from '../config.js';
+import { generateJSON } from '../llm.js';
 
-const anthropic = new Anthropic({ apiKey: config.anthropicApiKey });
+const WELCOME_SCHEMA = {
+  type: 'object',
+  properties: {
+    subject: { type: 'string' },
+    preheader: { type: 'string' },
+    reading: { type: 'string' },
+    technical_section: { type: 'string' },
+  },
+  required: ['subject', 'preheader', 'reading', 'technical_section'],
+  additionalProperties: false,
+};
 
 // Style voice definitions for welcome emails
 const WELCOME_STYLE_VOICES = {
@@ -288,53 +297,33 @@ export async function generateWelcomeReading(user, natalChart, currentSky) {
   const userStyle = user.quiz_style || 'casual';
   const systemPrompt = getWelcomeSystemPrompt(userStyle, user.language === 'lt');
 
-  const response = await anthropic.messages.create({
-    model: user.language === 'lt' ? 'claude-opus-4-5-20251101' : 'claude-3-haiku-20240307',
-    max_tokens: 2000,
+  const isLithuanian = user.language === 'lt';
+  const { data: result } = await generateJSON({
+    role: isLithuanian ? 'lt_writer' : 'en_writer',
     system: systemPrompt,
-    messages: [{ role: 'user', content: chartData }],
+    user: chartData,
+    schema: WELCOME_SCHEMA,
+    effort: 'medium',
   });
 
-  let text = response.content[0].text;
-
-  // Lithuanian grammar review pass with Sonnet 4.5
-  if (user.language === 'lt') {
+  // Lithuanian grammar review pass (lt_editor role)
+  if (isLithuanian) {
     try {
-      const reviewResp = await anthropic.messages.create({
-        model: 'claude-sonnet-4-5-20250929',
-        max_tokens: 3000,
+      const { data: reviewed } = await generateJSON({
+        role: 'lt_editor',
         system: `Esi lietuvių kalbos redaktorius. Patikrink ir ištaisyk gramatikos, linksnių, šauksmininko, prielinksnių klaidas. Grąžink VISĄ tekstą su pataisymais. Nekeisk stiliaus, turinio ar struktūros — tik kalbos klaidas. Grąžink TIK pataisytą tekstą, be komentarų.`,
-        messages: [{ role: 'user', content: text }],
+        user: JSON.stringify(result),
+        schema: WELCOME_SCHEMA,
+        effort: 'low',
       });
-      text = reviewResp.content[0].text;
+      for (const key of ['subject', 'preheader', 'reading', 'technical_section']) {
+        if (reviewed[key]) result[key] = reviewed[key];
+      }
       console.log('✅ Lithuanian welcome grammar review passed');
     } catch (e) {
       console.error('⚠️ Lithuanian grammar review failed (using original):', e.message);
     }
   }
-  
-  // Extract JSON - handle markdown code blocks and control characters
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) throw new Error('No JSON found in LLM response');
-  
-  // Fix control characters in JSON string values (newlines in markdown)
-  let jsonStr = jsonMatch[0]
-    .replace(/[\r\n]+\s*/g, '\\n')  // replace actual newlines with \n
-    .replace(/\t/g, '  ');           // replace tabs
-  
-  try {
-    return JSON.parse(jsonStr);
-  } catch (e) {
-    // Last resort: try to extract fields manually
-    console.error('JSON parse failed, attempting manual extraction');
-    const subjectMatch = text.match(/"subject"\s*:\s*"([^"]+)"/);
-    const readingMatch = text.match(/"reading"\s*:\s*"([\s\S]*?)(?:"\s*,\s*"technical|"\s*})/);
-    const techMatch = text.match(/"technical_section"\s*:\s*"([\s\S]*?)"\s*}/);
-    
-    return {
-      subject: subjectMatch?.[1] || `☽ ${chartData.split('\n')[0].replace('Name: ', '')}, your cosmic blueprint`,
-      reading: (readingMatch?.[1] || text).replace(/\\n/g, '\n'),
-      technical_section: (techMatch?.[1] || '').replace(/\\n/g, '\n'),
-    };
-  }
+
+  return result;
 }
