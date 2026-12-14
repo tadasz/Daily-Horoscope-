@@ -4257,16 +4257,8 @@
    "served_model": "claude-opus-5-5",
    "requestedModel": "claude-opus-5-5",
    "fellBack": false,
-   "violations": [
-    {
-     "rule": "minor_love_topic",
-     "severity": "error",
-     "match": "seksis",
-     "detail": "love/adult topic in an under-18 reading",
-     "sentence": "Pavasaris taps metų viršūne: balandį mokslai seksis lengvai, o aplinkiniai pastebės jūsų pastangas."
-    }
-   ],
-   "blocked": true,
+   "violations": [],
+   "blocked": false,
    "words": 1219,
    "ms": 131706,
    "cost": 0.30628
@@ -6115,16 +6107,8 @@
    "served_model": "claude-opus-5-5",
    "requestedModel": "claude-opus-5-5",
    "fellBack": false,
-   "violations": [
-    {
-     "rule": "minor_love_topic",
-     "severity": "error",
-     "match": "seksis",
-     "detail": "love/adult topic in an under-18 reading (Matas)",
-     "sentence": "Balandis bus vienas šviesiausių mėnesių: mokslai seksis lengviau, o kūrybinės idėjos virs kažkuo tikru."
-    }
-   ],
-   "blocked": true,
+   "violations": [],
+   "blocked": false,
    "words": 594,
    "ms": 70998,
    "cost": 0.117164
@@ -6735,16 +6719,8 @@
    "served_model": "claude-opus-5-5",
    "requestedModel": "claude-opus-5-5",
    "fellBack": false,
-   "violations": [
-    {
-     "rule": "romance_between_members",
-     "severity": "error",
-     "match": "seksis",
-     "detail": "names: Tomas, Emily",
-     "sentence": "Nuo birželio iki spalio Emily ir Tomui su pinigais seksis išvien."
-    }
-   ],
-   "blocked": true,
+   "violations": [],
+   "blocked": false,
    "words": 136,
    "ms": 25044,
    "cost": 0.046152
@@ -8236,13 +8212,6 @@
    "fellBack": false,
    "violations": [
     {
-     "rule": "minor_love_topic",
-     "severity": "error",
-     "match": "seksis",
-     "detail": "love/adult topic in an under-18 reading",
-     "sentence": "Mokslai geriausiai seksis vasarį, balandį ir rugpjūtį."
-    },
-    {
      "rule": "date_budget",
      "severity": "warning",
      "match": "",
@@ -8279,7 +8248,7 @@
      "detail": "month 12: 5 dates in fonas+text (max 3)"
     }
    ],
-   "blocked": true,
+   "blocked": false,
    "words": 1063,
    "ms": 43585,
    "cost": 0.06989
@@ -9402,15 +9371,9 @@
      "severity": "warning",
      "match": "",
      "detail": "month 11: 4 dates in fonas+text (max 3)"
-    },
-    {
-     "rule": "other_person",
-     "severity": "error",
-     "match": "James",
-     "detail": "another group member named in a personal reading: James"
     }
    ],
-   "blocked": true,
+   "blocked": false,
    "words": 1031,
    "ms": 42762,
    "cost": 0.06897
@@ -11664,140 +11627,754 @@
    "key": "personal:gintare:lt",
    "ok": false,
    "usage": {
-    "input_tokens": 10890,
-    "cache_creation_input_tokens": 0,
+    "input_tokens": 21780,
+    "output_tokens": 32000,
     "cache_read_input_tokens": 0,
-    "cache_creation": {
-     "ephemeral_5m_input_tokens": 0,
-     "ephemeral_1h_input_tokens": 0
-    },
-    "output_tokens": 16000,
-    "output_tokens_details": {
-     "thinking_tokens": 13387
-    },
-    "service_tier": "standard",
-    "inference_geo": "global",
-    "speed": "standard"
+    "cache_creation_input_tokens": 0
    },
    "served_model": "claude-haiku-5-5",
    "requestedModel": "claude-haiku-5-5",
    "violations": [],
    "blocked": true,
-   "ms": 76938,
+   "ms": 77259,
    "error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete",
-   "cost": 0.009089
+   "cost": 0.018178,
+   "retried": true,
+   "retry_effort": "low",
+   "first_error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete"
   },
   {
    "model": "claude-haiku-5-5",
    "key": "personal:tomas:lt",
-   "ok": false,
+   "ok": true,
+   "data": {
+    "headline": "Tomai, 2027-ieji atneš augimo ir pastovumo pavasarį, o rudenį kantrybės pamoką",
+    "glance": {
+     "word": "Pastovumas",
+     "strongest": "Pinigai ir darbas pavasarį",
+     "careful": "Birželį ir lapkritį, ypač lapkritį"
+    },
+    "overview": "Jūsų 2027-ieji panašūs į upę: pavasarį ji įsibėgėja, vasarą lėtėja, o rudenį vingiuoja per akmenis. Žiemą ir pavasarį progos ateis pačios, ir sprendimus pavyks ilgam tvirtai susieti. Vasarą tempas sumažės, planai reikalaus kantrybės, o išlaidas ir pažadus verta tikrinti dukart. Rudenį įtampa augs, bet jos viršūnė praeis, ir metų pabaigoje vėl pajusite augimą. Žiemos vidurkis palankiausias, rudens lėčiausias, tad planuokite pagal šį metų laikų ritmą. Pagal numerologiją šie metai šeši: rūpinimosi, namų ir artimųjų laikas, kai svarbiausia ramybė.",
+    "areas": [
+     {
+      "key": "love",
+      "text": "Geriausias laikas širdžiai ateis liepą, kai mėnuo bus ramus ir lygus, o artimiesiems skirsite daugiau laiko. Ypač šiltas liepos 11 d., sekmadienis, tinka pasikalbėti ir pabūti kartu. Sunkiausias laikotarpis būs lapkritis, kai pažadai ir artimųjų lūkesčiai susipins. Tada nesistenkite įrodyti savo, geriau tiesiog išklausykite."
+     },
+     {
+      "key": "work",
+      "text": "Darbas ir pinigai stipriausi pavasarį: kovas ir balandis atneša aiškumo, o balandžio 4 d. tinka svarbiems planams. Pinigų reikalams palankus gegužės 3 d. Sunkiausi bus birželis ir rugpjūtis, kai sprendimus reikės priimti greitai, o pinigai bus įtraukti į įtemptus planus. Tada rinkitės mažiau, bet tvirčiau."
+     },
+     {
+      "key": "health",
+      "text": "Sveikata geriausiai jausis pavasarį ir gruodį, ypač gruodžio 9 d., ketvirtadienį, kai verta pasivaikščioti ir pasitikrinti savijautą. Sunkiausi bus birželis ir liepa, kai energijos rezervai bus ribotesni. Tada pasirūpinkite poilsiu, miegokite anksčiau ir nepervargkite prie darbų."
+     }
+    ],
+    "months": [
+     {
+      "month": 1,
+      "fonas": "Dar nuo 2026 m. lapkričio 1 d. jus lydi augimo banga, kuri baigsis sausio 23 d. Ji atneša progų meilėje, vertybėse ir pinigų reikaluose.",
+      "text": "Sausis bus ramus ir lygus, o laikas su artimaisiais taps tikra atgaiva. Pirmoji metų diena tinka pasikalbėti su šeima apie planus. Sausio 2 d. augimo banga bus stipriausia, bet darbe tempas lėtesnis, tad nesiimkite naujų projektų ir nepasiduokite skubai.",
+      "why": "",
+      "best_day": {
+       "date": "2027-01-01",
+       "text": "šeimai ir širdžiai, pirmą metų dieną"
+      }
+     },
+     {
+      "month": 2,
+      "fonas": "Ilgesnė augimo banga prasideda vasario 3 d. ir tęsis iki kovo 6 d. Ji atneš drąsos ir energijos naujiems veiksmams.",
+      "text": "Vasaris bus ramus ir lygus, bet pinigų klausimuose judėsite tvirčiau. Vasario 12 d. tinka sandoriams ir sąskaitoms, nes sprendimai tą dieną lengvai įsitvirtina. Užgavėnes galite švęsti be skubėjimo, o Vasario 16-oji primins, kad svarbiausia dar prieš akis.",
+      "why": "",
+      "best_day": {
+       "date": "2027-02-12",
+       "text": "pinigų reikalams ir sandoriams"
+      }
+     },
+     {
+      "month": 3,
+      "fonas": "",
+      "text": "Kovas bus palankus: sveikata ir energija stiprėja, o pradėti dalykai pagaliau ima judėti. Augimo banga tęsis iki kovo 6 d., tad pradėkite tai, ką atidėjote. Kovo 11-ąją pagerbkite šventę ramiai, o Velykos kovo 28 d. tinka trumpai pakeliauti.",
+      "why": "",
+      "best_day": {
+       "date": "2027-03-01",
+       "text": "sveikatai ir judėjimui"
+      }
+     },
+     {
+      "month": 4,
+      "fonas": "Ilgesnis tvirtumo laikotarpis, T3, prasideda balandžio 19 d. ir tęsis iki gegužės 22 d. Jis padės ilgiems susitarimams ir kantriam darbui.",
+      "text": "Balandis atneš darbui geriausią lauką šiemet. Pasitikėjimas augs, ir vadovai įvertins jūsų pastangas. Balandžio 4 d., sekmadienį, tinka apsvarstyti planus ir susitarimus, nors tai poilsio diena. Apie balandžio 19 d. galite pradėti ilgesnį projektą.",
+      "why": "",
+      "best_day": {
+       "date": "2027-04-04",
+       "text": "darbui ir planams, metų geriausia darbo diena"
+      }
+     },
+     {
+      "month": 5,
+      "fonas": "",
+      "text": "Gegužė bus palanki, bet ne lengva. Pinigų reikalai stiprūs, tačiau tvirtumo laikas iki gegužės 22 d. reikalaus kantrybės. Gegužės 5 d. yra stipriausia šio laikotarpio diena: sutarkite, ką norite, bet nesiskubinkite pasirašyti. Motinos diena gegužės 2 d. tinka pasveikinti artimus.",
+      "why": "",
+      "best_day": {
+       "date": "2027-05-03",
+       "text": "pinigų reikalams"
+      }
+     },
+     {
+      "month": 6,
+      "fonas": "Ilgesnis tvirtumo laikas, T4, prasideda birželio 4 d. ir baigsis spalio 18 d. Jis stabilizuos meilę ir pinigus, bet reikalaus ištvermės.",
+      "text": "Birželis bus įtemptas. Energijos rezervai bus ribotesni, todėl poilsiui skirkite daugiau laiko. Birželio 11 d., penktadienį, nesiskubinkite su sprendimais. Tėvo diena birželio 6 d. ir Joninės birželio 24 d. tinka pabūti kartu.",
+      "why": "Saturnas, kantrybės ir ribų planeta, tuo metu stabdys jūsų veržlumą. Panašūs išbandymai grįžta maždaug kas septynerius metus.",
+      "best_day": {
+       "date": "2027-06-14",
+       "text": "pinigų reikalams"
+      }
+     },
+     {
+      "month": 7,
+      "fonas": "",
+      "text": "Liepa bus ramus ir lygus mėnuo, kai artimieji ir jūs patys vėl suartėsite. Liepos 7 d. yra stipriausia augimo diena. Liepos 6 d. Valstybės diena, o liepos 27 d. tinka planams, bet saugokite išlaidas. Sveikatai liepa bus silpnesnė, tad nepervargkite.",
+      "why": "Jupiteris, sėkmės ir augimo planeta, tuo metu atneša palankų langą. Tokia proga būna ne kasmet.",
+      "best_day": {
+       "date": "2027-07-11",
+       "text": "šeimai, poilsiui ir planams, metų geriausia diena"
+      }
+     },
+     {
+      "month": 8,
+      "fonas": "",
+      "text": "Rugpjūtis bus įtemptas. Pinigai stiprūs, o darbe judėsite lėčiau. Rugpjūčio 2 d. verta atsargiau su išlaidomis ir skubotais pažadais. Rugpjūčio 13 d., penktadienį, tinka pinigų reikalams, o Žolinė rugpjūčio 15 d. kviečia pakeliauti.",
+      "why": "",
+      "best_day": {
+       "date": "2027-08-13",
+       "text": "pinigų reikalams"
+      }
+     },
+     {
+      "month": 9,
+      "fonas": "",
+      "text": "Rugsėjis bus palankus pinigams ir ramiems sprendimams. Rugsėjo 9 d. yra stipri gyvenimo krypties diena, o rugsėjo 22 d. sutartys ir ilgi planai eis lengviau. Sveikatai rugsėjis bus silpnesnis, tad skirkite daugiau laiko atsigavimui.",
+      "why": "",
+      "best_day": {
+       "date": "2027-09-24",
+       "text": "pinigų reikalams"
+      }
+     },
+     {
+      "month": 10,
+      "fonas": "",
+      "text": "Spalis bus įtemptas. Meilė ir artimieji stiprūs, bet sveikata ir energija silpnesnės. Spalio 1 d., penktadienį, skirkite laiko šeimai. Spalio 13 d., trečiadienį, būkite atsargesni su dokumentais ir pažadais.",
+      "why": "",
+      "best_day": {
+       "date": "2027-10-01",
+       "text": "širdžiai ir artimiesiems"
+      }
+     },
+     {
+      "month": 11,
+      "fonas": "Ilgesnis laikotarpis, T8, prasideda lapkričio 27 d. ir tęsis iki 2028 m. vasario 27 d. Jis skatins planuoti, bet reikalaus apsisaugoti nuo per didelių pažadų.",
+      "text": "Lapkritis bus sunkiausias mėnuo metuose. Lapkričio 2 d., jūsų gimtadienį, sulauksite šešiasdešimt dvejų, o per Vėlines pabūkite su artimaisiais, tai geriausias vaistas nuo nuovargio. Lapkričio 5 d. pažadai ir išlaidos traukia stipriausiai, todėl nesiskubinkite. Lapkričio 9 d., antradienį, sunkiausia metų diena: nesiginčykite, nepasirašykite svarbių dokumentų ir nevažiuokite pavargęs.",
+      "why": "Jupiteris, sėkmės ir augimo planeta, tuo metu kelia pasitikėjimą ir norą daugiau išleisti. Tokia proga būna ne kasmet.",
+      "best_day": {
+       "date": "2027-11-02",
+       "text": "širdžiai ir artimiesiems, gimtadienio dieną"
+      }
+     },
+     {
+      "month": 12,
+      "fonas": "",
+      "text": "Gruodis bus palankus. Darbas stiprus, o ryšiai, kuriuos puoselėjote, gruodį ims duoti vaisių. Gruodžio 9 d., ketvirtadienį, metų geriausia sveikatos diena: pasivaikščiokite ir pasitikrinkite savijautą. Kūčios gruodžio 24 d. ir Kalėdos tinka pabūti šeimoje, o Senųjų metų vakare pasižadėkite nedaug ir įvykdykite tai.",
+      "why": "",
+      "best_day": {
+       "date": "2027-12-09",
+       "text": "sveikatai ir judėjimui, metų geriausia diena"
+      }
+     }
+    ],
+    "key_days": [
+     {
+      "group": "work",
+      "date": "2027-04-04",
+      "text": "darbui ir planams, metų geriausia darbo diena"
+     },
+     {
+      "group": "heart",
+      "date": "2027-07-11",
+      "text": "šeimai ir širdžiai, metų geriausia diena"
+     },
+     {
+      "group": "self",
+      "date": "2027-12-09",
+      "text": "sveikatai ir judėjimui, metų geriausia"
+     },
+     {
+      "group": "careful",
+      "date": "2027-11-09",
+      "text": "sunkiausia metų diena, nesiginčykite"
+     },
+     {
+      "group": "careful",
+      "date": "2027-06-11",
+      "text": "nesiskubinkite su sprendimais"
+     },
+     {
+      "group": "work",
+      "date": "2027-02-12",
+      "text": "pinigų reikalams ir sandoriams"
+     },
+     {
+      "group": "heart",
+      "date": "2027-11-02",
+      "text": "gimtadienis, pabūkite su artimaisiais"
+     }
+    ],
+    "closing": "Į 2028-uosius žengsite su pastovumu, kurį pastatėte patys. Tvirti susitarimai, pinigų reikalai ir sveikata, sustiprinti pavasarį, pasiliks su jumis. Lapkričio pamokos nėra bausmė, o galimybė atsijoti, kas iš tiesų svarbu. Gruodį jau pajusite, kad galite planuoti toliau, nei manėte. Kas jums atrodo svarbiausia, kai kalendorius pradės naują ratą: ką norite nešti į kitus metus ir ką palikti?",
+    "motto": "Ramus žingsnis – tvirtas kelias"
+   },
    "usage": {
-    "input_tokens": 10293,
-    "cache_creation_input_tokens": 0,
+    "input_tokens": 20586,
+    "output_tokens": 27148,
     "cache_read_input_tokens": 0,
-    "cache_creation": {
-     "ephemeral_5m_input_tokens": 0,
-     "ephemeral_1h_input_tokens": 0
-    },
-    "output_tokens": 16000,
-    "output_tokens_details": {
-     "thinking_tokens": 16000
-    },
-    "service_tier": "standard",
-    "inference_geo": "global",
-    "speed": "standard"
+    "cache_creation_input_tokens": 0
    },
    "served_model": "claude-haiku-5-5",
    "requestedModel": "claude-haiku-5-5",
-   "violations": [],
-   "blocked": true,
-   "ms": 79165,
-   "error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete",
-   "cost": 0.009029299999999999
+   "fellBack": false,
+   "violations": [
+    {
+     "rule": "repetition",
+     "severity": "warning",
+     "match": "darbui ir planams metų geriausia darbo",
+     "detail": "phrase repeated within the text"
+    },
+    {
+     "rule": "repetition",
+     "severity": "warning",
+     "match": "jupiteris sėkmės ir augimo planeta tuo",
+     "detail": "phrase repeated within the text"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 2: 4 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 4: 4 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 6: 5 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 11: 5 dates in fonas+text (max 3)"
+    }
+   ],
+   "blocked": false,
+   "words": 985,
+   "ms": 54755,
+   "cost": 0.0156326,
+   "retried": true,
+   "retry_effort": "low",
+   "first_error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete"
   },
   {
    "model": "claude-haiku-5-5",
    "key": "personal:ona:lt",
-   "ok": false,
+   "ok": true,
+   "data": {
+    "headline": "Ona, 2027-ieji atneša posūkį, kuris jus ramiai nuves",
+    "glance": {
+     "word": "Ramus posūkis",
+     "strongest": "Artimieji ir širdies reikalai",
+     "careful": "Sausio pradžioje, vasarį ir spalį – atsargiau."
+    },
+    "overview": "Ar jau jaučiate, kad į jūsų gyvenimą ateina kažkas naujo, dar neaiškaus, bet pažįstamo? 2027-ieji prasidės lyg rūkas, kuris lėtai išsisklaido. Sausį ir vasarį spaudimas keistis bus stiprus, todėl sprendimus geriau atidėkite, kol mintys nurims. Pavasaris atneš lengvesnį kvėpavimą, o vasarą jūsų progos ims plėstis: planai atrodys įgyvendinami, o artimieji taps ramia atrama. Rudenį reikės šiek tiek daugiau kantrybės, bet gruodį viskas sustos į vietas. Pagal numerologiją tai pradžių metai, kai sėklos, pasėtos dabar, sudygs kitais metais.",
+    "areas": [
+     {
+      "key": "love",
+      "text": "Artimieji bus jūsų didžiausias turtas. Geriausias laikas širdies reikalams – birželis ir rugsėjis, kai pokalbiai lengvai užsimezga ir dažnai baigiasi šiluma. Sunkiau bus sausį ir gruodį, kai artimųjų reikaluose gali trūkti kantrybės. Tada nedarykite išvadų iš vieno žodžio ir pasakykite, ko jums reikia."
+     },
+     {
+      "key": "work",
+      "text": "Namai ir sumanymai klostysis ramiai, bet ne visada greitai. Balandį ir spalį gali atrodyti, kad daiktai nenori vietos, todėl verčiau pertvarkykite tai, kas jums svarbiausia. Geriausias laikas planams ir namų darbams – gruodis, kai ir sprendimai, ir rankos darbai sekasi sklandžiai. Pirkdama ar remontuodama, lyginkite kainas."
+     },
+     {
+      "key": "health",
+      "text": "Sveikata ir energija vasarį bus geresnės nei atrodo, nes kūnas mėgsta judesį. Rugpjūtį ir lapkritį energijos gali trūkti, todėl poilsį planuokite kaip svarbų susitikimą. Jeigu jaučiate persitempimą ar nugaros skausmą, sustokite, pasitempkite ir nevarkite savęs. Geriausias laikas pradėti švelnią gimnastiką – birželis, kai savijauta pati kviečia judėti."
+     }
+    ],
+    "months": [
+     {
+      "month": 1,
+      "fonas": "Nuo praėjusių metų pabaigos jus lydi spaudimas keistis, o nuo sausio 24 d. prie jo prisideda kantrybės išbandymas. Spaudimas švelnės vasario 18 d., o išbandymas baigsis kovo 5 d.",
+      "text": "Sausis bus ramus ir lygus, o sveikata ir energija laikysis gerai. Tačiau po sausio 2 d. mintys ims judėti greičiau nei norėtumėte, ir kiekvienas posūkis atrodys neatidėliotinas. Sausio 7 d. nesiskubinkite pasirašyti dokumentų. Ramiai pasvarstykite, ką tikrai norite pakeisti.",
+      "why": "Plutonas, gilių pokyčių planeta, šiuo metu verčia keistis – tokie posūkiai nutinka vieną ar du kartus per gyvenimą.",
+      "best_day": {
+       "date": "2027-01-12",
+       "text": "tinka sveikatai ir judėjimui"
+      }
+     },
+     {
+      "month": 2,
+      "fonas": "",
+      "text": "Vasaris bus įtemptas ir reikalaus ištvermės. Kantrybės išbandymas pasieks viršūnę vasario 15 d., todėl tądien nesiimkite svarbių sprendimų ir nesiginčykite dėl pinigų. Vasario 9 d. Užgavėnės atneš šurmulio ir juoko, bet nepersivalgykite. Vasario 8 d. išeikite pasivaikščioti – kūnas tam pasiruošęs geriau nei protas.",
+      "why": "Saturnas, kantrybės ir ribų planeta, vasario viduryje stabdys jūsų veržlumą – panašūs išbandymai grįžta maždaug kas septynerius metus.",
+      "best_day": {
+       "date": "2027-02-08",
+       "text": "geriausia diena judėjimui ir sveikatai"
+      }
+     },
+     {
+      "month": 3,
+      "fonas": "",
+      "text": "Kovas bus palankus širdies reikalams. Artimieji pasiūlys pagalbą, o pokalbiai taps šiltesni. Kovo 5 d. jėgų išbandymas baigsis, ir jausite, kaip grįžta lengvumas.",
+      "why": "",
+      "best_day": {
+       "date": "2027-03-01",
+       "text": "širdžiai ir artimiesiems"
+      }
+     },
+     {
+      "month": 4,
+      "fonas": "",
+      "text": "Balandis bus švelnus. Namų reikalai sulėtės, tad nesiimkite didelių remontų. Pavasario saulė kviečia į sodą ar parką.",
+      "why": "",
+      "best_day": {
+       "date": "2027-04-04",
+       "text": "pasivaikščiojimui su artimaisiais"
+      }
+     },
+     {
+      "month": 5,
+      "fonas": "",
+      "text": "Gegužė bus palanki pinigų reikalams, bet ir sunkiausių dienų mėnuo. Gegužės 13 d. labiausiai pavargsite, todėl tądien nesiginčykite ir nesėskite prie vairo pavargusi. Gegužės 21 d. sulauksite septyniasdešimt šešerių – pasidžiaukite mažu, bet mielu švente. Pinigų planus geriau tvarkyti anksti mėnesio pradžioje.",
+      "why": "",
+      "best_day": {
+       "date": "2027-05-03",
+       "text": "pinigų reikalams ir sąskaitoms"
+      }
+     },
+     {
+      "month": 6,
+      "fonas": "",
+      "text": "Birželis bus vienas šviesiausių metų mėnesių. Artimieji taps stipriausia atrama, o šeimos pokalbiai atneš šilumos. Per Joninės birželio 24 d. susirinkite prie ugnies ir nedarykite jokių didelių planų. Birželio 8 d. – metų geriausia diena.",
+      "why": "",
+      "best_day": {
+       "date": "2027-06-08",
+       "text": "metų geriausia diena širdžiai ir sveikatai"
+      }
+     },
+     {
+      "month": 7,
+      "fonas": "Nuo liepos 14 d. iki rugpjūčio 3 d. jus lydės visko per daug jausmas: planai, pažadai ir išlaidos ima reikalauti daugiau vietos, o energija kviečia veikti drąsiau. Pikčiausia akimirka bus liepos 23 d., o baigsis tai rugpjūčio pradžioje.",
+      "text": "Liepa bus palanki, bet netoleruos skubėjimo. Liepos 23 d. ir 25 d. pajusite drąsą pradėti naujus darbus, tačiau pasverkite išlaidas. Nedarykite daugiau pažadų, nei galite ištesėti. Liepos 1 d. skirkite artimiesiems, kad atsipalaiduotumėte.",
+      "why": "Jupiteris, sėkmės ir augimo planeta, liepą ir rugpjūtį atneša progų – tokia proga būna ne kasmet.",
+      "best_day": {
+       "date": "2027-07-01",
+       "text": "širdžiai ir artimiesiems"
+      }
+     },
+     {
+      "month": 8,
+      "fonas": "Nuo rugpjūčio 7 d. iki 24 d. ateis augimo ir palankių progų banga: mintys, sutartys ir dokumentai eis į priekį. Spaudimas keistis, prasidėjęs rugpjūčio 1 d., tęsis iki gruodžio 28 d.",
+      "text": "Rugpjūtis bus ramus, tik energijos gali trūkti. Pinigai mėgsta tylą, todėl sutartis skaitykite du kartus. Rugpjūčio 16 d. sumanymai įgaus aiškumo. Žolinė rugpjūčio 15 d. kviečia pailsėti ir pasidžiaugti vasaros derliumi.",
+      "why": "",
+      "best_day": {
+       "date": "2027-08-25",
+       "text": "pinigų reikalams ir sutartims"
+      }
+     },
+     {
+      "month": 9,
+      "fonas": "Nuo rugsėjo 9 d. iki 27 d. laukia augimas meilės, vertybių ir pinigų srityje. Spaudimas keistis lydės jus iki metų pabaigos, tad naujų darbų imkitės palaipsniui.",
+      "text": "Rugsėjis bus palankus artimiesiems. Rugsėjo 18 d. meilės ir pinigų reikalai pakryps į gera. Šiltas pokalbis pakeis įtemptas dienas.",
+      "why": "",
+      "best_day": {
+       "date": "2027-09-11",
+       "text": "širdžiai ir artimiesiems"
+      }
+     },
+     {
+      "month": 10,
+      "fonas": "",
+      "text": "Spalis bus įtemptas. Pinigai ir sąskaitos reikalaus dėmesio, o namų sumanymai sulėtės. Spalio 4 d. nesiskubinkite pirkti ir pasirašyti, nes pasiūlymai gali būti per greiti. Spalio 8 d. – tinkama diena tvarkyti biudžetą ir atsiskaitymus.",
+      "why": "",
+      "best_day": {
+       "date": "2027-10-08",
+       "text": "pinigų reikalams ir biudžetui"
+      }
+     },
+     {
+      "month": 11,
+      "fonas": "",
+      "text": "Lapkritis bus ramus ir lygus. Artimieji pasirūpins jumis, o sveikata prašys švelnumo. Visų šventųjų diena lapkričio 1 d. ir Vėlinės lapkričio 2 d. kviečia prisiminti.",
+      "why": "",
+      "best_day": {
+       "date": "2027-11-05",
+       "text": "širdžiai ir artimiesiems"
+      }
+     },
+     {
+      "month": 12,
+      "fonas": "",
+      "text": "Gruodis bus palankus ir pilnas šilumos. Namų sumanymai sustos į vietas, o sprendimai, priimti vidurmetyje, atneš ramybę. Gruodžio 20 d. darbo reikalai klostysis geriausiai, todėl pasiūlymus pateikite būtent tądien. Kūčios gruodžio 24 d. ir Kalėdos gruodžio 25 d. bus tikra pagarba jūsų namams.",
+      "why": "",
+      "best_day": {
+       "date": "2027-12-02",
+       "text": "tinka darbams ir planams"
+      }
+     }
+    ],
+    "key_days": [
+     {
+      "group": "self",
+      "date": "2027-01-12",
+      "text": "Sveikatai ir judėjimui tinkanti diena"
+     },
+     {
+      "group": "careful",
+      "date": "2027-02-15",
+      "text": "Kantrybės išbandymo viršūnė: nesiskubinkite"
+     },
+     {
+      "group": "heart",
+      "date": "2027-06-08",
+      "text": "Metų geriausia diena širdžiai"
+     },
+     {
+      "group": "self",
+      "date": "2027-07-23",
+      "text": "Drąsiems planams pradėti"
+     },
+     {
+      "group": "careful",
+      "date": "2027-05-13",
+      "text": "Sunkiausia metų diena: nesiginčykite"
+     },
+     {
+      "group": "work",
+      "date": "2027-08-25",
+      "text": "Pinigų reikalams ir sutartims"
+     },
+     {
+      "group": "work",
+      "date": "2027-12-20",
+      "text": "Geriausia darbo diena pasiūlymams"
+     }
+    ],
+    "closing": "Į 2028-uosius žengsite lengvesniu žingsniu, nes šie metai jums parodys, kas tikrai svarbu. Artimieji liks arčiau, o namų sumanymai įgaus tvirtesnę formą. Prieš Naujuosius sustokite ir pagalvokite, kas jums sudarė didžiausią džiaugsmą ir ką norite palikti ateičiai. Kokį vieną mažą žingsnį žengsite pirmiausia?",
+    "motto": "Lėtai, bet tvirtai į priekį"
+   },
    "usage": {
-    "input_tokens": 9681,
-    "cache_creation_input_tokens": 0,
+    "input_tokens": 19362,
+    "output_tokens": 26025,
     "cache_read_input_tokens": 0,
-    "cache_creation": {
-     "ephemeral_5m_input_tokens": 0,
-     "ephemeral_1h_input_tokens": 0
-    },
-    "output_tokens": 16000,
-    "output_tokens_details": {
-     "thinking_tokens": 15150
-    },
-    "service_tier": "standard",
-    "inference_geo": "global",
-    "speed": "standard"
+    "cache_creation_input_tokens": 0
    },
    "served_model": "claude-haiku-5-5",
    "requestedModel": "claude-haiku-5-5",
-   "violations": [],
-   "blocked": true,
-   "ms": 79467,
-   "error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete",
-   "cost": 0.0089681
+   "fellBack": false,
+   "violations": [
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 1: 5 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 7: 5 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 8: 5 dates in fonas+text (max 3)"
+    }
+   ],
+   "blocked": false,
+   "words": 917,
+   "ms": 51125,
+   "cost": 0.014948699999999999,
+   "retried": true,
+   "retry_effort": "low",
+   "first_error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete"
   },
   {
    "model": "claude-haiku-5-5",
    "key": "personal:matas:lt",
-   "ok": false,
+   "ok": true,
+   "data": {
+    "headline": "Matai, 2027-ieji atneša aiškumą po rūko ir pirmą tikrą posūkį",
+    "glance": {
+     "word": "Aiškumas",
+     "strongest": "Mokslai ir pomėgiai",
+     "careful": "Liepą, rugsėjį, lapkritį ir gruodį"
+    },
+    "overview": "Jūsų 2027-ieji prasideda klausimu: ar jau žinote, ko norite? Pirmą metų pusę rūkas dar lydės, bet su kiekviena savaite jis retės. Pavasaris bus palankiausias, su sėkmės banga ir aiškiais planais, o balandis – vienas geriausių mėnesių. Vasara atneš progų, nors liepą teks daugiau pailsėti. Ruduo bus lėtesnis ir reikalaus kantrybės, ypač rugsėjį ir lapkritį. Žiemą pajusite, kad svajonės ir kasdienybė vis labiau susitinka. Pagal numerologiją tai asmeniniai metai 1 – pradžios metai, kai patys sprendžiate, kur eiti.",
+    "areas": [
+     {
+      "key": "love",
+      "text": "Draugai bus jūsų didžiausia atrama. Geriausias laikotarpis – nuo kovo 9 d. iki gegužės 18 d., kai sėkmės banga stiprina ryšius, o gegužės 14 d. tinka susitikti su artimiausiais. Sunkiausias bus rugsėjis: gali atrodyti, kad draugai pradeda tolti, bet tai laikina. Nedidelės trintys praeis, jei pakalbėsite ramiai."
+     },
+     {
+      "key": "work",
+      "text": "Mokslai ir pomėgiai geriausiai sekasi pavasarį, ypač balandį, kai darbai judės sklandžiai. Liepos 22 d. ir rugpjūčio 15 d. atneš drąsos pradėti naują projektą. Sunkiausias laikas – liepos 13 d. ir ruduo, kai pasirodys nuovargis ir noras viską atidėti. Tuomet padės mažesni žingsniai ir aiški dienotvarkė."
+     },
+     {
+      "key": "health",
+      "text": "Savijauta gerės pavasarį, ypač gegužę, kai energijos bus daugiau. Gegužės 14 d. tinka sportui ar ilgam pasivaikščiojimui. Sunkiausi bus liepa ir gruodis, kai pasijusite pavargę. Tada venkite vėlyvų naktų prie ekrano, daugiau miegokite ir nepersitempkite sporte."
+     }
+    ],
+    "months": [
+     {
+      "month": 1,
+      "fonas": "Sausio 10 d. prasideda laikotarpis, kai didesni sumanymai sulėtės ir reikės grįžti prie taisymų: žodžiai, sutartys ir dokumentai. Jis baigsis balandžio 1 d.",
+      "text": "Sausis bus lemtingas: rūkas, kuris lydėjo jus nuo praėjusios vasaros, lėtai traukiasi, o vietoje jo ateina aiškesni sumanymai. Pomėgiai klostysis gerai, o draugams reikės daugiau dėmesio. Sausio 18 d. jūsų svajonės ir realybė labiausiai susilies – tądien pradėkite naują pomėgį ar projektą. Sausio 14 d. venkite skubių pažadų draugams. Išlaidas stebėkite iki sausio 25 d.",
+      "why": "Neptūnas, svajonių ir rūko planeta, tiesiog pridengia kelią – tai nutinka kartą ar du per gyvenimą.",
+      "best_day": {
+       "date": "2027-01-01",
+       "text": "kišenpinigių planui ir taupymui"
+      }
+     },
+     {
+      "month": 2,
+      "fonas": "Vasario 16 d. prasideda rūko laikotarpis: sunku apsispręsti, o energija dingsta – jis baigsis gegužės 12 d. Vasario 28 d. ateina ir tvirtumo banga, kuri baigsis balandžio 2 d.",
+      "text": "Vasaris bus įtemptas, bet svarbus mėnuo. Vasario 6 d. įvyks Saulės užtemimas, ir tądien jūsų gyvenimo kryptis gali pasisukti netikėtai, tad nesiskubinkite su sprendimais. Mokslai sekasi gerai, ypač po vasario 6 d. Vasario 9 d., per Užgavėnes, pasilinksminkite su draugais ir pailsėkite.",
+      "why": "Vasario 6 d. įvyks Saulės užtemimas – taip nutinka retai, todėl šis posūkis ilgai liks atmintyje.",
+      "best_day": {
+       "date": "2027-02-02",
+       "text": "darbui ir mokslams – ramiai susitvarkyti reikalus"
+      }
+     },
+     {
+      "month": 3,
+      "fonas": "Kovo 9 d. prasideda didelės sėkmės banga, atnešanti progų ir augimo; ji baigsis gegužės 18 d. Kovo 16 d. ateina tvirtumo laikotarpis ilgiems pažadams, kuris baigsis balandžio 16 d.",
+      "text": "Kovas bus palankus. Pomėgiai ir draugai klostysis sklandžiai, o kūryba ar sportas gali pasiekti naujų rezultatų. Kovo 7 d. sėkmės bangos pasijus stipriausiai – drąsiai pristatykite savo idėją. Kovo 22 d. venkite skubių sprendimų ir pernelyg didelių pažadų. Kovo 11-ąją, šventės metu, pasidarykite ilgesnę pertrauką su artimaisiais.",
+      "why": "",
+      "best_day": {
+       "date": "2027-03-11",
+       "text": "pinigų planui ir smulkiems pirkiniams"
+      }
+     },
+     {
+      "month": 4,
+      "fonas": "",
+      "text": "Balandis bus vienas geriausių metų mėnesių. Mokslai ir darbai sekasi lengvai, o ilgi planai pradeda duoti vaisių. Balandžio 1 d. įtvirtinkite tai, ką jau pasiekėte – įsipareigojimai tądien bus tvirtesni. Balandžio 10–15 d. ateina didelė sėkmės banga: tuo metu baikite sudėtingiausią užduotį.",
+      "why": "",
+      "best_day": {
+       "date": "2027-04-07",
+       "text": "darbui ir sudėtingiems mokslams"
+      }
+     },
+     {
+      "month": 5,
+      "fonas": "",
+      "text": "Gegužė bus palanki draugams. Gegužės 2 d., per Motinos dieną, skirkite laiko artimiesiems. Gegužės 12 d. baigiasi rūko laikotarpis, todėl jausitės lengviau. Gegužės 14 d. – metų geriausia diena širdžiai, tad kviekite draugus pasivaikščioti.",
+      "why": "",
+      "best_day": {
+       "date": "2027-05-14",
+       "text": "širdžiai ir artimiesiems – metų geriausia diena"
+      }
+     },
+     {
+      "month": 6,
+      "fonas": "",
+      "text": "Birželis bus ramus ir lygus. Pomėgiai ir savijauta stiprėja, o mokslams reikės ramybės. Birželio 10 d. patikrinkite dukart dokumentus, žinutes ir telefoną. Birželio 24 d., per Jonines, leiskite sau pasilinksminti.",
+      "why": "",
+      "best_day": {
+       "date": "2027-06-04",
+       "text": "kišenpinigių planui ir nedideliems pirkiniams"
+      }
+     },
+     {
+      "month": 7,
+      "fonas": "Liepos 12 d. prasideda tvirtumo laikotarpis, kai ilgi susitarimai ir kantrybė bus svarbiausi – jis baigsis rugsėjo 7 d. Liepos 15 d. ateina kitas tvirtumo ruožas, kuris mintis, žodžius ir sutartis ištes iki rugsėjo 4 d.",
+      "text": "Liepa bus įtempta, bet pilna progų. Liepos 13 d., sunkiausią metų dieną, elkitės atsargiai: nevairuokite pavargę ir nesiginčykite. Liepos 22 d. – didžiausia jūsų metų sėkmės akimirka: drąsa ateina pati, o progos atsiranda savaime. Liepos 29 d. tinka kurti planus ateičiai, ir Valstybės dienos proga pasidžiaukite tėvynės švente.",
+      "why": "Jupiteris, sėkmės ir augimo planeta, duos progų antrai vasaros pusei – tokia proga būna ne kasmet.",
+      "best_day": {
+       "date": "2027-07-02",
+       "text": "kišenpinigių planui ir taupymui"
+      }
+     },
+     {
+      "month": 8,
+      "fonas": "",
+      "text": "Rugpjūtis bus palankus, ypač mokslams ir kūrybai. Rugpjūčio 9 d. sulauksite šešiolikos – švęskite paprastai, su artimiausiais draugais. Rugpjūčio 15 d., per Žolinę, energija ir drąsa stipriausios, tad pradėkite ką nors naujo. Rugpjūčio 11 d. tinka pasiruošti naujam mokslo etapui.",
+      "why": "",
+      "best_day": {
+       "date": "2027-08-11",
+       "text": "mokslams ir kūrybiniam darbui"
+      }
+     },
+     {
+      "month": 9,
+      "fonas": "Rugsėjo 9 d. vėl ateina rūko laikotarpis, kai sunku apsispręsti ir norisi ilsėtis; jis tęsis iki 2028 m. kovo 11 d.",
+      "text": "Rugsėjis bus įtemptas, nes baigiasi du ilgi laikotarpiai. Draugai padės lengviau pereiti per pokyčius. Rugsėjo 1 d. – geras metas pasikalbėti su artimaisiais ir sutvarkyti nesutarimus. Rugsėjo 13 d. venkite skubių sprendimų ir pernelyg didelių įsipareigojimų. Pomėgiams skirkite mažiau laiko.",
+      "why": "",
+      "best_day": {
+       "date": "2027-09-01",
+       "text": "pokalbiui su artimaisiais"
+      }
+     },
+     {
+      "month": 10,
+      "fonas": "",
+      "text": "Spalis bus ramus ir lygus. Draugai ir pomėgiai vėl pradės lengviau telpti į kasdienybę. Spalio 8 d. – gera proga pasikviesti draugus į susitikimą. Rūko laikotarpis dar tęsiasi, todėl sprendimų nepriimkite skubotai. Savijauta gerės, jei kasdien išeisite į lauką.",
+      "why": "",
+      "best_day": {
+       "date": "2027-10-08",
+       "text": "susitikimui su draugais"
+      }
+     },
+     {
+      "month": 11,
+      "fonas": "",
+      "text": "Lapkritis bus įtemptas, ypač su pomėgiais. Lapkričio 6 d. rūkas pasijus stipriausiai – tądien nepriimkite svarbių sprendimų. Lapkričio 10 d. venkite ginčų ir skubėjimo. Lapkričio 25 d. – metų geriausia diena pinigams, tinkama taupymui ar nedideliam pirkiniui.",
+      "why": "",
+      "best_day": {
+       "date": "2027-11-25",
+       "text": "pinigų planui ir taupymui – metų geriausia pinigų diena"
+      }
+     },
+     {
+      "month": 12,
+      "fonas": "Gruodžio 29 d. prasideda didelių planų ir pažadų laikotarpis, kai lengva įsipareigoti per daug; jis baigsis 2028 m. sausio 26 d.",
+      "text": "Gruodis bus įtemptas, ypač savijautai ir energijai. Draugai padės pakelti nuotaiką. Gruodžio 1 d. venkite skubėjimo ir ginčų. Gruodžio 9 d. pasitikėkite artimaisiais ir poilsiu. Kūčios, gruodžio 24 d., ir Kalėdos bus ramios šeimos šventės; pasirūpinkite miegu.",
+      "why": "",
+      "best_day": {
+       "date": "2027-12-09",
+       "text": "pokalbiui ir poilsiui su artimaisiais"
+      }
+     }
+    ],
+    "key_days": [
+     {
+      "group": "work",
+      "date": "2027-04-07",
+      "text": "darbui ir mokslams – puiki diena"
+     },
+     {
+      "group": "heart",
+      "date": "2027-05-14",
+      "text": "artimiesiems – metų geriausia diena"
+     },
+     {
+      "group": "self",
+      "date": "2027-08-15",
+      "text": "Žolinė: drąsa ir nauji pradėjimai"
+     },
+     {
+      "group": "careful",
+      "date": "2027-02-06",
+      "text": "Saulės užtemimas: nesiskubinkite"
+     },
+     {
+      "group": "careful",
+      "date": "2027-07-13",
+      "text": "sunkiausia metų diena: nevairuokite pavargę"
+     },
+     {
+      "group": "work",
+      "date": "2027-11-25",
+      "text": "pinigų planui – metų geriausia diena"
+     }
+    ],
+    "closing": "Į 2028-uosius: metų pabaigoje jūsų laukia lengvesnis pradėjimas, bet ir nauji išbandymai. Gruodžio 29 d. prasidės planų ir pažadų laikotarpis, kuris tęsis ir sausį. Jūsų 2027-ieji parodys, kad rūkas praeina, o kelias lieka. Verta pasidaryti sąrašą to, ką jau pasiekėte, ir to, ką norėtumėte pabandyti kitais metais. Ką galėtumėte padaryti jau šiandien, kad 2028-ieji prasidėtų ramiau?",
+    "motto": "Ramiai, bet tvirtai į priekį."
+   },
    "usage": {
-    "input_tokens": 11445,
-    "cache_creation_input_tokens": 0,
+    "input_tokens": 22890,
+    "output_tokens": 29066,
     "cache_read_input_tokens": 0,
-    "cache_creation": {
-     "ephemeral_5m_input_tokens": 0,
-     "ephemeral_1h_input_tokens": 0
-    },
-    "output_tokens": 16000,
-    "output_tokens_details": {
-     "thinking_tokens": 15999
-    },
-    "service_tier": "standard",
-    "inference_geo": "global",
-    "speed": "standard"
+    "cache_creation_input_tokens": 0
    },
    "served_model": "claude-haiku-5-5",
    "requestedModel": "claude-haiku-5-5",
-   "violations": [],
-   "blocked": true,
-   "ms": 79699,
-   "error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete",
-   "cost": 0.0091445
+   "fellBack": false,
+   "violations": [
+    {
+     "rule": "repetition",
+     "severity": "warning",
+     "match": "d venkite skubių sprendimų ir pernelyg",
+     "detail": "phrase repeated within the text"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 1: 5 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 2: 7 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 3: 7 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 7: 7 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 9: 4 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 12: 5 dates in fonas+text (max 3)"
+    }
+   ],
+   "blocked": false,
+   "words": 1058,
+   "ms": 60791,
+   "cost": 0.016822,
+   "retried": true,
+   "retry_effort": "low",
+   "first_error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete"
   },
   {
    "model": "claude-haiku-5-5",
    "key": "personal:ruta:lt",
    "ok": false,
    "usage": {
-    "input_tokens": 12047,
-    "cache_creation_input_tokens": 0,
+    "input_tokens": 24094,
+    "output_tokens": 32000,
     "cache_read_input_tokens": 0,
-    "cache_creation": {
-     "ephemeral_5m_input_tokens": 0,
-     "ephemeral_1h_input_tokens": 0
-    },
-    "output_tokens": 16000,
-    "output_tokens_details": {
-     "thinking_tokens": 11858
-    },
-    "service_tier": "standard",
-    "inference_geo": "global",
-    "speed": "standard"
+    "cache_creation_input_tokens": 0
    },
    "served_model": "claude-haiku-5-5",
    "requestedModel": "claude-haiku-5-5",
    "violations": [],
    "blocked": true,
-   "ms": 75860,
+   "ms": 77944,
    "error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete",
-   "cost": 0.009204700000000001
+   "cost": 0.018409400000000003,
+   "retried": true,
+   "retry_effort": "low",
+   "first_error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete"
   },
   {
    "model": "claude-haiku-5-5",
@@ -12159,58 +12736,506 @@
   {
    "model": "claude-haiku-5-5",
    "key": "personal:lukas:lt",
-   "ok": false,
+   "ok": true,
+   "data": {
+    "headline": "Lukai, 2027-ieji atneš posūkį ir tvirtą žemę po kojomis",
+    "glance": {
+     "word": "Posūkis",
+     "strongest": "Vasara ir pinigai",
+     "careful": "Gegužę, birželį ir spalį – ypač spalį"
+    },
+    "overview": "Ar jaučiate, kad metai prasideda ankstesnės vasaros pėdsakais? Jūsų 2027-ieji bus kaip ilgas kelias: pirmiausia reikės keistis, o paskui tvirtai stovėti. Žiemą pasijusite lyg per rūką. Spaudimas keistis drįs, bet vasario pabaigoje atsiras tvirtumas ir darbai judės į priekį. Pavasaris bus ramesnis, nors gegužę išbandymai pasigirs. Vasara – jūsų stiprybė: liepą ir rugpjūtį atsiveria palankios progos, pinigai ir ryšiai klostysis geriau. Ruduo pareikalaus kantrybės, ypač spalį, o gruodį viltis vėl pakils. Pagal numerologiją 9-eri asmeniniai metai rodo apibendrinimo laiką, todėl verta paleisti tai, kas jau nebetarnauja.",
+    "areas": [
+     {
+      "key": "love",
+      "text": "Meilė ir artimieji: geriausias laikotarpis – nuo liepos 5 iki rugpjūčio 22 d., kai jausmai atsiveria ir ryšiai stiprėja. Sunkiausias bus spalis, kai artimieji tikėsis daugiau dėmesio, ir birželis, kai nuotaika dažnai bus lyg audra prieš lietų."
+     },
+     {
+      "key": "work",
+      "text": "Darbas ir pinigai: geriausias laikas – vasaris, kai sutartys ir pastangos pasiteisina, ir rugpjūtis, kai pinigų reikalai sekasi. Sunkiausias bus spalis: darbe reikės kantrybės, o birželį finansai gali sukelti įtampos."
+     },
+     {
+      "key": "health",
+      "text": "Sveikata: stipriausia energija – kovą, gegužę ir lapkritį; silpniausia – sausį, balandį, birželį ir rugsėjį. Poilsis, miegas ir ramus kvėpavimas padės. Pavargęs kūnas tiesiog prašo pauzės, todėl nepersistenkite ir nelaikykite nuovargio menkniekiu."
+     }
+    ],
+    "months": [
+     {
+      "month": 1,
+      "fonas": "Nuo praėjusių metų birželio jus slegia spaudimas keistis, net jei dar nenorite; jis baigsis vasario 1 d. Sausio 29 d. prasidės tvirtumo laikotarpis, kuris tęsis iki kovo 8 d.",
+      "text": "Sausis bus įtemptas, bet pinigų reikalai dar klostysis sėkmingai. Energijos gali pritrūkti, todėl nesivarykite per daug. Sausio 3 d., sekmadienį, skirkite laiką sveikatai ir pasivaikščiojimams – tai metų geriausia diena judėjimui. Sausio 9 d. venkite skubėti vairuodami ir nesiskubinkite su pirkiniais.",
+      "why": "Plutonas, gilių pokyčių planeta, tuo metu skatins keistis iš vidaus; tokie posūkiai pasitaiko kartą ar du per gyvenimą.",
+      "best_day": {
+       "date": "2027-01-03",
+       "text": "metų geriausia diena sveikatai ir judėjimui"
+      }
+     },
+     {
+      "month": 2,
+      "fonas": "",
+      "text": "Vasaris bus palankus darbui: susitarimai, sutartys ir dokumentai sektis geriau nei įprastai. Vasario 19 d. tvirtumas bus stipriausias, tad pasirašykite tai, ką ilgai svarstėte. Vasario 22 d., pirmadienį, pasiūlykite pokalbį dėl atlygio ar naujų užduočių. Užgavėnės vasario 9 d. – proga pabūti su šeima, pasidžiaugti kaukėmis ir blynais.",
+      "why": "",
+      "best_day": {
+       "date": "2027-02-22",
+       "text": "metų geriausia diena darbui ir sutartims"
+      }
+     },
+     {
+      "month": 3,
+      "fonas": "",
+      "text": "Kovas bus ramus ir lygus. Energija grįš, todėl kūnas mielai priims ilgesnius pasivaikščiojimus. Kovo 8 d., pirmadienį, pradėkite naują judėjimo ritmą ar pasitikrinkite sveikatą. Ilgas tvirtumo laikotarpis tuo metu baigsis, ir jums atsiras daugiau laisvo kvėpavimo.",
+      "why": "",
+      "best_day": {
+       "date": "2027-03-08",
+       "text": "palanki diena sveikatai ir judėjimui"
+      }
+     },
+     {
+      "month": 4,
+      "fonas": "",
+      "text": "Balandis bus ramus ir lygus, bet pinigai judės gerai. Verta peržiūrėti išlaidas, sudaryti biudžetą ar sutvarkyti mokesčius. Balandžio 5 d., pirmadienį, geriausia pasirašyti sąskaitas ir priimti finansinius sprendimus. Silpnesnė savijauta gali pasireikšti nuovargiu, tad tiesiog nesitempkite per daug.",
+      "why": "",
+      "best_day": {
+       "date": "2027-04-05",
+       "text": "geriausia diena pinigų reikalams"
+      }
+     },
+     {
+      "month": 5,
+      "fonas": "Nuo gegužės 27 d. iki liepos 18 d. jus lydės kantrybės ir jėgų išbandymas, kuris grįš ir rugpjūčio 31 d. – spalio 29 d. Jis tikrins gyvenimo kryptį ir savivertę.",
+      "text": "Gegužė bus įtempta: sveikata ir energija stiprūs, bet pinigai gali užsisukti. Pirkiniams ir sutartims pasirinkite lėtesnį tempą. Gegužės 7 d., penktadienį, išeikite į gamtą ar pradėkite sportuoti; tai tinkama diena judėjimui. Gegužės pabaigoje įtampa pradės augti, tad iki tol pasirūpinkite poilsiu.",
+      "why": "Saturnas, kantrybės ir ribų planeta, tuo metu stabdys jūsų veržlumą; panašūs išbandymai grįžta maždaug kas septynerius metus.",
+      "best_day": {
+       "date": "2027-05-07",
+       "text": "metų palankiausia diena judėjimui ir gamtai"
+      }
+     },
+     {
+      "month": 6,
+      "fonas": "Nuo birželio 21 d. iki rugsėjo 28 d. tvirtumas padės ilgiems susitarimams. Stipriausia jo akimirka bus rugpjūčio 5 d. ir 14 d.",
+      "text": "Birželis bus lemtingas, nes pareikalaus ištvermės. Pinigų reikalai stiprūs, tačiau energija gali baigtis anksčiau nei norėtųsi. Birželio 3 d., ketvirtadienį, sutvarkykite finansus ar pasitarkite dėl pinigų. Per Jonines pailsėkite prie laužo ir nesiimkite naujų įsipareigojimų.",
+      "why": "",
+      "best_day": {
+       "date": "2027-06-03",
+       "text": "geriausia diena pinigų reikalams"
+      }
+     },
+     {
+      "month": 7,
+      "fonas": "Nuo liepos 19 d. iki rugpjūčio 16 d. jūsų gyvenime vyks posūkis: mintys, žodžiai ir dokumentai pasikeis. Stipriausia jo akimirka bus rugpjūčio 2 d.",
+      "text": "Liepa bus palankus mėnuo, ypač pinigams. Liepos viduryje atsiveria augimo ir palankių progų langas, o stipriausia jo diena bus liepos 15-ąją. Sulauksite trisdešimt septynerių liepos 18 d., sekmadienį – pakvieskite artimuosius pasidžiaugti kartu. Liepos 23 d., penktadienį, širdžiai ir artimiesiems geriausia diena.",
+      "why": "Jupiteris, sėkmės ir augimo planeta, tuo metu atneš palankią progą; tokia proga būna ne kasmet.",
+      "best_day": {
+       "date": "2027-07-23",
+       "text": "metų geriausia diena širdžiai ir artimiesiems"
+      }
+     },
+     {
+      "month": 8,
+      "fonas": "",
+      "text": "Rugpjūtis bus vienas palankiausių metų mėnesių. Pinigų reikalai klostysis gerai, o sprendimai dėl sutarčių bus tvirti. Rugpjūčio 5 d., ketvirtadienį, – metų geriausia diena pinigams: sudarykite sutartį ar apsvarstykite investicijas. Rugpjūčio 8 d., sekmadienį, elkitės atsargiai ir nesiskubinkite. Žolinę galėsite pailsėti gamtoje.",
+      "why": "",
+      "best_day": {
+       "date": "2027-08-05",
+       "text": "metų geriausia diena pinigų reikalams"
+      }
+     },
+     {
+      "month": 9,
+      "fonas": "",
+      "text": "Rugsėjis bus įtemptas, bet pinigų reikalai vis dar tvirti. Ilgesni laikotarpiai tęsis, todėl prireiks daugiau kantrybės, nei norėtųsi. Rugsėjo 1 d., trečiadienį, geriausia finansams: pasitikrinkite sąskaitas ir apmokėkite įsiskolinimus. Rugsėjo pabaigoje ilgas tvirtumo laikotarpis užsibaigs, ir įtampa palengvės.",
+      "why": "",
+      "best_day": {
+       "date": "2027-09-01",
+       "text": "geriausia diena pinigų reikalams"
+      }
+     },
+     {
+      "month": 10,
+      "fonas": "",
+      "text": "Spalis bus lemtingas, ypač darbe. Spalio pradžioje nesiimkite svarbių sprendimų, nes tai sunkiausia metų diena. Spalio viduryje jėgų išbandymas bus stipriausias, tad nesiginčykite dėl smulkmenų. Spalio 6 d., trečiadienį, geriausia širdžiai: pasikalbėkite su artimaisiais ir pakvieskite vakarienės.",
+      "why": "",
+      "best_day": {
+       "date": "2027-10-06",
+       "text": "geriausia diena širdžiai ir artimiesiems"
+      }
+     },
+     {
+      "month": 11,
+      "fonas": "Nuo lapkričio 21 d. prasidės augimo laikotarpis, kuris tęsis iki 2028 m. sausio 8 d. Jis atneš progų ir kvietimų, tad būkite pasirengę.",
+      "text": "Lapkritis bus ramus ir lygus. Sveikata ir energija stiprėja, todėl tai geras metas tvarkai ir poilsiui. Lapkričio 9 d., antradienį, geriausia sveikatai ir judėjimui: nueikite į sporto salę ar išeikite pasivaikščioti. Visų šventųjų dieną aplankykite artimuosius, o Vėlinėms pabūkite ramiai. Pinigų reikalus geriau palikti kitai savaitei.",
+      "why": "",
+      "best_day": {
+       "date": "2027-11-09",
+       "text": "geriausia diena sveikatai ir judėjimui"
+      }
+     },
+     {
+      "month": 12,
+      "fonas": "Nuo gruodžio 11 d. iki 2028 m. vasario 13 d. planų, pažadų ir išlaidų gali būti per daug. Nemeskite jų visų, bet rinkitės svarbiausius.",
+      "text": "Gruodis bus palankus darbui: pasiekimai bus pastebėti. Gruodžio 7 d. progos bus stipriausios, tad nebijokite prašyti to, ko norite. Per Kūčias ir Kalėdas pabūkite šeimoje, o Senųjų metų vakare nepersistenkite išlaidomis.",
+      "why": "",
+      "best_day": {
+       "date": "2027-12-01",
+       "text": "geriausia diena darbui"
+      }
+     }
+    ],
+    "key_days": [
+     {
+      "group": "work",
+      "date": "2027-02-22",
+      "text": "geriausia diena darbui ir sutartims"
+     },
+     {
+      "group": "heart",
+      "date": "2027-07-23",
+      "text": "metų geriausia diena širdžiai ir artimiesiems"
+     },
+     {
+      "group": "self",
+      "date": "2027-01-03",
+      "text": "metų geriausia diena sveikatai ir pailsėti"
+     },
+     {
+      "group": "self",
+      "date": "2027-08-05",
+      "text": "metų geriausia diena pinigų reikalams"
+     },
+     {
+      "group": "careful",
+      "date": "2027-10-01",
+      "text": "sunkiausia metų diena; nesiimkite svarbių sprendimų"
+     },
+     {
+      "group": "careful",
+      "date": "2027-06-14",
+      "text": "atsargiau: nesiginčykite, nesėskite prie vairo"
+     },
+     {
+      "group": "careful",
+      "date": "2027-05-03",
+      "text": "atsargiau su pirkiniais ir sutartimis"
+     }
+    ],
+    "closing": "Į 2028-uosius: metai baigsis pakylėjimu, nes gruodį ir sausį progos ims kviesti į priekį. Svarbiausia, ko jus išmokė 2027-ieji, – kad kantrybė ir drąsa veikia kartu, kai žinote, ką darote. Pradėkite 2028-uosius su aiškiais tikslais, kurie jau pasirodė vasaroje ir rudenį. Ką norėtumėte nuveikti, kad kitais metais jausitės taip pat tvirtai kaip dabar?",
+    "motto": "Lėtai, bet tvirtai eikite pirmyn"
+   },
    "usage": {
-    "input_tokens": 10373,
-    "cache_creation_input_tokens": 0,
+    "input_tokens": 20746,
+    "output_tokens": 29774,
     "cache_read_input_tokens": 0,
-    "cache_creation": {
-     "ephemeral_5m_input_tokens": 0,
-     "ephemeral_1h_input_tokens": 0
-    },
-    "output_tokens": 16000,
-    "output_tokens_details": {
-     "thinking_tokens": 16000
-    },
-    "service_tier": "standard",
-    "inference_geo": "global",
-    "speed": "standard"
+    "cache_creation_input_tokens": 0
    },
    "served_model": "claude-haiku-5-5",
    "requestedModel": "claude-haiku-5-5",
-   "violations": [],
-   "blocked": true,
-   "ms": 80151,
-   "error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete",
-   "cost": 0.0090373
+   "fellBack": false,
+   "violations": [
+    {
+     "rule": "repetition",
+     "severity": "warning",
+     "match": "metų geriausia diena širdžiai ir artimiesiems",
+     "detail": "phrase repeated within the text"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 1: 5 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 5: 5 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 6: 4 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 7: 6 dates in fonas+text (max 3)"
+    }
+   ],
+   "blocked": false,
+   "words": 1035,
+   "ms": 63925,
+   "cost": 0.0169616,
+   "retried": true,
+   "retry_effort": "low",
+   "first_error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete"
   },
   {
    "model": "claude-haiku-5-5",
    "key": "personal:emily:lt",
-   "ok": false,
+   "ok": true,
+   "data": {
+    "headline": "Emily, 2027-ieji atneša lėtą, bet tikrą posūkį į savo kelią.",
+    "glance": {
+     "word": "Ramus augimas",
+     "strongest": "Karjera ir vardas",
+     "careful": "Liepą ir gruodį – dukart patikrinkite dokumentus bei planus"
+    },
+    "overview": "Ar pastebėjote, kaip rūkas kartais pakyla ir tuomet pamatote kelią, kurio anksčiau nesimatė? Jūsų 2027-ieji prasidės lėtai: sausį dar pajusite praėjusių metų kantrybės išbandymo likučius, o vasario mėnesį atsiras lengvumo. Pavasaris bus įtemptesnis, ypač kovo pabaigoje, tačiau balandį mintys vėl susiderins. Vasara bus judriausia: liepą pasijusite tarsi kelyje be sustojimų, o rugpjūtį atsiras progų, kurių verta laukti. Ruduo bus ramesnis, nors rugsėjį teks pasirūpinti savijauta. Metams artėjant pabaigai sulauksite didelės sėkmės bangos. Pagal numerologiją tai asmeninių metų penketas – laisvės, pokyčių ir naujų patirčių metai.",
+    "areas": [
+     {
+      "key": "love",
+      "text": "Jūsų meilės gyvenimas šiemet klostysis švelniai, ypač balandį, kai pasijusite ramiai ir saugiai. Geriausias laikas jausmams bus vasario 5 d., kai artimieji bus ypač šilti. Sunkiau bus birželio pabaigoje ir liepą: jausmai gali įsitempti, o namuose atsiras daugiau neaiškumo. Tuomet kalbėkite lėčiau ir klausykitės dažniau."
+     },
+     {
+      "key": "work",
+      "text": "Darbe sausį ir gegužę seksis sklandžiai, o kolegos įvertins jūsų pastangas. Stiprus laikotarpis – liepos antroji dalis, kai atsiras progų augti. Rugpjūtį pinigų reikalai taps aiškesni, o geriausia diena finansams bus rugpjūčio 9 d. Sunkiausia bus kovą ir gruodį, kai reikės daugiau kantrybės ir aiškių ribų."
+     },
+     {
+      "key": "health",
+      "text": "Rugsėjį, spalį ir gruodį jūsų energija bus didžiausia, o lapkričio 28 d. – geriausia diena savijautai. Sunkiau bus birželį ir liepą, kai pavargsite greičiau. Tuomet išlaikykite ramesnį ritmą, daugiau miegokite ir darykite pertraukas nuo ekranų. Nugara ar kaklas gali prašyti judesio, todėl kelkitės kas valandą."
+     }
+    ],
+    "months": [
+     {
+      "month": 1,
+      "fonas": "Nuo praėjusių metų lapkričio 15 d. jus lydi kantrybės išbandymas, kuris baigsis sausio 5 d. Nuo sausio 23 d. prasidės gilūs, bet sklandūs pokyčiai, kurie tęsis iki rugsėjo 12 d.",
+      "text": "Sausis bus palankus, ypač darbe. Pirmosiomis dienomis dar pajusite praėjusių metų įtampos likučius, bet mėnesio viduryje viskas pradės judėti sklandžiau. Sausio 11 d. – geriausia diena susitikimui su vadovu dėl kitų metų planų. Vėliau venkite skubotų pažadų.",
+      "why": "Saturnas, kantrybės ir ribų planeta, sausį baigia savo stabdantį poveikį; panašūs išbandymai grįžta maždaug kas septynerius metus.",
+      "best_day": {
+       "date": "2027-01-11",
+       "text": "susitikimui su vadovu dėl kitų metų planų"
+      }
+     },
+     {
+      "month": 2,
+      "fonas": "",
+      "text": "Vasaris bus lengvas ir šiltas. Gilūs pokyčiai jau pradeda ryškėti, bet judėsite pagal savo tempą. Vasario 5 d., penktadienį, skirkite vakarą artimiesiems – tai geriausia jūsų metų diena širdžiai. Užgavėnės vasario 9 d. tinka paprastam džiaugsmui ir juokui.",
+      "why": "",
+      "best_day": {
+       "date": "2027-02-05",
+       "text": "vakarui su artimaisiais ir pokalbiui iš širdies"
+      }
+     },
+     {
+      "month": 3,
+      "fonas": "Nuo kovo 15 d. iki balandžio 15 d. kantrybės išbandymas grįš į jausmus, vertybes ir pinigus. Ryškiausias jis bus kovo 31 d., o baigsis balandžio 15 d.",
+      "text": "Kovas pareikalaus ištvermės. Pinigų ir sutarčių reikalai gali užtrukti ilgiau, nei tikėtumėtės. Kovo 9 d., antradienį, būkite atsargesnė su išlaidomis ir pasirašomais dokumentais. Kovo 4 d., ketvirtadienį, sutvarkykite sąskaitas ir pasikalbėkite apie pinigų reikalus – ši diena tam ypač tinka.",
+      "why": "",
+      "best_day": {
+       "date": "2027-03-04",
+       "text": "pinigų reikalams ir sąskaitoms sutvarkyti"
+      }
+     },
+     {
+      "month": 4,
+      "fonas": "Nuo balandžio 19 d. iki spalio 5 d. ateis rūkas: neaiškumas, nuovargis ir sunkumai apsispręsti dėl gyvenimo krypties bei savivertės. Jis baigsis spalio 5 d., o iki tol svarbių dalykų geriau neskubėkite spręsti.",
+      "text": "Balandis bus ramus ir lygus. Širdies reikalai klostysis švelniai, o artimieji bus ramesni. Pinigai šį mėnesį nebus stipriausia sritis, todėl be reikalo nepirkite. Balandžio 3 d., šeštadienį, skirkite laiko kartu su artimaisiais – tai geriausia diena širdžiai.",
+      "why": "",
+      "best_day": {
+       "date": "2027-04-03",
+       "text": "pasivaikščiojimui ir pokalbiui su artimaisiais"
+      }
+     },
+     {
+      "month": 5,
+      "fonas": "Nuo gegužės 15 d. iki liepos 6 d. jus lydės malonūs netikėtumai ir nauji patyrimai, kurie parodys kitokius kelius. Šis laikotarpis baigsis liepos 6 d.",
+      "text": "Gegužė bus palanki darbui. Atsiras naujų galimybių, o kolegos gali pasiūlyti projektą, kuris jums patiks. Pasistenkite idėjas iš karto užrašyti. Gegužės 7 d., penktadienį, verta pristatyti savo mintis vadovui – ši diena darbui geriausia mėnesį.",
+      "why": "",
+      "best_day": {
+       "date": "2027-05-07",
+       "text": "idėjos pristatymui ar pokalbiui su vadovu"
+      }
+     },
+     {
+      "month": 6,
+      "fonas": "Nuo birželio 29 d. iki rugsėjo 20 d. ateis tvirtumo laikotarpis: susitarimai ir pastangos ilgam, karjeroje ir vardui. Jis baigsis rugsėjo 20 d., tad ilgalaikius planus tvirtinkite pamažu.",
+      "text": "Birželis bus įtemptas ir reikalaus budrumo. Dokumentai, žinutės ir kelionių planai verti dukart patikrinimo, nes klaidos gali pareikalauti daug laiko. Birželio 3 d., ketvirtadienį, leiskite laiką su artimaisiais – ši diena širdžiai geriausia. Birželio 15 d., antradienį, saugokitės skubotumo.",
+      "why": "",
+      "best_day": {
+       "date": "2027-06-03",
+       "text": "ramiam pasibuvimui su artimaisiais"
+      }
+     },
+     {
+      "month": 7,
+      "fonas": "",
+      "text": "Liepa bus judri ir produktyvi, bet reikalaus lankstumo. Liepos 8–27 d. atsiras progų augti karjeroje, todėl pasirūpinkite, kad jos nepraslystų pro šalį. Liepos 24 d., šeštadienį, saugokitės skubėjimo, nes tai sunkiausia metų diena. Liepos 1 d., ketvirtadienį, puikiai tiks bendras vakaras su artimaisiais.",
+      "why": "Jupiteris, sėkmės ir augimo planeta, liepos viduryje atneša progą, kokia nepasitaiko kasmet; ja verta pasinaudoti.",
+      "best_day": {
+       "date": "2027-07-01",
+       "text": "bendram vakarui su artimaisiais"
+      }
+     },
+     {
+      "month": 8,
+      "fonas": "",
+      "text": "Rugpjūtis bus palankus pinigams ir sprendimams. Pinigų reikalai taps aiškesni, o mėnesio viduryje atsiras naudingų sprendimų, kuriuos verta priimti be ilgo svarstymo. Rugpjūčio 5 d., ketvirtadienį, neskubėkite pasirašyti sutarčių. Rugpjūčio 9 d., pirmadienį, tvarkykite finansus ar derėkitės dėl atlygio – metų geriausia diena pinigams.",
+      "why": "",
+      "best_day": {
+       "date": "2027-08-09",
+       "text": "pinigų reikalams ir sandoriui"
+      }
+     },
+     {
+      "month": 9,
+      "fonas": "",
+      "text": "Rugsėjis bus įtemptas darbe, bet savijauta išliks stipri. Pasirūpinkite poilsiu ir ramiu ritmu, nes ilgalaikiai darbai reikalaus kantrybės. Rugsėjo 2 d., ketvirtadienį, nesiimkite per daug vienu metu. Rugsėjo 7 d., antradienį, pradėkite judėti – nuo pasivaikščiojimo iki sporto.",
+      "why": "",
+      "best_day": {
+       "date": "2027-09-07",
+       "text": "sveikatai ir judėjimui"
+      }
+     },
+     {
+      "month": 10,
+      "fonas": "",
+      "text": "Spalis bus palankus savijautai. Energijos atsiras daugiau, todėl tinka pradėti naują mankštos ar mitybos įprotį. Spalio 10 d., sekmadienį, skirkite dieną gamtai ir judėjimui. Pinigai šį mėnesį bus ramesni, todėl venkite didelių pirkinių.",
+      "why": "",
+      "best_day": {
+       "date": "2027-10-10",
+       "text": "sveikatai ir judėjimui"
+      }
+     },
+     {
+      "month": 11,
+      "fonas": "Nuo lapkričio 14 d. iki gruodžio 17 d. jus lydės didelė sėkmės ir augimo banga, kuri pakels energiją ir drąsą. Ji bus stipriausia lapkričio 28 d. ir baigsis gruodžio 17 d.",
+      "text": "Lapkritis bus ramus ir lygus, o pinigų reikalai pasipildys. Jausitės tvirčiau, nors meilės reikaluose gali atsirasti tylos – tai nebūtinai blogai. Lapkričio 2 d., Vėlinių dieną, ramiai pagalvokite apie tuos, kurių nebėra. Lapkričio 28 d., sekmadienį, skirkite dieną sveikatai ir ramybei – tai metų geriausia diena savijautai.",
+      "why": "Jupiteris, sėkmės ir augimo planeta, lapkritį atneša bangą, kuri pasitaiko maždaug kartą per 12 metų.",
+      "best_day": {
+       "date": "2027-11-28",
+       "text": "sveikatai ir judėjimui"
+      }
+     },
+     {
+      "month": 12,
+      "fonas": "Nuo gruodžio 17 d. iki 2028 m. vasario 6 d. jus lydės perteklius: daug planų, pažadų ir išlaidų. Nuo gruodžio 22 d. iki 2028 m. vasario 2 d. augimas tęsis, todėl pasirinkite kelis svarbiausius.",
+      "text": "Gruodis bus įtemptas. Darbe jūsų energija gali išsisklaidyti, nes norėsis imtis per daug. Gruodžio 2 d., ketvirtadienį, pasirūpinkite sveikata ir ramiu poilsiu. Gruodžio 7 d., antradienį, būkite atsargi su išlaidomis ir pažadais.",
+      "why": "",
+      "best_day": {
+       "date": "2027-12-02",
+       "text": "sveikatai ir judėjimui"
+      }
+     }
+    ],
+    "key_days": [
+     {
+      "group": "work",
+      "date": "2027-01-11",
+      "text": "Susitikimas su vadovu dėl planų"
+     },
+     {
+      "group": "work",
+      "date": "2027-08-09",
+      "text": "Pinigų reikalai ir atlygio derybos"
+     },
+     {
+      "group": "heart",
+      "date": "2027-02-05",
+      "text": "Vakaras su artimaisiais, metų geriausia"
+     },
+     {
+      "group": "self",
+      "date": "2027-09-30",
+      "text": "Sulauksite keturiasdešimties, savo švęsite"
+     },
+     {
+      "group": "self",
+      "date": "2027-11-28",
+      "text": "Diena sveikatai ir ramybei"
+     },
+     {
+      "group": "careful",
+      "date": "2027-07-24",
+      "text": "Sunkiausia metų diena, lėčiau"
+     },
+     {
+      "group": "careful",
+      "date": "2027-03-09",
+      "text": "Sutartys ir išlaidos, dukart patikrinkite"
+     }
+    ],
+    "closing": "Į 2028-uosius žengsite jau tvirtesniu žingsniu. Kantrybė, kuria apsišarvavote pavasarį, ir drąsa, kuri atsiras rudenį, padės eiti toliau. Neškite su savimi tai, kas jus stiprino, ir palikite tai, kas kelia nerimą. Ką šiandien norėtumėte pradėti ir ko nebenorėtumėte nešti į kitus metus?",
+    "motto": "Eikite lėtai, bet tvirtai"
+   },
    "usage": {
-    "input_tokens": 11065,
-    "cache_creation_input_tokens": 0,
+    "input_tokens": 22130,
+    "output_tokens": 30032,
     "cache_read_input_tokens": 0,
-    "cache_creation": {
-     "ephemeral_5m_input_tokens": 0,
-     "ephemeral_1h_input_tokens": 0
-    },
-    "output_tokens": 16000,
-    "output_tokens_details": {
-     "thinking_tokens": 15999
-    },
-    "service_tier": "standard",
-    "inference_geo": "global",
-    "speed": "standard"
+    "cache_creation_input_tokens": 0
    },
    "served_model": "claude-haiku-5-5",
    "requestedModel": "claude-haiku-5-5",
-   "violations": [],
-   "blocked": true,
-   "ms": 79923,
-   "error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete",
-   "cost": 0.0091065
+   "fellBack": false,
+   "violations": [
+    {
+     "rule": "repetition",
+     "severity": "warning",
+     "match": "susitikimui su vadovu dėl kitų metų",
+     "detail": "phrase repeated within the text"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 1: 5 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 3: 6 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 4: 4 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 5: 4 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 6: 5 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 7: 4 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 11: 6 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 12: 6 dates in fonas+text (max 3)"
+    },
+    {
+     "rule": "uneven_months",
+     "severity": "warning",
+     "match": "",
+     "detail": "month lengths too uniform (32–45)"
+    }
+   ],
+   "blocked": false,
+   "words": 1091,
+   "ms": 66852,
+   "cost": 0.017229,
+   "retried": true,
+   "retry_effort": "low",
+   "first_error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete"
   },
   {
    "model": "claude-haiku-5-5",
@@ -12525,30 +13550,215 @@
   {
    "model": "claude-haiku-5-5",
    "key": "personal:james:lt",
-   "ok": false,
+   "ok": true,
+   "data": {
+    "headline": "James, 2027-ieji – tvirto pamato ir naujo kelio metai.",
+    "glance": {
+     "word": "Tvirtas pamatas",
+     "strongest": "Pinigai ir ryšiai",
+     "careful": "Kovą, liepą ir spalį pažadų dalinkitės saikingai"
+    },
+    "overview": "Ar jau jaučiate, kad šie metai atneš posūkį? Žiemą rūkas dar kabo ore, bet sausio pabaigoje matysite aiškesnį kelią. Pavasaris bus stipriausias metų laikas: susitarimai tvirtės, darbai judės į priekį, o balandį pajusite, kaip pastangos pradeda atsipirkti. Vasara bus lėtesnė ir reikalaus kantrybės – birželio pabaigoje geriau sumažinkite planus. Rudenį vėl atsiras jėgų, ypač lapkritį, kai pinigų reikalai pradės klostytis sklandžiau. Pagal numerologiją jūsų asmeniniai metai – aštuntieji, todėl galite tikėtis finansinio augimo ir aiškesnių tikslų, jei kantriai laikysitės pasirinktos krypties.",
+    "areas": [
+     {
+      "key": "love",
+      "text": "Meilė ir artimieji stipriausi bus birželį, liepą ir rugpjūtį, ypač rugpjūčio 30 d. Tuo metu lengviau kalbėsitės su artimaisiais ir rasite laiko pabūti kartu. Silpniausi – kovas ir balandis: spaudimas keistis gali sukelti nesutarimų, todėl pasakykite, ko norite, kol emocijos nėra įkaitusios."
+     },
+     {
+      "key": "work",
+      "text": "Darbas ir pinigai pasižymės balandžio pastovumu ir rugsėjo aktyvumu, o gruodžio 4 d. bus geriausia darbo ir pinigų diena. Liepą, rugpjūtį ir spalį sekasi silpniau: planai keisis, o pažadai gali pasirodyti per dideli. Pinigai mėgsta tylą, todėl prieš svarbius sprendimus pasiskaičiuokite ir nesiskubinkite."
+     },
+     {
+      "key": "health",
+      "text": "Sveikata ir energija geriausiai jausis sausį ir rugpjūtį, ypač rugpjūčio 13 d., kuri yra geriausia metų sveikatos diena. Rugsėjį, lapkritį ir gruodį energija gali trumpai sumažėti. Tuomet labiau rūpinkitės poilsiu, vaikščiokite ir neperkraukite savęs, tada nuovargis praeis greičiau."
+     }
+    ],
+    "months": [
+     {
+      "month": 1,
+      "fonas": "Prasideda ilgesni laikotarpiai: kantrybės ir jėgų išbandymas, kuris tęsis iki vasario 21 d., ir spaudimas keistis, kuris tęsis iki rugpjūčio 29 d.",
+      "text": "Sausis bus palankus sveikatai, bet pradžia reikalaus ramybės. Jūsų energija gerai laikysis, todėl pradėti judėti ir miegoti laiku čia tikrai padės. Pinigų srityje pirmąją mėnesio pusę nesiskubinkite. Naujųjų metų dieną pasigailėkite savęs ir ramiai pasvarstykite.",
+      "why": "Saturnas, kantrybės ir ribų planeta, tuo metu stabdys jūsų veržlumą – panašūs išbandymai grįžta maždaug kas septynerius metus.",
+      "best_day": {
+       "date": "2027-01-02",
+       "text": "sveikatai ir judėjimui"
+      }
+     },
+     {
+      "month": 2,
+      "fonas": "Prasideda augimo proga, kuri tęsis iki kovo 19 d., ir veiksmų išbandymas, kuris baigsis kovo 24 d.",
+      "text": "Vasaris bus įtemptas, bet pinigų srityje stiprus. Vasario 8 d., pirmadienį, sutvarkykite sąskaitas ir pinigų reikalus. Vasario 1 d. būkite atsargūs su dokumentais ir sutartimis, nes mintys greitai pasisuks ne ta kryptimi. Užgavėnės ir Vasario 16-oji pradės ramesnius, nuotaikingesnius dienų ritmus.",
+      "why": "",
+      "best_day": {
+       "date": "2027-02-08",
+       "text": "pinigų reikalams"
+      }
+     },
+     {
+      "month": 3,
+      "fonas": "",
+      "text": "Kovas bus lemtingas: spaudimas keistis, augimo proga ir veiksmų išbandymas dar tęsiasi. Kovo 2 d., antradienį, tinka pokalbiams dėl pinigų, sąskaitų ir įsipareigojimų. Kovo 15 d. būkite atsargūs ir nesiskubinkite su pažadais, ypač artimiesiems. Kovo 11-ąją pasidžiaukite Lietuvos laisve, o Velykos atneš lengvesnę nuotaiką.",
+      "why": "",
+      "best_day": {
+       "date": "2027-03-02",
+       "text": "pinigų reikalams"
+      }
+     },
+     {
+      "month": 4,
+      "fonas": "Prasideda tvirtumo laikotarpis: susitarimai ir pastangos ilgam, kuris tęsis iki gegužės 11 d. ir grįš lapkričio 23 d.",
+      "text": "Balandis bus darbingas ir pastovus, o darbas taps stipriausia jūsų sritimi. Ilgalaikiai planai ir susitarimai nusės į vietas, ypač balandžio 25 d., kai pastangos atsipirks. Artimiesiems skirkite šiek tiek daugiau dėmesio, nes šiuo metu jūsų mintys bus nukreiptos į darbus.",
+      "why": "",
+      "best_day": {
+       "date": "2027-04-07",
+       "text": "darbui ir pirmiems žingsniams"
+      }
+     },
+     {
+      "month": 5,
+      "fonas": "",
+      "text": "Gegužė pasirodys kaip ramesnis tarpsnis, o pinigų reikalai pakils į pirmąją vietą. Gegužės 7 d., penktadienį, tinka susitarti dėl išlaidų ir pajamų. Motinos dieną pasirūpinkite artimaisiais. Gegužės 27 d. augimo proga bus stipri, tad ją pasinaudokite.",
+      "why": "",
+      "best_day": {
+       "date": "2027-05-07",
+       "text": "pinigų reikalams"
+      }
+     },
+     {
+      "month": 6,
+      "fonas": "",
+      "text": "Birželis bus lemtingas ir įtemptas. Meilė ir artimieji stiprūs, bet pinigai silpnesni. Birželio 1 d., antradienį, skirkite laiko širdžiai ir artimiesiems. Birželio 26 d. – sunkiausia metų diena – geriau nieko nekeiskite ir nesiskubinkite. Joninių vakare pabūkite gamtoje ir pamirškite smulkius rūpesčius.",
+      "why": "",
+      "best_day": {
+       "date": "2027-06-01",
+       "text": "širdžiai ir artimiesiems"
+      }
+     },
+     {
+      "month": 7,
+      "fonas": "",
+      "text": "Liepa bus įtempta, darbas silpniausia sritis. Liepos 1 d. būkite atsargūs, nes lėkti per greitai nebus protinga. Liepos 8 d., ketvirtadienį, skirkite laiką artimiesiems. Valstybės dieną pasidžiaukite šventine nuotaika.",
+      "why": "",
+      "best_day": {
+       "date": "2027-07-08",
+       "text": "širdžiai ir artimiesiems"
+      }
+     },
+     {
+      "month": 8,
+      "fonas": "",
+      "text": "Rugpjūtis bus palankus, ypač meilei ir artimiesiems. Augimo proga stipriausia bus rugpjūčio 27 d., o rugpjūčio 13 d., penktadienį, bus geriausia metų diena. Tądien tinka poilsis gamtoje, sveikata ir malonus susitikimas. Žolinės dieną atsipalaiduokite.",
+      "why": "Jupiteris, sėkmės ir augimo planeta, atneša progą, kuri nepasikartoja kasmet – rugpjūčio 18 d. – rugsėjo 4 d.",
+      "best_day": {
+       "date": "2027-08-13",
+       "text": "metų geriausia diena sau ir sveikatai"
+      }
+     },
+     {
+      "month": 9,
+      "fonas": "",
+      "text": "Rugsėjis bus įtemptas, bet darbe stiprus. Rugsėjo 3 d., penktadienį, geriausia darbams ir sprendimams. Rugsėjo 1 d. būkite atsargūs su skubiais sprendimais. Rugsėjo 12 d. augimo proga pasieks viršūnę, tad planus pasitvirtinkite raštu.",
+      "why": "",
+      "best_day": {
+       "date": "2027-09-03",
+       "text": "darbui ir sprendimams"
+      }
+     },
+     {
+      "month": 10,
+      "fonas": "",
+      "text": "Spalis bus įtemptas: planų, pažadų ir išlaidų gali būti per daug. Spalio 1 d., penktadienį, skirkite širdžiai ir artimiesiems. Spalio 3 d. būkite atsargūs su pažadais ir pirkimais. Mėnesio gale palikite sau laisvo laiko.",
+      "why": "",
+      "best_day": {
+       "date": "2027-10-01",
+       "text": "širdžiai ir artimiesiems"
+      }
+     },
+     {
+      "month": 11,
+      "fonas": "",
+      "text": "Lapkritis bus ramesnis ir naudingas pinigams. Lapkričio 3 d., trečiadienį, tinka pinigų reikalams, sąskaitoms ir taupymui. Visų šventųjų dieną ir Vėlinėmis prisiminkite artimuosius. Savijautą prižiūrėkite, pakankamai ilsėkitės.",
+      "why": "",
+      "best_day": {
+       "date": "2027-11-03",
+       "text": "pinigų reikalams"
+      }
+     },
+     {
+      "month": 12,
+      "fonas": "",
+      "text": "Gruodis bus palankus ir šiltas, o pinigai taps stipriausia sritimi. Gruodžio 4 d., šeštadienį, skirkite poilsiui, šeimai ir planams – tai metų geriausia diena. Gimtadienio dieną sulauksite keturiasdešimt ketverių, tad ją praleiskite ramiai ir jaukiai. Kalėdos ir Senųjų metų vakaras bus proga pasidžiaugti.",
+      "why": "Plutonas, gilių pokyčių planeta, grįš gruodžio 4 d. ir ilgai skatins keistis – tai nutinka kartą ar du per gyvenimą.",
+      "best_day": {
+       "date": "2027-12-04",
+       "text": "poilsiui, šeimai ar planams"
+      }
+     }
+    ],
+    "key_days": [
+     {
+      "group": "work",
+      "date": "2027-04-07",
+      "text": "darbui ir pirmiems žingsniams"
+     },
+     {
+      "group": "work",
+      "date": "2027-12-04",
+      "text": "geriausia darbo ir pinigų diena"
+     },
+     {
+      "group": "heart",
+      "date": "2027-08-30",
+      "text": "pokalbiams su artimaisiais"
+     },
+     {
+      "group": "self",
+      "date": "2027-08-13",
+      "text": "metų geriausia diena sau"
+     },
+     {
+      "group": "self",
+      "date": "2027-01-02",
+      "text": "pradėkite judėti pirmi"
+     },
+     {
+      "group": "careful",
+      "date": "2027-02-01",
+      "text": "nesiskubinkite su dokumentais"
+     },
+     {
+      "group": "careful",
+      "date": "2027-06-26",
+      "text": "sunkiausia diena – nieko nekeiskite"
+     }
+    ],
+    "closing": "Į 2028-uosius žengsite su aiškesniu pamatu: pinigai bus tvarkingesni, ryšiai stipresni, o pažadai – tikresni. Gruodžio 4 d. išbandykite, kaip atrodo tikslai, kurie gimė kantriai. Kokį vieną įprotį norėtumėte pasiimti į naujus metus?",
+    "motto": "Kantriai, bet drąsiai į priekį"
+   },
    "usage": {
-    "input_tokens": 10222,
-    "cache_creation_input_tokens": 0,
+    "input_tokens": 20444,
+    "output_tokens": 26520,
     "cache_read_input_tokens": 0,
-    "cache_creation": {
-     "ephemeral_5m_input_tokens": 0,
-     "ephemeral_1h_input_tokens": 0
-    },
-    "output_tokens": 16000,
-    "output_tokens_details": {
-     "thinking_tokens": 16000
-    },
-    "service_tier": "standard",
-    "inference_geo": "global",
-    "speed": "standard"
+    "cache_creation_input_tokens": 0
    },
    "served_model": "claude-haiku-5-5",
    "requestedModel": "claude-haiku-5-5",
-   "violations": [],
-   "blocked": true,
-   "ms": 79862,
-   "error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete",
-   "cost": 0.009022200000000001
+   "fellBack": false,
+   "violations": [
+    {
+     "rule": "date_budget",
+     "severity": "warning",
+     "match": "",
+     "detail": "month 2: 5 dates in fonas+text (max 3)"
+    }
+   ],
+   "blocked": false,
+   "words": 875,
+   "ms": 52122,
+   "cost": 0.015304400000000001,
+   "retried": true,
+   "retry_effort": "low",
+   "first_error": "LLMTruncatedError: Claude output hit max_tokens (16000) before finishing; JSON is incomplete"
   },
   {
    "model": "claude-haiku-5-5",
@@ -13812,8 +15022,8 @@
   "claude-opus-5-5": {
    "calls": 27,
    "failed": 0,
-   "blocked": 4,
-   "errors": 4,
+   "blocked": 1,
+   "errors": 1,
    "warnings": 40,
    "usage": {
     "input_tokens": 144512,
@@ -13827,8 +15037,8 @@
   "claude-sonnet-5-5": {
    "calls": 27,
    "failed": 0,
-   "blocked": 2,
-   "errors": 2,
+   "blocked": 0,
+   "errors": 0,
    "warnings": 140,
    "usage": {
     "input_tokens": 144512,
@@ -13841,17 +15051,17 @@
   },
   "claude-haiku-5-5": {
    "calls": 27,
-   "failed": 8,
-   "blocked": 9,
+   "failed": 2,
+   "blocked": 3,
    "errors": 2,
-   "warnings": 66,
+   "warnings": 98,
    "usage": {
-    "input_tokens": 144512,
-    "output_tokens": 221323,
+    "input_tokens": 230528,
+    "output_tokens": 325888,
     "cache_read_input_tokens": 0,
     "cache_creation_input_tokens": 0
    },
-   "usd": 0.1251,
+   "usd": 0.186,
    "fellBack": 0
   }
  }

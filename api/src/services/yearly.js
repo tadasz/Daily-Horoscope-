@@ -457,7 +457,7 @@ export function checkOutput(job, data) {
     if (w < 800 || w > 1500) warn('length', `${w} words (target 1000–1300)`);
     // no other people
     for (const n of c.otherNames || []) {
-      const lt = /(?:ius|as|is|ys|us|ė|a)$/u.test(n);
+      const lt = c.lang === 'lt' && /(?:ius|as|is|ys|us|ė|a)$/u.test(n);
       const stem = lt ? n.replace(/(?:ius|as|is|ys|us|ė|a)$/u, '') : n;
       const ends = lt ? '(?:ius|iaus|iui|ių|as|o|ui|ą|u|e|ai|is|io|į|ys|us|aus|ė|ės|ei|ę|a|os|oje|ėje|ai)' : "(?:ui|o|ą|u|e|'s|’s)?";
       const r = new RegExp(`(?<![\\p{L}])${stem}${ends}(?![\\p{L}])`, 'u');
