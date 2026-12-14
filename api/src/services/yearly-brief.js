@@ -1,0 +1,540 @@
+/**
+ * Yearly brief — turns raw astro data into plain-language facts BEFORE the model sees them.
+ * (eval/gold/lt-style-notes.md, eval/research/advisor-review*.md)
+ *
+ * Principles
+ * - Code computes every fact; the model only writes. Ages, weekdays, holidays, "firsts", best/worst
+ *   months, which day is a good day — all decided here, never inferred by the model.
+ * - Astrology is translated into themes ("kantrybės ir jėgų išbandymas") with an optional one-line
+ *   plain "why" for the few months where it adds authority. No aspect names, houses or degrees.
+ * - Events that are the same for everyone (generic retrogrades, sign ingresses) are flagged `shared`
+ *   and kept out of personal readings (they go to the family piece, once per bundle).
+ * - Without a birth time there is no Moon sign, Ascendant or houses.
+ *
+ *   buildBrief(person, astroP, { year })   → brief (pure, JSON)
+ *   holidays(year)                         → [{date, lt, en}]
+ *   ageInfo(birth_date, year)              → {age, birthday, round, band}
+ *   appendix(brief, lang)                  → code-rendered day table + numbers (markdown)
+ */
+import { MONTHS_LT, MONTHS_EN, formatDate, formatRange, sign } from '../i18n/astro-lt.js';
+import { lifePathNumber, personalYear } from './numerology.js';
+
+// ---------------------------------------------------------------------------
+// Calendar
+// ---------------------------------------------------------------------------
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+const addDays = (isoDate, n) => {
+  const t = new Date(`${isoDate}T12:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+};
+const daysBetween = (a, b) => Math.round((new Date(`${b}T12:00:00Z`) - new Date(`${a}T12:00:00Z`)) / 86400000);
+export const weekday = (isoDate) => new Date(`${isoDate}T12:00:00Z`).getUTCDay(); // 0 = Sunday
+export const isWeekend = (isoDate) => [0, 6].includes(weekday(isoDate));
+const WEEKDAYS_LT = ['sekmadienis', 'pirmadienis', 'antradienis', 'trečiadienis', 'ketvirtadienis', 'penktadienis', 'šeštadienis'];
+const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** Gregorian Easter (Anonymous Gregorian algorithm). */
+export function easter(year) {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return iso(year, month, day);
+}
+
+function firstSunday(year, month) {
+  for (let d = 1; d <= 7; d++) if (weekday(iso(year, month, d)) === 0) return iso(year, month, d);
+  return null;
+}
+
+/** Lithuanian calendar hooks for the year (fixed and movable). */
+export function holidays(year) {
+  const e = easter(year);
+  const list = [
+    // [date, LT name, LT form after "per …", EN]
+    [iso(year, 1, 1), 'Naujieji metai', 'Naujuosius metus', 'New Year’s Day'],
+    [addDays(e, -47), 'Užgavėnės', 'Užgavėnes', 'Shrove Tuesday (Užgavėnės)'],
+    [iso(year, 2, 14), 'Valentino diena', 'Valentino dieną', 'Valentine’s Day'],
+    [iso(year, 2, 16), 'Vasario 16-oji', 'Vasario 16-ąją', 'Lithuanian State Day (Feb 16)'],
+    [iso(year, 3, 11), 'Kovo 11-oji', 'Kovo 11-ąją', 'Independence Restoration Day (Mar 11)'],
+    [e, 'Velykos', 'Velykas', 'Easter'],
+    [firstSunday(year, 5), 'Motinos diena', 'Motinos dieną', 'Mother’s Day (LT)'],
+    [firstSunday(year, 6), 'Tėvo diena', 'Tėvo dieną', 'Father’s Day (LT)'],
+    [iso(year, 6, 24), 'Joninės', 'Jonines', 'Midsummer (Joninės)'],
+    [iso(year, 7, 6), 'Valstybės diena', 'Valstybės dieną', 'Statehood Day (Jul 6)'],
+    [iso(year, 8, 15), 'Žolinė', 'Žolinę', 'Assumption Day (Žolinė)'],
+    [iso(year, 11, 1), 'Visų šventųjų diena', 'Visų šventųjų dieną', 'All Saints’ Day'],
+    [iso(year, 11, 2), 'Vėlinės', 'Vėlines', 'All Souls’ Day'],
+    [iso(year, 12, 24), 'Kūčios', 'Kūčias', 'Christmas Eve (Kūčios)'],
+    [iso(year, 12, 25), 'Kalėdos', 'Kalėdas', 'Christmas'],
+    [iso(year, 12, 31), 'Senųjų metų vakaras', 'Senųjų metų vakarą', 'New Year’s Eve'],
+  ];
+  return list.map(([date, lt, ltPer, en]) => ({ date, lt, ltPer, en })).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// ---------------------------------------------------------------------------
+// Age (computed here, never by the model)
+// ---------------------------------------------------------------------------
+/**
+ * @returns {{age:number, birthday:string, round:boolean, band:'infant'|'child'|'teen'|'adult'|'senior', firstBirthday:boolean}}
+ *   age = the age reached on the birthday in `year`.
+ */
+export function ageInfo(birthDate, year) {
+  const [by, bm, bd] = birthDate.split('-').map(Number);
+  const age = year - by;
+  // Feb 29 birthdays fall on Feb 28 in non-leap years
+  const leap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const birthday = bm === 2 && bd === 29 && !leap(year) ? iso(year, 2, 28) : iso(year, bm, bd);
+  const band = age <= 3 ? 'infant' : age <= 12 ? 'child' : age <= 17 ? 'teen' : age >= 65 ? 'senior' : 'adult';
+  const round = age === 18 || (age >= 20 && age % 10 === 0) || (age >= 25 && age % 25 === 0);
+  return { age, birthday, round, band, firstBirthday: age === 1 };
+}
+
+/** LT age phrase for "sulauksite ..." (genitive of the cardinal/collective). */
+export function ageGenitiveLT(n) {
+  const ones = ['', 'vienerių', 'dvejų', 'trejų', 'ketverių', 'penkerių', 'šešerių', 'septynerių', 'aštuonerių', 'devynerių'];
+  const teens = ['dešimties', 'vienuolikos', 'dvylikos', 'trylikos', 'keturiolikos', 'penkiolikos', 'šešiolikos', 'septyniolikos', 'aštuoniolikos', 'devyniolikos'];
+  const tensNom = ['', '', 'dvidešimt', 'trisdešimt', 'keturiasdešimt', 'penkiasdešimt', 'šešiasdešimt', 'septyniasdešimt', 'aštuoniasdešimt', 'devyniasdešimt'];
+  const tensGen = ['', '', 'dvidešimties', 'trisdešimties', 'keturiasdešimties', 'penkiasdešimties', 'šešiasdešimties', 'septyniasdešimties', 'aštuoniasdešimties', 'devyniasdešimties'];
+  if (n < 10) return ones[n];
+  if (n < 20) return teens[n - 10];
+  if (n === 100) return 'šimto';
+  if (n > 100) return String(n);
+  const t = Math.floor(n / 10), o = n % 10;
+  return o === 0 ? tensGen[t] : `${tensNom[t]} ${ones[o]}`;
+}
+
+// ---------------------------------------------------------------------------
+// Astro → plain themes
+// ---------------------------------------------------------------------------
+const SLOW = new Set(['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']);
+const family = (aspect) => (['trine', 'sextile'].includes(aspect) ? 'soft'
+  : ['square', 'opposition'].includes(aspect) ? 'hard' : aspect === 'conjunction' ? 'conj' : null);
+
+const THEME = {
+  Jupiter: {
+    soft: { lt: 'augimas ir palankios progos', en: 'growth and good openings', nature: 'palanku' },
+    hard: { lt: 'visko per daug – planų, pažadų, išlaidų', en: 'too much of everything – plans, promises, spending', nature: 'saikas' },
+    conj: { lt: 'didelė sėkmės ir augimo banga', en: 'a big wave of luck and growth', nature: 'palanku' },
+  },
+  Saturn: {
+    soft: { lt: 'tvirtumas: susitarimai ir pastangos ilgam', en: 'solid ground: agreements and efforts that last', nature: 'palanku' },
+    hard: { lt: 'kantrybės ir jėgų išbandymas', en: 'a test of patience and stamina', nature: 'išbandymas' },
+    conj: { lt: 'brandos egzaminas ir didesnė atsakomybė', en: 'a maturity exam and more responsibility', nature: 'išbandymas' },
+  },
+  Uranus: {
+    soft: { lt: 'malonūs netikėtumai ir nauji potyriai', en: 'pleasant surprises and new experiences', nature: 'palanku' },
+    hard: { lt: 'staigūs pokyčiai ir noras išsilaisvinti', en: 'sudden changes and an urge to break free', nature: 'lūžis' },
+    conj: { lt: 'netikėtas posūkis', en: 'an unexpected turn', nature: 'lūžis' },
+  },
+  Neptune: {
+    soft: { lt: 'įkvėpimas ir svajonės', en: 'inspiration and dreams', nature: 'palanku' },
+    hard: { lt: 'rūkas: neaiškumas, nuovargis, sunku apsispręsti', en: 'fog: uncertainty, tiredness, hard to decide', nature: 'rūkas' },
+    conj: { lt: 'svajonės ir neaiškumas vienu metu', en: 'dreams and uncertainty at once', nature: 'rūkas' },
+  },
+  Pluto: {
+    soft: { lt: 'gilūs, bet sklandūs pokyčiai', en: 'deep but smooth change', nature: 'palanku' },
+    hard: { lt: 'spaudimas keistis, net jei nenorite', en: 'pressure to change, wanted or not', nature: 'išbandymas' },
+    conj: { lt: 'gilus virsmas', en: 'a deep transformation', nature: 'lūžis' },
+  },
+};
+
+const AREA_OF_POINT = {
+  Sun: { lt: 'gyvenimo kryptis ir savivertė', en: 'life direction and self-worth' },
+  Moon: { lt: 'jausmai, namai ir šeima', en: 'feelings, home and family' },
+  Mercury: { lt: 'mintys, žodžiai, sutartys ir dokumentai', en: 'thinking, words, contracts and paperwork' },
+  Venus: { lt: 'meilė, vertybės ir pinigai', en: 'love, values and money' },
+  Mars: { lt: 'energija, veiksmai ir drąsa', en: 'energy, action and drive' },
+  Jupiter: { lt: 'tikėjimas, mokslai ir kelionės', en: 'faith, learning and travel' },
+  Saturn: { lt: 'pareigos ir ilgalaikiai planai', en: 'duties and long-term plans' },
+  Ascendant: { lt: 'kaip jus mato kiti', en: 'how others see you' },
+  Midheaven: { lt: 'karjera ir vardas', en: 'career and reputation' },
+  MC: { lt: 'karjera ir vardas', en: 'career and reputation' },
+};
+const TIME_DEPENDENT = new Set(['Moon', 'Ascendant', 'Midheaven', 'MC', 'Descendant', 'IC']);
+
+const WHY_PLANET = {
+  Jupiter: { lt: 'Jupiteris, sėkmės ir augimo planeta', en: 'Jupiter, the planet of luck and growth' },
+  Saturn: { lt: 'Saturnas, kantrybės ir ribų planeta', en: 'Saturn, the planet of patience and limits' },
+  Uranus: { lt: 'Uranas, netikėtumų planeta', en: 'Uranus, the planet of surprises' },
+  Neptune: { lt: 'Neptūnas, svajonių ir rūko planeta', en: 'Neptune, the planet of dreams and fog' },
+  Pluto: { lt: 'Plutonas, gilių pokyčių planeta', en: 'Pluto, the planet of deep change' },
+};
+
+function cycleFact(planet, fam, { eclipseExact = false } = {}) {
+  if (eclipseExact) return { lt: 'taip nutinka retai', en: 'this is rare' };
+  if (planet === 'Saturn') return fam === 'conj'
+    ? { lt: 'taip nutinka maždaug kartą per 29 metus', en: 'about once every 29 years' }
+    : fam === 'hard' ? { lt: 'panašūs išbandymai grįžta maždaug kas 7 metus', en: 'similar tests come round about every 7 years' } : null;
+  if (planet === 'Jupiter') return fam === 'conj'
+    ? { lt: 'taip nutinka maždaug kartą per 12 metų', en: 'about once every 12 years' }
+    : { lt: 'tokia proga būna ne kasmet', en: 'not something that happens every year' };
+  if (planet === 'Uranus' && fam === 'hard') return { lt: 'panašus laikotarpis būna maždaug kas 20 metų', en: 'about every 20 years' };
+  if (['Neptune', 'Pluto'].includes(planet) && fam !== 'soft') return { lt: 'tai nutinka kartą ar du per gyvenimą', en: 'once or twice in a lifetime' };
+  return null;
+}
+
+const inYearRange = (s, e, year) => (s || '') <= `${year}-12-31` && (e || s || '') >= `${year}-01-01`;
+
+/** Raw events → periods (passes of the same planet/aspect/point merged). */
+export function buildPeriods(events, { year, hasTime }) {
+  const groups = new Map();
+  for (const e of events || []) {
+    if (!inYearRange(e.start, e.end, year) && !(e.exact || []).some((d) => d.startsWith(String(year)))) continue;
+    let key, theme, area, why, shared = false, planet = e.transit_planet, fam = family(e.aspect);
+    const point = e.natal_point;
+    if (point && TIME_DEPENDENT.has(point) && !hasTime) continue;
+
+    if (e.type === 'transit_aspect') {
+      if (!SLOW.has(planet) || !fam || !THEME[planet]?.[fam]) continue;
+      if ((e.weight ?? 0) < 2) continue;
+      key = `${planet}|${e.aspect}|${point}`;
+      theme = THEME[planet][fam];
+      area = AREA_OF_POINT[point];
+      why = WHY_PLANET[planet];
+    } else if (e.type === 'eclipse') {
+      if (e.eclipse_subtype === 'penumbral' || (e.orb ?? 9) > 3) continue;
+      key = `eclipse|${e.exact?.[0]}|${point}`;
+      planet = 'eclipse';
+      fam = 'eclipse';
+      const solar = e.eclipse_kind === 'solar';
+      theme = { lt: 'posūkis', en: 'a turning point', nature: 'lūžis' };
+      area = AREA_OF_POINT[point];
+      why = {
+        lt: `${formatDate(e.exact?.[0], 'lt')} įvyks ${e.eclipse_subtype === 'total' ? 'visiškas ' : ''}${solar ? 'Saulės' : 'Mėnulio'} užtemimas`,
+        en: `on ${formatDate(e.exact?.[0], 'en')} there is a ${e.eclipse_subtype === 'total' ? 'total ' : ''}${solar ? 'solar' : 'lunar'} eclipse`,
+      };
+    } else if (e.type === 'retrograde') {
+      const touched = e.natal_points_touched || [];
+      shared = touched.length === 0;
+      key = `retro|${planet}|${e.start}`;
+      if (planet === 'Mercury') theme = { lt: 'laikas viską tikrinti dukart: dokumentai, žinutės, technika, kelionės', en: 'time to double-check: paperwork, messages, gadgets, travel', nature: 'sulėtėjimas' };
+      else if (planet === 'Mars') theme = { lt: 'didesni darbai ir sumanymai sulėtėja, grįžta taisyti', en: 'bigger projects slow down and come back for fixing', nature: 'sulėtėjimas' };
+      else if (planet === 'Venus') theme = { lt: 'grįžta seni jausmai ir senos išlaidos', en: 'old feelings and old expenses return', nature: 'sulėtėjimas' };
+      else continue;
+      area = touched.length ? AREA_OF_POINT[touched[0]] : null;
+      why = null;
+    } else if (e.type === 'ingress') {
+      shared = true;
+      key = `ingress|${planet}|${e.start}`;
+      theme = { lt: `${planet === 'Jupiter' ? 'naujas augimo ciklas' : 'naujas etapas'}`, en: 'a new phase', nature: 'pradžia' };
+      area = null;
+      why = null;
+    } else continue;
+
+    const g = groups.get(key) || {
+      key, planet, aspect: e.aspect || null, point: point || null, family: fam, shared,
+      theme, area, why, passes: [], weight: 0, orb: e.orb ?? null, eclipse: e.type === 'eclipse' ? { kind: e.eclipse_kind, subtype: e.eclipse_subtype } : null,
+    };
+    g.passes.push({ start: e.start, end: e.end, peaks: e.type === 'retrograde' || e.type === 'ingress' ? [] : (e.exact || []).filter(Boolean) });
+    g.weight = Math.max(g.weight, e.weight ?? 0);
+    groups.set(key, g);
+  }
+
+  const periods = [...groups.values()].map((g) => {
+    g.passes.sort((a, b) => a.start.localeCompare(b.start));
+    const start = g.passes[0].start, end = g.passes[g.passes.length - 1].end;
+    const peaks = g.passes.flatMap((p) => p.peaks).filter((d) => d.startsWith(String(year)));
+    const cyc = g.planet === 'eclipse' ? cycleFact(null, null, { eclipseExact: (g.orb ?? 9) < 1 }) : cycleFact(g.planet, g.family);
+    return {
+      key: g.key, shared: g.shared, planet: g.planet, family: g.family,
+      theme_lt: g.theme.lt, theme_en: g.theme.en, nature: g.theme.nature,
+      area_lt: g.area?.lt || null, area_en: g.area?.en || null,
+      start, end, peaks,
+      passes: g.passes.map(({ start: s, end: e }) => ({ start: s, end: e })),
+      started_before_year: start < `${year}-01-01`,
+      continues_after_year: end > `${year}-12-31`,
+      long: daysBetween(start, end) >= 28,
+      why_lt: g.why ? `${g.why.lt}${cyc ? ` – ${cyc.lt}` : ''}` : null,
+      why_en: g.why ? `${g.why.en}${cyc ? ` – ${cyc.en}` : ''}` : null,
+      weight: g.weight,
+    };
+  });
+  return periods.sort((a, b) => a.start.localeCompare(b.start));
+}
+
+// ---------------------------------------------------------------------------
+// Months
+// ---------------------------------------------------------------------------
+const VERDICT_LT = { favorable: 'palankus', tense: 'įtemptas', fateful: 'lemtingas', calm: 'ramus, lygus' };
+const VERDICT_EN = { favorable: 'favourable', tense: 'demanding', fateful: 'pivotal', calm: 'calm, even' };
+
+const AREA_BY_BAND = {
+  adult: { love: ['meilė ir artimieji', 'love and family'], work: ['darbas', 'work'], money: ['pinigai', 'money'], health: ['sveikata ir energija', 'health and energy'] },
+  senior: { love: ['artimieji', 'family and friends'], work: ['namai ir sumanymai', 'home and projects'], money: ['pinigai', 'money'], health: ['sveikata ir energija', 'health and energy'] },
+  teen: { love: ['draugai', 'friends'], work: ['mokslai', 'school'], money: ['pomėgiai', 'hobbies'], health: ['savijauta ir energija', 'well-being and energy'] },
+  child: { love: ['draugai ir žaidimai', 'friends and play'], work: ['mokykla ir pomėgiai', 'school and hobbies'], money: ['pomėgiai', 'hobbies'], health: ['savijauta', 'well-being'] },
+};
+const WEEKDAY_AREAS = new Set(['work', 'money']);
+
+function pickBestDay(m, area, superl) {
+  const lucky = m.lucky_days || [];
+  if (!lucky.length) return null;
+  const yearBest = Object.entries(superl || {}).filter(([k, d]) => k.startsWith('best_') && lucky.includes(d)).map(([k, d]) => ({ k, d }));
+  // a "best of the year" day in this month always wins, its use follows its kind and weekday
+  if (yearBest.length) {
+    const { k, d } = yearBest[0];
+    const use = k === 'best_day' ? (isWeekend(d) ? 'rest' : area) : k.replace(/^best_|_day$/g, '');
+    return { date: d, use: WEEKDAY_AREAS.has(use) && isWeekend(d) ? 'rest' : use, year_best: k };
+  }
+  if (WEEKDAY_AREAS.has(area)) {
+    const wd = lucky.find((d) => !isWeekend(d));
+    if (wd) return { date: wd, use: area };
+  }
+  const d = lucky[0];
+  return { date: d, use: isWeekend(d) && WEEKDAY_AREAS.has(area) ? 'rest' : area };
+}
+
+/**
+ * Build the brief for one person.
+ * @param {{name:string, birth_date:string, birth_time?:string, gender?:'m'|'f'}} person
+ * @param {object} astroP   astro.people[id] from fetchAstro()
+ */
+export function buildBrief(person, astroP, { year = 2027, standalone = false } = {}) {
+  const hasTime = !!person.birth_time && astroP.chart.birth_time_known !== false;
+  const age = ageInfo(person.birth_date, year);
+  const infant = age.band === 'infant';
+  const ds = astroP.day_scores || {};
+  const superl = ds.superlatives || {};
+  const allPeriods = buildPeriods(astroP.transits?.events, { year, hasTime });
+  const periods = infant ? [] : allPeriods.filter((p) => !p.shared);
+  const shared = allPeriods.filter((p) => p.shared);
+  const hol = holidays(year);
+  const [, bm, bd] = person.birth_date.split('-').map(Number);
+
+  const months = (ds.months || []).map((m) => {
+    const mm = pad(m.month);
+    const inMonth = (d) => d && d.slice(5, 7) === mm && d.startsWith(String(year));
+    const calm = Math.abs(m.mean_score ?? 0) < 0.3;
+    const verdict = calm ? 'calm' : m.verdict;
+    const band = AREA_BY_BAND[age.band] || AREA_BY_BAND.adult;
+    const areaEntries = Object.entries(m.area_means || {}).sort((a, b) => b[1] - a[1]);
+    const strongest = m.strongest_area || areaEntries[0]?.[0];
+    const weakest = areaEntries.length ? areaEntries[areaEntries.length - 1] : null;
+    const best = pickBestDay(m, strongest, superl);
+    const starting = periods.filter((p) => inMonth(p.start) || (m.month === 1 && p.started_before_year && p.long));
+    const peaking = periods.filter((p) => p.peaks.some(inMonth));
+    const ending = periods.filter((p) => inMonth(p.end) && !p.continues_after_year);
+    const active = periods.filter((p) => p.passes.some((x) => x.start <= `${year}-${mm}-31` && x.end >= `${year}-${mm}-01`));
+    // caution day: only in demanding months or when a hard period peaks; prefer the day nearest a peak
+    let caution = null;
+    const hardPeak = peaking.find((p) => ['išbandymas', 'rūkas', 'lūžis'].includes(p.nature));
+    if ((m.difficult_days || []).length && (verdict === 'tense' || verdict === 'fateful' || hardPeak)) {
+      const peak = hardPeak?.peaks.find(inMonth);
+      caution = peak
+        ? [...m.difficult_days].sort((a, b) => Math.abs(daysBetween(a, peak)) - Math.abs(daysBetween(b, peak)))[0]
+        : m.difficult_days[0];
+    }
+    if (superl.hardest_day && inMonth(superl.hardest_day)) caution = superl.hardest_day;
+    return {
+      month: m.month,
+      verdict,
+      score: Math.round((m.mean_score ?? 0) * 100) / 100,
+      strongest: infant ? null : strongest,
+      strongest_label: infant ? null : (band[strongest] || [strongest, strongest]),
+      weakest: infant || !weakest || weakest[1] >= 0 ? null : weakest[0],
+      weakest_label: infant || !weakest || weakest[1] >= 0 ? null : (band[weakest[0]] || [weakest[0], weakest[0]]),
+      best_day: best && { ...best, weekday: weekday(best.date) },
+      caution_day: caution && { date: caution, weekday: weekday(caution), year_hardest: caution === superl.hardest_day },
+      lucky_days: m.lucky_days || [],
+      difficult_days: m.difficult_days || [],
+      fonas: starting.filter((p) => p.long).map((p) => p.key),
+      starts: starting.map((p) => p.key),
+      peaks: peaking.map((p) => ({ key: p.key, dates: p.peaks.filter(inMonth) })),
+      ends: ending.map((p) => p.key),
+      active: active.map((p) => p.key),
+      holidays: hol.filter((h) => inMonth(h.date)),
+      birthday: bm === m.month ? { date: age.birthday, age: age.age, round: age.round, weekday: weekday(age.birthday),
+        holiday: hol.find((h) => h.date === age.birthday)?.ltPer || null } : null,
+      shared: shared.filter((p) => p.passes.some((x) => x.start <= `${year}-${mm}-31` && x.end >= `${year}-${mm}-01`)).map((p) => p.key),
+    };
+  });
+
+  // ranked months (by mean score)
+  const ranked = [...(ds.months || [])].sort((a, b) => (b.mean_score ?? 0) - (a.mean_score ?? 0)).map((m) => m.month);
+  const seasonMean = (ms) => {
+    const xs = (ds.months || []).filter((m) => ms.includes(m.month)).map((m) => m.mean_score ?? 0);
+    return xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 100) / 100 : 0;
+  };
+  const [y, mo, d] = person.birth_date.split('-').map(Number);
+  const lp = lifePathNumber(y, mo, d);
+  const py = personalYear(mo, d, year);
+
+  return {
+    year,
+    standalone,
+    name: person.name,
+    gender: person.gender || null,
+    has_birth_time: hasTime,
+    sun_sign: astroP.chart.sun_sign,
+    moon_sign: hasTime ? astroP.chart.moon_sign : null,
+    rising_sign: hasTime ? astroP.chart.rising_sign : null,
+    age,
+    periods,
+    shared_periods: shared,
+    months,
+    ranking: {
+      best_months: ranked.slice(0, 3),
+      worst_months: ranked.slice(-2).reverse(),
+      seasons: { winter: seasonMean([1, 2, 12]), spring: seasonMean([3, 4, 5]), summer: seasonMean([6, 7, 8]), autumn: seasonMean([9, 10, 11]) },
+      year_days: superl,
+    },
+    numbers: infant ? null : {
+      personal_year: py, life_path: lp,
+      lucky_numbers: [...new Set([py, lp, lp + py, d])].filter((n) => n > 0 && n <= 50).sort((a, b) => a - b),
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Brief → prompt text (LT / EN)
+// ---------------------------------------------------------------------------
+const USE_LT = { work: 'darbui', money: 'pinigų reikalams', love: 'širdžiai ir artimiesiems', health: 'sveikatai ir judėjimui', rest: 'poilsiui, šeimai ar planams', day: 'svarbiam žingsniui' };
+const USE_EN = { work: 'work', money: 'money matters', love: 'love and family', health: 'health and exercise', rest: 'rest, family or planning', day: 'an important step' };
+const BAND_LT = {
+  infant: 'kūdikis ar mažylis (iki 3 m.): skaitinys skirtas TĖVAMS; tik nuotaika, miegas, žaidimai, atradimai, dienos ritmas. Jokių pinigų, darbo, meilės, numerologijos; jokių spėjimų apie pirmus žodžius ar žingsnius; „pirmas/pirmoji“ – tik jei pažymėta duomenyse.',
+  child: 'vaikas (4–12 m.): draugai, žaidimai, mokykla, pomėgiai, savijauta. Jokių pinigų, darbo, meilės.',
+  teen: 'paauglys (13–17 m.): draugai, mokslai, pomėgiai, savijauta. Jokių meilės, sutarčių, atlyginimų.',
+  adult: 'suaugęs: meilė ir artimieji, darbas ir pinigai, sveikata.',
+  senior: 'vyresnio amžiaus (65+): artimieji, namai ir sumanymai, sveikata ir energija. Jokio karjeros kopimo ar pažinčių klišių.',
+};
+const BAND_EN = {
+  infant: 'baby/toddler (under 3): the reading is for the PARENTS; only mood, sleep, play, discoveries, routine. No money, work, love or numerology; no predictions of first words or steps; "first" only when flagged in the data.',
+  child: 'child (4–12): friends, play, school, hobbies, well-being. No money, work or love.',
+  teen: 'teenager (13–17): friends, school, hobbies, well-being. No love, contracts or pay.',
+  adult: 'adult: love and family, work and money, health.',
+  senior: 'older adult (65+): family and friends, home and projects, health and energy. No career climbing, no dating clichés.',
+};
+
+function fmtDay(d, lang) {
+  if (!d) return null;
+  const wd = lang === 'lt' ? WEEKDAYS_LT[weekday(d)] : WEEKDAYS_EN[weekday(d)];
+  return `${formatDate(d, lang)} (${wd})`;
+}
+
+/** Plain-language brief for the prompt. */
+export function briefText(b, lang = 'lt') {
+  const lt = lang === 'lt';
+  const L = [];
+  const mName = (m) => (lt ? MONTHS_LT.nom[m - 1] : MONTHS_EN[m - 1]);
+  const pById = new Map([...b.periods, ...b.shared_periods].map((p, i) => [p.key, p]));
+  const pid = (key) => `T${b.periods.findIndex((p) => p.key === key) + 1}`;
+  const infant = b.age.band === 'infant';
+
+  if (lt) {
+    L.push(`VARDAS: ${b.name}`);
+    L.push(b.gender === 'f' ? 'Lytis: moteris (derinkite žodžius moteriškąja gimine: pavargusi, atsargi).'
+      : b.gender === 'm' ? 'Lytis: vyras (derinkite žodžius vyriškąja gimine: pavargęs, atsargus).'
+        : 'Lytis nežinoma: rinkitės formuluotes, kurios nuo lyties nepriklauso.');
+    L.push(`Amžius: ${b.year} m. ${formatDate(b.age.birthday, 'lt')} sueis ${b.age.age} (rašykite „${infant ? 'sulauks' : 'sulauksite'} ${ageGenitiveLT(b.age.age)}“)${b.age.firstBirthday ? ' – PIRMASIS GIMTADIENIS' : b.age.round ? ' – APVALI SUKAKTIS' : ' – ne jubiliejus, nesureikšminkite'}.`);
+    L.push(`Amžiaus grupė: ${BAND_LT[b.age.band]}`);
+    L.push(`Saulės ženklas: ${sign(b.sun_sign, 'lt') || '–'}${b.has_birth_time ? '' : ' (gimimo laikas nežinomas: Mėnulio ženklo, Ascendento ir namų nėra – apie juos nerašykite)'}.`);
+  } else {
+    L.push(`NAME: ${b.name}`);
+    L.push(`Age: turns ${b.age.age} on ${formatDate(b.age.birthday, 'en')}${b.age.round ? ' – A ROUND BIRTHDAY' : ' – not a milestone, do not make it one'}.`);
+    L.push(`Age band: ${BAND_EN[b.age.band]}`);
+    L.push(`Sun sign: ${sign(b.sun_sign, 'en') || '–'}${b.has_birth_time ? '' : ' (birth time unknown: no Moon sign, Ascendant or houses – do not mention them)'}.`);
+  }
+
+  if (!infant) {
+    const r = b.ranking;
+    L.push(lt
+      ? `\nMETŲ EIGA (pagal skaičiavimus): geriausi mėnesiai – ${r.best_months.map(mName).join(', ')}; sunkiausi – ${r.worst_months.map(mName).join(', ')}. Metų laikų vidurkiai: žiema ${r.seasons.winter}, pavasaris ${r.seasons.spring}, vasara ${r.seasons.summer}, ruduo ${r.seasons.autumn} (didesnis = palankesnis). Teiginius „geriausias / sunkiausias“ rašykite tik pagal šiuos duomenis.`
+      : `\nSHAPE OF THE YEAR (computed): best months – ${r.best_months.map(mName).join(', ')}; hardest – ${r.worst_months.map(mName).join(', ')}. Season means: winter ${r.seasons.winter}, spring ${r.seasons.spring}, summer ${r.seasons.summer}, autumn ${r.seasons.autumn} (higher = better). Make "best/hardest" claims only from this.`);
+    const yd = r.year_days || {};
+    const ydl = [['best_day', 'geriausia metų diena', 'best day of the year'], ['hardest_day', 'sunkiausia metų diena', 'hardest day of the year'],
+      ['best_work_day', 'geriausia darbo diena', 'best work day'], ['best_love_day', 'geriausia diena širdžiai', 'best day for love'],
+      ['best_money_day', 'geriausia pinigų diena', 'best money day'], ['best_health_day', 'geriausia sveikatos diena', 'best health day']]
+      .filter(([k]) => yd[k]).map(([k, l, e]) => `${lt ? l : e}: ${fmtDay(yd[k], lang)}`);
+    if (ydl.length) L.push(`${lt ? 'Metų dienos' : 'Days of the year'}: ${ydl.join('; ')}.`);
+
+    if (b.periods.length) {
+      L.push(lt ? '\nILGESNI LAIKOTARPIAI (temos; astrologija skliaustuose – tik eilutėms „Kodėl“):' : '\nLONGER PERIODS (themes; astrology in brackets – only for "Why" lines):');
+      b.periods.forEach((p, i) => {
+        const passes = p.passes.map((x) => formatRange(x.start, x.end, lang, { year: 'auto' })).join(lt ? ' ir vėl ' : ' and again ');
+        const flags = [p.started_before_year && (lt ? 'prasidėjo dar praėjusiais metais' : 'started last year'),
+          p.continues_after_year && (lt ? 'tęsis ir kitais metais' : 'continues into next year'),
+          p.passes.length > 1 && (lt ? 'grįš antrą kartą' : 'returns a second time')].filter(Boolean);
+        L.push(`T${i + 1}. ${lt ? p.theme_lt : p.theme_en}${p.area_lt ? ` – ${lt ? p.area_lt : p.area_en}` : ''}. ${lt ? 'Kada' : 'When'}: ${passes}${p.peaks.length ? `; ${lt ? 'stipriausia' : 'peak'} ${p.peaks.map((d) => formatDate(d, lang)).join(', ')}` : ''}.${flags.length ? ` (${flags.join('; ')})` : ''}${p.why_lt ? ` [${lt ? 'Kodėl' : 'Why'}: ${lt ? p.why_lt : p.why_en}]` : ''}`);
+      });
+    }
+    const sharedPractical = b.shared_periods.filter((p) => p.planet === 'Mercury' || p.planet === 'Mars');
+    if (b.standalone && sharedPractical.length) {
+      L.push(lt ? '\nBENDRI VISIEMS (ne asmeniniai; jei norite, praktiškai paminėkite ne daugiau kaip vieną per metus):' : '\nSHARED BY EVERYONE (not personal; mention at most one per year, practically):');
+      sharedPractical.forEach((p) => L.push(`- ${lt ? p.theme_lt : p.theme_en}: ${formatRange(p.start, p.end, lang)}`));
+    }
+    if (b.numbers) {
+      L.push(lt
+        ? `\nNUMEROLOGIJA: asmeniniai metai ${b.numbers.personal_year}. Sakykite „pagal numerologiją…“, ne „skaičiai sako“.`
+        : `\nNUMEROLOGY: Personal Year ${b.numbers.personal_year}.`);
+    }
+  } else {
+    L.push(lt ? '\nMažylio skaitinys: jokių planetų, laikotarpių ir numerologijos. Ilgesnis fonas – raidos tarpsnis kaip intervalas, ne spėjimas („šiuo metu daugelis mažylių…“).'
+      : '\nBaby reading: no planets, periods or numerology. The longer background is a developmental stage described as a range, not a prediction.');
+  }
+
+  L.push(lt ? '\nMĖNESIAI:' : '\nMONTHS:');
+  for (const m of b.months) {
+    const parts = [];
+    const v = lt ? VERDICT_LT[m.verdict] : VERDICT_EN[m.verdict];
+    parts.push(`${mName(m.month).toUpperCase()} – ${v}`);
+    if (infant) {
+      parts.push(lt ? `ramesnės dienos: ${m.lucky_days.map((d) => +d.slice(8)).join(', ')}; irzlesnės: ${m.difficult_days.map((d) => +d.slice(8)).join(', ')}`
+        : `calmer days: ${m.lucky_days.map((d) => +d.slice(8)).join(', ')}; fussier: ${m.difficult_days.map((d) => +d.slice(8)).join(', ')}`);
+    } else {
+      if (m.strongest_label) parts.push(`${lt ? 'stipriausia sritis' : 'strongest area'}: ${m.strongest_label[lt ? 0 : 1]}`);
+      if (m.weakest_label) parts.push(`${lt ? 'silpniausia' : 'weakest'}: ${m.weakest_label[lt ? 0 : 1]}`);
+    }
+    if (m.fonas.length) parts.push(`${lt ? 'ilgesnis fonas prasideda' : 'longer background starts'}: ${m.fonas.map(pid).join(', ')}`);
+    const act = m.active.filter((k) => !m.fonas.includes(k));
+    if (act.length) parts.push(`${lt ? 'tęsiasi' : 'ongoing'}: ${act.map(pid).join(', ')}`);
+    if (m.peaks.length) parts.push(`${lt ? 'stipriausia' : 'peaks'}: ${m.peaks.map((x) => `${pid(x.key)} ${x.dates.map((d) => formatDate(d, lang)).join(', ')}`).join('; ')}`);
+    if (m.ends.length) parts.push(`${lt ? 'baigiasi' : 'ends'}: ${m.ends.map(pid).join(', ')}`);
+    if (m.best_day) parts.push(`${lt ? 'GERIAUSIA DIENA' : 'BEST DAY'}: ${fmtDay(m.best_day.date, lang)} – ${infant ? (lt ? 'išvykai, svečiams ar naujai patirčiai' : 'an outing, visitors or something new') : (lt ? USE_LT : USE_EN)[m.best_day.use] || m.best_day.use}${m.best_day.year_best ? (lt ? ' (metų geriausia)' : ' (best of the year)') : ''}`);
+    if (m.caution_day) parts.push(`${lt ? 'atsargiau' : 'careful'}: ${fmtDay(m.caution_day.date, lang)}${m.caution_day.year_hardest ? (lt ? ' (sunkiausia metų diena)' : ' (hardest day of the year)') : ''}`);
+    if (m.birthday) {
+      parts.push(lt
+        ? `GIMTADIENIS ${fmtDay(m.birthday.date, lang)}${m.birthday.holiday ? `, per ${m.birthday.holiday}` : ''}: sulauks ${ageGenitiveLT(m.birthday.age)}${m.birthday.age === 1 ? ' – pirmasis gimtadienis' : m.birthday.round ? ' (jubiliejus)' : ''}`
+        : `BIRTHDAY ${fmtDay(m.birthday.date, lang)}: turns ${m.birthday.age}${m.birthday.round ? ' (milestone)' : ''}`);
+    }
+    if (m.holidays.length) parts.push(`${lt ? 'šventės' : 'holidays'}: ${m.holidays.map((h) => `${lt ? h.lt : h.en} (${formatDate(h.date, lang)})`).join(', ')}`);
+    L.push(`- ${parts.join('. ')}.`);
+  }
+  return L.join('\n').replace(/\.\.(?=\s|$|\))/g, '.').replace(/\.\. /g, '. ');
+}
+
+/** Every date the model may use for this person. */
+export function briefDates(b) {
+  const out = new Set();
+  for (const p of b.periods) { out.add(p.start); out.add(p.end); p.peaks.forEach((d) => out.add(d)); p.passes.forEach((x) => { out.add(x.start); out.add(x.end); }); }
+  for (const m of b.months) {
+    if (m.best_day) out.add(m.best_day.date);
+    if (m.caution_day) out.add(m.caution_day.date);
+    m.lucky_days.forEach((d) => out.add(d));
+    m.difficult_days.forEach((d) => out.add(d));
+    m.holidays.forEach((h) => out.add(h.date));
+    if (m.birthday) out.add(m.birthday.date);
+  }
+  Object.values(b.ranking?.year_days || {}).forEach((d) => d && out.add(d));
+  return [...out].filter(Boolean).sort();
+}
+
+// ---------------------------------------------------------------------------
+// Appendix (code-rendered, never by the model)
+// ---------------------------------------------------------------------------
+export function appendix(b, lang = 'lt') {
+  const lt = lang === 'lt';
+  const rows = b.months.map((m) => `| ${lt ? MONTHS_LT.nom[m.month - 1].replace(/^./, (c) => c.toUpperCase()) : MONTHS_EN[m.month - 1]} | ${m.lucky_days.map((d) => +d.slice(8)).join(', ')} | ${m.difficult_days.map((d) => +d.slice(8)).join(', ')} |`);
+  const head = lt
+    ? [`**Palankios ir nepalankios ${b.year} m. dienos**`, '', '| Mėnuo | Palankios | Nepalankios |', '|---|---|---|']
+    : [`**Good and difficult days of ${b.year}**`, '', '| Month | Good | Difficult |', '|---|---|---|'];
+  const nums = b.numbers
+    ? (lt ? `\n**Asmeniniai metai:** ${b.numbers.personal_year} · **Gyvenimo kelio skaičius:** ${b.numbers.life_path} · **Laimingi skaičiai:** ${b.numbers.lucky_numbers.join(', ')}`
+      : `\n**Personal Year:** ${b.numbers.personal_year} · **Life Path:** ${b.numbers.life_path} · **Lucky numbers:** ${b.numbers.lucky_numbers.join(', ')}`)
+    : '';
+  return [...head, ...rows].join('\n') + nums;
+}
+
+export { WEEKDAYS_LT, WEEKDAYS_EN, VERDICT_LT, VERDICT_EN };

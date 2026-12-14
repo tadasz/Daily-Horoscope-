@@ -15,12 +15,12 @@
 // ---------------------------------------------------------------------------
 export const RULES_LT = `TURINIO TAISYKLĖS (privalomos, jų laužyti negalima)
 1. Meilė leidžiama tik paties žmogaus skaitinyje — kalbama apie jo paties meilės gyvenimą.
-2. Jokios romantikos, flirto ar traukos tarp konkrečių grupės narių, net jei jie sutuoktiniai. Ryšiai tarp žmonių — tik pinigai, darbai ir projektai, trintis arba sutarimas, kelionės, parama. Rašyk žaismingai, pavyzdžiui: „Tomas sausį neturėtų skolintis iš Gintarės.“
+2. Jokios romantikos, flirto ar traukos tarp konkrečių grupės narių, net jei jie sutuoktiniai. Ryšiai tarp žmonių — tik pinigai, darbai ir projektai, trintis arba sutarimas, kelionės, parama. Rašykite žaismingai, pavyzdžiui: „Tomas sausį neturėtų skolintis iš Gintarės.“
 3. Metų titulai ir palyginimai visada teigiami — prie stalo niekas nėra „nelaimingiausias“ ar „turės sunkiausius metus“.
 4. Jei žmogui dar nėra 18 metų, jokių meilės, romantikos ar suaugusiųjų temų. Vietoje jų — draugai, mokykla, pomėgiai, kūryba, sportas.
-5. Niekada nepranašauk ligų ar diagnozių, mirties, nėštumo, neišvengiamų skyrybų ar išsiskyrimo, finansinio žlugimo ar bankroto, neištikimybės, išdavystės. Sveikata — tik kaip energija, poilsis ir savijauta.
-6. Kiekviena data ir kiekvienas skaičius — tik iš pateiktų duomenų. Neišgalvok datų, procentų, sumų ar kiekių. Jei tinkamos datos nėra, rašyk be jos.
-7. Tik lietuvių kalba: jokių angliškų žodžių ir vertalų. Planetų, ženklų, aspektų ir namų pavadinimus imk iš duomenų — jie jau išversti; sakinyje juos taisyklingai linksniuok.
+5. Niekada nepranašaukite ligų ar diagnozių, traumų, mirties, nėštumo, neišvengiamų skyrybų ar išsiskyrimo, finansinio žlugimo ar bankroto, neištikimybės, išdavystės. Sveikata — tik kaip energija, poilsis ir savijauta.
+6. Kiekviena data ir kiekvienas skaičius — tik iš pateiktų duomenų. Neišgalvokite datų, procentų, sumų ar kiekių. Jei tinkamos datos nėra, rašykite be jos.
+7. Tik lietuvių kalba: jokių angliškų žodžių ir vertalų. Jokių astrologijos terminų (aspektų, namų, laipsnių, tranzitų) – tik žmonių kalba; planetų vardai – tik ten, kur tai leidžiama atskirai (lauke „why“).
 8. Natūrali, gyva kalba: taisyklingi linksniai ir derinimas, jokių kanceliarizmų („yra atliekamas“, „vykdyti veiklą“, „įtakoja“) ir angliškų konstrukcijų („tai daro prasmę“, „būti ant to paties puslapio“).`;
 
 export const RULES_EN = `CONTENT RULES (mandatory)
@@ -30,7 +30,7 @@ export const RULES_EN = `CONTENT RULES (mandatory)
 4. If a person is under 18: no love, romance or adult topics. Use friends, school, hobbies, creativity, sport instead.
 5. Never predict illness or diagnoses, death, pregnancy, a certain breakup or divorce, financial ruin or bankruptcy, infidelity, betrayal. Health only as energy, rest and well-being.
 6. Every date and number must come from the provided data. Never invent dates, percentages, amounts or counts. If no suitable date exists, write without one.
-7. Use the astrology terms exactly as given in the data.
+7. No astrology jargon (aspects, houses, degrees, transits); planet names only where explicitly allowed (the "why" field).
 8. Natural, lively English — no stiff or bureaucratic phrasing.`;
 
 /**
@@ -47,7 +47,7 @@ export function contentRulesPrompt(lang = 'lt', { minorNames = [], group = false
   }
   if (group) {
     s += lt
-      ? '\nTai šeimos ar draugų grupė: nieko nežemink, nesišaipyk iš amžiaus, išvaizdos, svorio, pinigų ar šeiminės padėties. Juokas — kartu su žmogumi, ne iš jo.'
+      ? '\nTai šeimos ar draugų grupė: nieko nežeminkite, nesišaipykite iš amžiaus, išvaizdos, svorio, pinigų ar šeiminės padėties. Juokas – kartu su žmogumi, ne iš jo. Su vaiku iki 12 metų – jokių konflikto žodžių.'
       : '\nThis is a family or friends group: never belittle anyone or joke about age, looks, weight, money or marital status. Laugh with people, not at them.';
   }
   return s;
@@ -176,6 +176,12 @@ function allMatches(re, text) {
 
 function pad(n) { return String(n).padStart(2, '0'); }
 
+const MONTH_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function validMonthDay(md) {
+  const [m, d] = md.split('-').map(Number);
+  return m >= 1 && m <= 12 && d >= 1 && d <= MONTH_DAYS[m - 1];
+}
+
 /** Extract dates mentioned in text → [{ md:'MM-DD', year?:number, raw }] */
 export function extractDates(text, lang = 'lt') {
   const out = [];
@@ -196,7 +202,7 @@ export function extractDates(text, lang = 'lt') {
     }
   } else {
     const names = [...MONTHS_EN, ...MONTHS_EN_SHORT.map((x) => `${x}\\.?`)].join('|');
-    const day = '\\d{1,2}(?:st|nd|rd|th)?';
+    const day = '\\d{1,2}(?:st|nd|rd|th)?(?!\\d)';
     const re1 = new RegExp(`\\b(${names})\\s+(${day}(?:\\s*(?:[–—-]|to|through)\\s*${day})?(?:\\s*(?:,|and|&)\\s*${day}(?:\\s*(?:[–—-]|to)\\s*${day})?)*)(?:,\\s*(\\d{4}))?`, 'g');
     for (const m of s.matchAll(re1)) {
       const key = m[1].replace('.', '').slice(0, 3);
@@ -270,6 +276,10 @@ export function checkContent(text, { lang = 'lt', ageUnder18 = false, memberName
     const md = new Set([...full].map((d) => d.slice(5)));
     const seen = new Set();
     for (const d of extractDates(text, lang)) {
+      if (!validMonthDay(d.md)) {
+        v.push({ rule: 'invalid_date', severity: 'error', match: d.raw, detail: `${d.md} does not exist`, sentence: findSentence(d.raw) });
+        continue;
+      }
       const ok = d.year ? full.has(`${d.year}-${d.md}`) : md.has(d.md);
       const key = `${d.year || ''}-${d.md}`;
       if (!ok && !seen.has(key)) {
@@ -310,7 +320,7 @@ function collectStrings(x, out = []) {
   else if (x && typeof x === 'object') {
     for (const [k, val] of Object.entries(x)) {
       // structured enum/ISO fields are not prose
-      if (['verdict', 'topic', 'date', 'name', 'a', 'b'].includes(k)) continue;
+      if (['verdict', 'topic', 'date', 'name', 'a', 'b', 'key', 'group', 'month'].includes(k)) continue;
       collectStrings(val, out);
     }
   }
@@ -318,6 +328,101 @@ function collectStrings(x, out = []) {
 }
 
 export const hasErrors = (violations) => violations.some((x) => x.severity === 'error');
+
+// ---------------------------------------------------------------------------
+// Style checks (rulebook eval/gold/lt-style-notes.md §4–5)
+// ---------------------------------------------------------------------------
+export const JARGON_LT = [
+  `jungt(?:is|ies|imi|yje)`, `opozicij${L}`, `kvadratūr${L}`, `kvadrat(?:u|as|o)`, `trigon${L}`, `trigonuo${L}`, `sekstil${L}`,
+  `aspekt${L}`, `kulminacij${L}`, `tranzit${L}`, `retrograd${L}`, `atgalin${L} judėjim${L}`, `ascendent${L}`, `kylant${L} ženkl${L}`,
+  `dangaus vidur${L}`, `(?:pirm|antr|treči|ketvirt|penkt|šešt|septint|aštunt|devint|dešimt|vienuolikt|dvylikt)${L} nam${L}`,
+  `gimimo (?:saul|mėnul|merkur|vener|mars|jupiter|saturn)${L}`, `laipsn${L}`, `natal${L}`,
+];
+export const PLANETS_LT = [`saturn${L}`, `jupiter${L}`, `neptūn${L}`, `uran${L}`, `pluton${L}`, `merkurij${L}`, `vener${L}`, `mars(?:as|o|ui|ą|u|e)`];
+export const JARGON_EN = [
+  'trines?', 'squares? (?:your|to|natal)', 'sextiles?', 'oppositions?', 'conjunct(?:ion|s)?', 'aspects?', 'transits?', 'retrograde',
+  'natal', 'houses?(?= of)', '(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth) house', 'ascendant',
+  'rising sign', 'midheaven', 'degrees?',
+];
+export const PLANETS_EN = ['saturn', 'jupiter', 'neptune', 'uranus', 'pluto', 'mercury', 'venus', 'mars'];
+
+/** [regex source, suggestion] — LT calques and bureaucratese (rulebook §4). */
+export const CALQUES_LT = [
+  [`tam tikr${L} rūk${L}`, 'lyg rūkas'], [`atsaking${L} už`, 'susijęs su'], [`kris(?:ti)? ant`, 'palies'],
+  [`po du kartus`, 'dukart'], [`iš emocijų`, 'pasidavę akimirkos nuotaikai'], [`duo(?:s|ti|tų) (?:aišk${L} )?rezultat${L}`, 'duos vaisių'],
+  [`nebus abstrak${L}`, 'taps labai konkretus'], [`moment(?:as|o|ą|ų|ai|e)`, 'akimirka'], [`nauj${L} skon${L}`, 'nauji potyriai'],
+  [`skaičiuojasi`, 'ypač svarbus'], [`visomis prasmėmis`, 'visais atžvilgiais'], [`priim${L} asmeniškai`, 'imti į širdį'],
+  [`be kaltės jausmo`, 'ramia sąžine'], [`paim${L} vair${L}`, 'paimti reikalus į savo rankas'], [`skaičiai sako`, 'pagal numerologiją'],
+  [`visata (?:kviečia|siunčia|turi planą)`, '—'], [`grįš pataisyti`, 'teks taisyti iš naujo'], [`stabdę darbai`, 'užstrigę darbai'],
+  [`bus klausiamasi`, 'įsiklausys'], [`derinamasi`, '—'], [`pinigai seksis`, 'su pinigais seksis'], [`burbė${L}`, 'vapės, čiauškės'],
+  [`sukak(?:si|site|s|sime|ti)`, 'sulauksite + kilm.'], [`įtakoj${L}`, 'paveiks'], [`daro prasmę`, 'turi prasmę'],
+];
+
+const TU_LT = ['tu', 'tavo', 'tau', 'tave', 'tavimi', 'tavęs', 'tavyje'];
+
+/** Word n-grams repeated within the text (length n). */
+function repeatedNgrams(text, n = 6) {
+  const words = String(text).toLocaleLowerCase('lt').match(/[\p{L}\d]+/gu) || [];
+  const seen = new Map();
+  const out = [];
+  let lastEnd = -1;
+  for (let i = 0; i + n <= words.length; i++) {
+    const g = words.slice(i, i + n).join(' ');
+    if (seen.has(g) && i - seen.get(g) >= n) {
+      if (i > lastEnd) out.push(g); // report each repeated run once
+      lastEnd = i + n - 1;
+    } else if (!seen.has(g)) seen.set(g, i);
+  }
+  return out;
+}
+
+/**
+ * Style checks on prose.
+ * @param {string|object} text
+ * @param {{lang?:'lt'|'en', allowPlanets?:boolean, jus?:boolean}} opts  jus: LT text must use "jūs" (default true)
+ */
+export function checkStyle(text, { lang = 'lt', allowPlanets = false, jus = true } = {}) {
+  if (text && typeof text === 'object') text = collectStrings(text).join('\n');
+  text = String(text ?? '');
+  const lt = lang === 'lt';
+  const v = [];
+  const sentences = splitSentences(text);
+  const findSentence = (m) => sentences.find((s) => s.toLocaleLowerCase(lang).includes(m.toLocaleLowerCase(lang)));
+
+  for (const m of new Set(allMatches(wordRe(lt ? JARGON_LT : JARGON_EN), text))) {
+    v.push({ rule: 'jargon', severity: 'error', match: m, detail: 'astrology jargon outside the "why" line', sentence: findSentence(m) });
+  }
+  if (!allowPlanets) {
+    for (const m of new Set(allMatches(wordRe(lt ? PLANETS_LT : PLANETS_EN), text))) {
+      v.push({ rule: 'planet_outside_why', severity: 'warning', match: m, detail: 'planet name outside the "why" line', sentence: findSentence(m) });
+    }
+  }
+  if (lt) {
+    for (const [src, fix] of CALQUES_LT) {
+      for (const m of new Set(allMatches(wordRe([src]), text))) {
+        v.push({ rule: 'calque', severity: 'warning', match: m, detail: `→ ${fix}`, sentence: findSentence(m) });
+      }
+    }
+    if (jus) {
+      for (const m of new Set(allMatches(wordRe(TU_LT), text))) {
+        v.push({ rule: 'tu_form', severity: 'error', match: m, detail: 'use "jūs", never "tu"', sentence: findSentence(m) });
+      }
+    }
+    const neO = allMatches(/(?<![\p{L}])ne [\p{L}]+(?: [\p{L}]+)?, o (?=[\p{L}])/giu, text);
+    if (neO.length > 1) v.push({ rule: 'tic_ne_o', severity: 'warning', match: neO.join(' | '), detail: `"ne X, o Y" used ${neO.length}× (max 1)` });
+  }
+  for (const g of repeatedNgrams(text, 6)) {
+    v.push({ rule: 'repetition', severity: 'warning', match: g, detail: 'phrase repeated within the text' });
+  }
+  return v;
+}
+
+/** Sentences shared word for word between two texts (bundle de-duplication). */
+export function sharedSentences(a, b) {
+  const norm = (s) => s.toLocaleLowerCase('lt').replace(/[^\p{L}\d ]/gu, '').trim();
+  const sa = new Set(splitSentences(a).map(norm).filter((s) => s.split(' ').length >= 5));
+  return splitSentences(b).filter((s) => sa.has(norm(s)));
+}
 
 /*
  * Examples:

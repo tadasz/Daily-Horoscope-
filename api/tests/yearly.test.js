@@ -1,0 +1,143 @@
+// Yearly 2027 pipeline: computed facts (brief), rulebook checks, group rules.
+// Pure tests on the eval fixtures — no network, no API key.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  easter, holidays, ageInfo, ageGenitiveLT, buildBrief, briefText, buildPeriods, isWeekend, appendix,
+} from '../src/services/yearly-brief.js';
+import { checkStyle, checkContent, extractDates, sharedSentences } from '../src/prompts/rules.js';
+import { personalPage, vocativeLT, groupLengths } from '../src/prompts/yearly.js';
+import { buildJobs, selectConnections, superlativeCandidates, checkOutput } from '../src/services/yearly.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const fx = (f) => JSON.parse(fs.readFileSync(path.join(here, '../../eval/fixtures', f), 'utf8'));
+const { people, groups } = fx('people.json');
+const astro = fx('astro.json');
+const P = (id) => people.find((p) => p.id === id);
+
+test('calendar: Easter-based and fixed Lithuanian holidays', () => {
+  assert.equal(easter(2027), '2027-03-28');
+  assert.equal(easter(2026), '2026-04-05');
+  const h = Object.fromEntries(holidays(2027).map((x) => [x.lt, x]));
+  assert.equal(h['Užgavėnės'].date, '2027-02-09');
+  assert.equal(h['Joninės'].ltPer, 'Jonines');
+  assert.equal(h['Kūčios'].date, '2027-12-24');
+  assert.equal(h['Motinos diena'].date, '2027-05-02');
+});
+
+test('age is computed, not guessed: 41 is not a milestone, 1 is a first birthday', () => {
+  const a41 = ageInfo('1986-06-24', 2027);
+  assert.equal(a41.age, 41);
+  assert.equal(a41.round, false);
+  assert.equal(a41.band, 'adult');
+  const a1 = ageInfo('2026-01-16', 2027);
+  assert.equal(a1.firstBirthday, true);
+  assert.equal(a1.band, 'infant');
+  assert.equal(ageInfo('1977-03-01', 2027).round, true); // 50
+  assert.equal(ageGenitiveLT(41), 'keturiasdešimt vienerių');
+  assert.equal(ageGenitiveLT(40), 'keturiasdešimties');
+  assert.equal(ageGenitiveLT(1), 'vienerių');
+});
+
+test('vocative names', () => {
+  assert.equal(vocativeLT('Tadas'), 'Tadai');
+  assert.equal(vocativeLT('Gintarė'), 'Gintare');
+  assert.equal(vocativeLT('Marius'), 'Mariau');
+  assert.equal(vocativeLT('Rasa'), 'Rasa');
+});
+
+test('brief: no Moon sign, Ascendant or time-dependent points without a birth time', () => {
+  const b = buildBrief(P('tomas'), astro.people.tomas, { year: 2027 });
+  assert.equal(b.has_birth_time, false);
+  assert.equal(b.moon_sign, null);
+  assert.equal(b.rising_sign, null);
+  assert.ok(!b.periods.some((p) => ['Moon', 'Ascendant', 'Midheaven'].some((x) => p.key.endsWith(`|${x}`))));
+  assert.match(briefText(b, 'lt'), /gimimo laikas nežinomas/);
+});
+
+test('brief: generic retrogrades are shared (kept out of personal periods) and have no "peak"', () => {
+  const b = buildBrief(P('gintare'), astro.people.gintare, { year: 2027 });
+  assert.ok(b.shared_periods.some((p) => p.planet === 'Mars'));
+  assert.ok(!b.periods.some((p) => p.shared));
+  const periods = buildPeriods(astro.people.gintare.transits.events, { year: 2027, hasTime: true });
+  for (const p of periods.filter((x) => x.key.startsWith('retro|'))) assert.deepEqual(p.peaks, []);
+});
+
+test('brief: work/money best days fall on weekdays; at most one caution day; calm months detected', () => {
+  for (const id of ['gintare', 'tomas', 'lukas', 'ruta']) {
+    const b = buildBrief(P(id), astro.people[id], { year: 2027 });
+    for (const m of b.months) {
+      if (m.best_day && ['work', 'money'].includes(m.best_day.use)) assert.equal(isWeekend(m.best_day.date), false, `${id} ${m.month}`);
+      if (m.best_day) assert.ok(m.lucky_days.includes(m.best_day.date));
+      if (m.caution_day) assert.ok(m.difficult_days.includes(m.caution_day.date));
+    }
+    // caution days in some, not all, months
+    assert.ok(b.months.filter((m) => m.caution_day).length < 12);
+  }
+});
+
+test('brief text: age phrase, vocative-ready, LT sign names, holidays', () => {
+  const b = buildBrief(P('gintare'), astro.people.gintare, { year: 2027 });
+  const t = briefText(b, 'lt');
+  assert.match(t, /sulauksite penkiasdešimt devynerių/);
+  assert.match(t, /Saulės ženklas: Žuvys/);
+  assert.match(t, /Užgavėnės \(vasario 9 d\.\)/);
+  assert.doesNotMatch(t, /\bPisces\b/);
+  assert.match(appendix(b, 'lt'), /Palankios/);
+});
+
+test('personal prompt: no group content, jūs, rulebook blocks', () => {
+  const b = buildBrief(P('gintare'), astro.people.gintare, { year: 2027 });
+  const { system, user } = personalPage({ lang: 'lt', brief: b });
+  for (const other of ['Tomas', 'Ona', 'Matas', 'Emily', 'James']) assert.doesNotMatch(user, new RegExp(other));
+  assert.match(system, /„jūs“/);
+  assert.match(system, /Gintare,/);
+  assert.match(system, /VENKITE VERTALŲ/);
+});
+
+test('checkStyle: jargon, tu-forms, calques, "ne X, o Y" budget, repetition', () => {
+  const t = 'Saturnas trigonuoja jūsų Venerą. Jus lydi tam tikras rūkas. Tavo metai bus geri. Birželį sukaksite keturiasdešimt. '
+    + 'Tai ne našta, o proga. Tai ne liga, o poilsis. Kai kurie darbai sulėtės arba juos teks taisyti. Kai kurie darbai sulėtės arba juos teks taisyti.';
+  const rules = new Set(checkStyle(t, { lang: 'lt' }).map((v) => v.rule));
+  for (const r of ['jargon', 'planet_outside_why', 'calque', 'tu_form', 'tic_ne_o', 'repetition']) assert.ok(rules.has(r), r);
+  // a clean approved line passes
+  assert.deepEqual(checkStyle('Rūkas praeina – kelias lieka. Pyktis būtų prastas patarėjas.', { lang: 'lt' }), []);
+});
+
+test('dates: impossible dates are errors; EN "Month D, YYYY" parses correctly', () => {
+  const v = checkContent('Rugsėjo 31 d. bus puiki diena.', { lang: 'lt', allowedDates: ['2027-09-30'] });
+  assert.ok(v.some((x) => x.rule === 'invalid_date'));
+  assert.deepEqual(extractDates('December 31, 2026', 'en').map((d) => d.md), ['12-31']);
+});
+
+test('bundle de-duplication finds identical sentences', () => {
+  const a = 'Nuo antros dekados kai kurie darbai sulėtės. Pinigai mėgsta tylą.';
+  const b = 'Rasai bus gera. Nuo antros dekados kai kurie darbai sulėtės.';
+  assert.equal(sharedSentences(a, b).length, 1);
+});
+
+test('groups: no conflict pair with a child, at most one conflict, a title for everyone', () => {
+  const g = groups.find((x) => x.id === 'draugai7');
+  const members = g.memberIds.map(P);
+  const conns = selectConnections(members, astro, { count: 5, year: 2027 });
+  assert.ok(conns.filter((c) => c.topic === 'conflict').length <= 1);
+  const len = groupLengths(members.length);
+  assert.equal(len.superlatives, members.length);
+  const cands = superlativeCandidates(members, astro, { count: len.superlatives, year: 2027 });
+  assert.deepEqual(new Set(cands.map((c) => c.name)), new Set(members.map((m) => m.name)));
+});
+
+test('jobs: personal pages never get group names in the input; family month job exists', () => {
+  const gs = groups.map((g) => ({ ...g, members: g.memberIds.map(P) }));
+  const jobs = buildJobs({ people, groups: gs, astro, langs: ['lt'] });
+  const pj = jobs.find((j) => j.key === 'personal:gintare:lt');
+  for (const n of pj.check.otherNames) assert.doesNotMatch(pj.prompt.user, new RegExp(`\\b${n}\\b`));
+  assert.ok(jobs.some((j) => j.kind === 'family_month'));
+  // a personal output naming another member is an error
+  const v = checkOutput(pj, { headline: 'x', glance: {}, overview: `Su ${pj.check.otherNames[0]} viskas bus gerai.`, areas: [], months: [], key_days: [], closing: '', motto: '' });
+  assert.ok(v.some((x) => x.rule === 'other_person'));
+});

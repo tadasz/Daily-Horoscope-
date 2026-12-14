@@ -1,25 +1,17 @@
 /**
- * Yearly (2027) prompt builders — PLAN-2027 §5–7, §11.
+ * Yearly (2027) prompt builders — PLAN-2027 §5–7, §11 and the rulebook eval/gold/lt-style-notes.md.
  *
  * Every builder returns { system, user, schema, allowedDates } where
  *   - system/user are ready for the Messages API,
  *   - schema is the JSON Schema for structured output,
  *   - allowedDates feeds checkContent(…, { allowedDates }).
  *
- * In LT mode all computed astro data is first turned into Lithuanian sentences by
- * ../i18n/astro-lt.js, so the model never sees English keys or jargon.
- *
- * Person input shape (all builders):
- *   { name, birth_date:'YYYY-MM-DD', gender?:'m'|'f', has_birth_time?:bool,
- *     sun_sign?, moon_sign?, rising_sign?, under18?:bool,
- *     events?:[transit/eclipse/retrograde…], months?:[{month, lucky_days, difficult_days, verdict, strongest_area}],
- *     numbers?:{personal_year, life_path, lucky_numbers},
- *     connections?:[{ with:'Gintarė', topic, start, end, reason }] }
+ * The model never sees raw astro data: api/src/services/yearly-brief.js turns it into a plain-language
+ * brief first (themes, periods, computed ages, weekdays, holidays, best/caution days). The model writes;
+ * code decides every fact.
  */
-import {
-  describeEvent, describeMonth, describePair, describeNumbers, formatDate, formatDateList,
-  sign, monthName, collectDates, REF_YEAR,
-} from '../i18n/astro-lt.js';
+import { formatDate, formatDateList, monthName, REF_YEAR, describePair } from '../i18n/astro-lt.js';
+import { briefText, briefDates, ageGenitiveLT } from '../services/yearly-brief.js';
 import { contentRulesPrompt } from './rules.js';
 
 // ---------------------------------------------------------------------------
@@ -28,15 +20,15 @@ import { contentRulesPrompt } from './rules.js';
 export const GROUP_LIMITS = { maxGroupSize: 15, totalCap: 1600, introWords: 50, connectionWords: 35, superlativeWords: 15 };
 
 /**
- * groupLengths(6) → { wordsPerPerson:167, connections:4, superlatives:4, introWords:50, … , total:1250 }
+ * groupLengths(6) → { wordsPerPerson, connections, superlatives:6 (everyone gets a title), … }
  */
 export function groupLengths(N) {
   N = Math.floor(Number(N));
   if (!(N >= 1)) throw new RangeError('group size must be ≥ 1');
   const { introWords, connectionWords, superlativeWords, totalCap, maxGroupSize } = GROUP_LIMITS;
-  let wordsPerPerson = Math.round(Math.min(180, Math.max(80, 1000 / N)));
+  let wordsPerPerson = Math.round(Math.min(150, Math.max(80, 1000 / N)));
   const connections = Math.max(0, Math.min(6, N - 1, 2 + Math.floor(N / 3)));
-  const superlatives = Math.min(7, 2 + Math.floor(N / 3));
+  const superlatives = N > 1 ? Math.min(N, maxGroupSize) : 0; // a title for everyone
   const fixed = introWords + connections * connectionWords + superlatives * superlativeWords;
   if (fixed + wordsPerPerson * N > totalCap) wordsPerPerson = Math.floor((totalCap - fixed) / N);
   const total = fixed + wordsPerPerson * N;
@@ -68,124 +60,106 @@ export function guessGenderLT(name) {
   return null;
 }
 
-const minorOf = (p) => (p.under18 ?? isUnder18(p.birth_date));
-
-function personFacts(p, lang, { maxEvents = 12, withMonths = true } = {}) {
-  const lt = lang === 'lt';
-  const minor = minorOf(p);
-  const hasTime = !!p.has_birth_time;
-  const gender = p.gender || (lt ? guessGenderLT(p.name) : null);
-  const L = [];
-  // identity
-  if (lt) {
-    L.push(`VARDAS: ${p.name}`);
-    if (p.birth_date) L.push(`Gimimo data: ${formatDate(p.birth_date, 'lt', { year: 'always' })}`);
-    const sun = sign(p.sun_sign, 'lt'); if (sun) L.push(`Saulės ženklas: ${sun}`);
-    const moon = sign(p.moon_sign, 'lt'); if (moon && hasTime) L.push(`Mėnulio ženklas: ${moon}`);
-    const asc = sign(p.rising_sign, 'lt');
-    if (hasTime && asc) L.push(`Ascendentas (kylantysis ženklas): ${asc}`);
-    if (!hasTime) L.push('Gimimo laikas nežinomas: nerašyk apie Ascendentą ir namus, kalbėk apie Saulės ženklą ir planetas.');
-    L.push(gender === 'f' ? 'Lytis: moteris (derink žodžius moteriškąja gimine).'
-      : gender === 'm' ? 'Lytis: vyras (derink žodžius vyriškąja gimine).'
-        : 'Lytis nežinoma: rinkis formuluotes, kurios nuo lyties nepriklauso.');
-    if (minor) L.push('NEPILNAMETIS (-Ė): jokių meilės ar suaugusiųjų temų — draugai, mokykla, pomėgiai, kūryba, sportas.');
-  } else {
-    L.push(`NAME: ${p.name}`);
-    if (p.birth_date) L.push(`Born: ${formatDate(p.birth_date, 'en', { year: 'always' })}`);
-    const sun = sign(p.sun_sign, 'en'); if (sun) L.push(`Sun sign: ${sun}`);
-    if (hasTime && p.moon_sign) L.push(`Moon sign: ${sign(p.moon_sign, 'en')}`);
-    if (hasTime && p.rising_sign) L.push(`Rising sign: ${sign(p.rising_sign, 'en')}`);
-    if (!hasTime) L.push('Birth time unknown: do not mention the Ascendant or houses; use the Sun sign and planets.');
-    if (minor) L.push('UNDER 18: no love or adult topics — friends, school, hobbies, creativity, sport.');
-  }
-
-  const evs = (p.events || [])
-    .map((e) => (hasTime ? e : { ...e, natal_house: undefined, house: undefined }))
-    .map((e) => describeEvent(e, lang, { minor }))
-    .filter(Boolean)
-    .slice(0, maxEvents);
-  if (evs.length) {
-    L.push(lt ? '\nSVARBIAUSI METŲ ĮVYKIAI:' : '\nKEY EVENTS OF THE YEAR:');
-    evs.forEach((s) => L.push(`- ${s}`));
-  }
-  if (withMonths && p.months?.length) {
-    L.push(lt ? '\nMĖNESIAI:' : '\nMONTHS:');
-    [...p.months]
-      .sort((a, b) => String(a.month).localeCompare(String(b.month), undefined, { numeric: true }))
-      .forEach((m) => { const s = describeMonth(m, lang, { minor }); if (s) L.push(`- ${s}`); });
-  }
-  const nums = describeNumbers(p.numbers, lang);
-  if (nums) L.push(`\n${lt ? 'SKAIČIAI' : 'NUMBERS'}: ${nums}`);
-  const conns = (p.connections || []).map((c) => describePair(c, p.name, c.with, lang)).filter(Boolean);
-  if (conns.length) {
-    L.push(lt ? '\nRYŠIAI SU KITAIS GRUPĖS NARIAIS:' : '\nCONNECTIONS WITH OTHER GROUP MEMBERS:');
-    conns.forEach((s) => L.push(`- ${s}`));
-  }
-  return L.join('\n');
+/** LT vocative of a first name (Tadas → Tadai, Rasa → Rasa, Gintarė → Gintare, Marius → Mariau). */
+export function vocativeLT(name) {
+  const n = String(name || '').trim();
+  if (/ius$/.test(n)) return n.replace(/ius$/, 'iau');
+  if (/as$/.test(n)) return n.replace(/as$/, 'ai');
+  if (/is$/.test(n)) return n.replace(/is$/, 'i');
+  if (/ys$/.test(n)) return n.replace(/ys$/, 'y');
+  if (/us$/.test(n)) return n.replace(/us$/, 'au');
+  if (/ė$/.test(n)) return n.replace(/ė$/, 'e');
+  return n;
 }
 
-function datesOf(...xs) {
-  // prediction dates only (drops any birth dates that slipped into the data)
-  return collectDates(...xs).filter((d) => +d.slice(0, 4) >= REF_YEAR - 1);
-}
-
-function personDates(p) {
-  // birth dates are not "allowed" dates for predictions
-  const { birth_date, ...rest } = p;
-  return datesOf(rest);
-}
+/** Areas for the "Metų kryptys" block, by age band. */
+export const AREAS_BY_BAND = {
+  adult: [['love', 'Meilė ir artimieji', 'Love and family'], ['work', 'Darbas ir pinigai', 'Work and money'], ['health', 'Sveikata', 'Health']],
+  senior: [['love', 'Artimieji', 'Family and friends'], ['work', 'Namai ir sumanymai', 'Home and projects'], ['health', 'Sveikata ir energija', 'Health and energy']],
+  teen: [['love', 'Draugai', 'Friends'], ['work', 'Mokslai ir pomėgiai', 'School and hobbies'], ['health', 'Savijauta', 'Well-being']],
+  child: [['love', 'Draugai ir žaidimai', 'Friends and play'], ['work', 'Mokykla ir pomėgiai', 'School and hobbies'], ['health', 'Savijauta', 'Well-being']],
+  infant: [['love', 'Nuotaika ir artimieji', 'Mood and closeness'], ['work', 'Žaidimai ir atradimai', 'Play and discoveries'], ['health', 'Miegas ir dienos ritmas', 'Sleep and routine']],
+};
 
 // ---------------------------------------------------------------------------
 // JSON Schemas (structured outputs)
 // ---------------------------------------------------------------------------
 const str = (description) => ({ type: 'string', description });
-const VERDICT_ENUM = ['favorable', 'tense', 'fateful'];
 const TOPIC_ENUM = ['money', 'work', 'conflict', 'harmony', 'travel', 'support'];
+const KEYDAY_GROUPS = ['work', 'heart', 'self', 'careful'];
 
 export const PERSONAL_PAGE_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['headline', 'overview', 'months', 'key_dates', 'numbers', 'people', 'motto'],
+  required: ['headline', 'glance', 'overview', 'areas', 'months', 'key_days', 'closing', 'motto'],
   properties: {
-    headline: str('Personal hook, max 12 words: a promise or a warning.'),
-    overview: str('Year overview, 45–65 words.'),
+    headline: str('Starts with the name in the vocative; a promise or a turning point; max 14 words; no planets.'),
+    glance: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['word', 'strongest', 'careful'],
+      properties: {
+        word: str('Word of the year, 1–2 words.'),
+        strongest: str('Strongest area of the year, 2–4 words.'),
+        careful: str('When/where to be careful, max 10 words (months, not dates).'),
+      },
+    },
+    overview: str('The year in brief, 90–130 words.'),
+    areas: {
+      type: 'array',
+      description: 'Exactly 3 items with the keys given in the prompt, in that order.',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['key', 'text'],
+        properties: { key: { type: 'string', enum: ['love', 'work', 'health'] }, text: str('40–60 words.') },
+      },
+    },
     months: {
       type: 'array',
       description: 'Exactly 12 items, January to December.',
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['month', 'verdict', 'text'],
+        required: ['month', 'fonas', 'text', 'why', 'best_day'],
         properties: {
           month: { type: 'integer', description: '1–12' },
-          verdict: { type: 'string', enum: VERDICT_ENUM, description: 'Copied from the data.' },
-          text: str('15–22 words.'),
+          fonas: str('Longer background (a period of weeks or months and when it ends), 1–2 sentences, or "" when none starts this month.'),
+          text: str('The month: 25–85 words, uneven lengths, 1–2 exact dates each tied to an action.'),
+          why: str('Optional plain "why" line (max 3 per year), or "".'),
+          best_day: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['date', 'text'],
+            properties: { date: str('YYYY-MM-DD: the BEST DAY given for this month.'), text: str('What it is good for, max 12 words.') },
+          },
         },
       },
     },
-    key_dates: {
+    key_days: {
       type: 'array',
-      description: '3–5 items.',
+      description: '6–8 items.',
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['date', 'text'],
-        properties: { date: str('YYYY-MM-DD, only a date present in the data.'), text: str('Max 12 words.') },
+        required: ['group', 'date', 'text'],
+        properties: {
+          group: { type: 'string', enum: KEYDAY_GROUPS },
+          date: str('YYYY-MM-DD from the data.'),
+          text: str('Max 8 words.'),
+        },
       },
     },
-    numbers: {
-      type: 'object',
-      additionalProperties: false,
-      required: ['personal_year', 'lucky_numbers', 'text'],
-      properties: {
-        personal_year: { type: 'integer' },
-        lucky_numbers: { type: 'array', items: { type: 'integer' } },
-        text: str('Max 25 words.'),
-      },
-    },
-    people: str('"You and your people": 1–2 sentences from the connection data; empty string if none.'),
-    motto: str('Motto of the year, max 8 words.'),
+    closing: str('Into next year: 50–80 words, ends with one question to think about.'),
+    motto: str('Motto of the year, max 6 words.'),
   },
+};
+
+export const FAMILY_MONTH_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['text'],
+  properties: { text: str('The family piece for the month, 90–140 words.') },
 };
 
 export const GROUP_TABLE_SCHEMA = {
@@ -249,7 +223,7 @@ export const SUPERLATIVES_SCHEMA = {
         properties: {
           name: str('Name exactly as given.'),
           title: str('Positive title, max 5 words.'),
-          text: str('About 15 words, based on the fact given.'),
+          text: str('About 15 words, future tense, based on the fact given.'),
         },
       },
     },
@@ -257,184 +231,302 @@ export const SUPERLATIVES_SCHEMA = {
 };
 
 // ---------------------------------------------------------------------------
-// Shared tone blocks
+// Shared language blocks (rulebook §4)
 // ---------------------------------------------------------------------------
-const TONE_LT = `TONAS
-- Drąsiai, konkrečiai ir truputį perdėtai — kaip gera istorija, kurią smagu perskaityti balsu prie Kūčių stalo. Teiginiai gali būti dramatiški, bet datos ir skaičiai — tik tikri, iš duomenų.
-- Kreipkis „tu“: „tavo metai“, „tau pavyks“. Niekada „Jūs“.
-- Trumpi, ritmingi sakiniai. Vienas ryškus vaizdas geriau nei trys bendros frazės.
-- Jokių tuščių frazių („visata turi planą“, „viskas bus gerai“, „žvaigždės tau palankios“) — vietoje jų konkretus patarimas ar veiksmas.
-- Net įtemptas laikotarpis turi išeitį: įvardyk įtampą ir pasakyk, ką su ja daryti.
+export const LANGUAGE_LT = `KALBA (privaloma)
+- Rašote lietuviškai iš karto, ne verčiate. Tekstas turi skambėti kaip geros lietuvių žurnalistės, ne kaip vertimas.
+- Kreipkitės „jūs“: „jūsų metai“, „pajusite“. Niekada „tu“, „tavo“, „tau“, „tave“. Giminę derinkite pagal duomenis (pavargęs / pavargusi).
+- Apie metus – būsimuoju laiku, taip pat ir paaiškinimuose („Saturnas stabdys“, ne „stabdo“).
+- Amžius: „sulauksite keturiasdešimties“, „sulauksite keturiasdešimt vienerių“ – niekada „sukaksite“. Amžių ir jubiliejus imkite tik iš duomenų.
+- Datos: „sausio 22 d.“, „per Jonines“, „Vasario 16-ąją“. Kabutės „…“, brūkšnys su tarpais ( – ).
+- Trumpi, aiškūs sakiniai; konkretūs daiktavardžiai; vienas ryškus vaizdas geriau nei trys bendros frazės. Natūralūs posakiai („apsišarvuoti kantrybe“, „pinigai mėgsta tylą“, „neimkite į širdį“).
+- Kartojimas: tą pačią mintį sakykite vieną kartą, vėliau tik trumpai priminkite. Nekartokite to paties žodžio per dažnai (ypač „pabaiga“, „darbe“, „pagaliau“, „kantrybė“). „Ne X, o Y“ – ne daugiau kaip kartą per visą tekstą. Mėnesių vertinimą sakykite vis kitaip („bus palankus“, „pareikalaus ištvermės“, „bus nelengvas“, „bus ramus ir lygus“); „lemtingas“ – tik tikrai sunkiam mėnesiui.
+- VENKITE VERTALŲ: „tam tikras“ (→ „lyg“), „atsakinga už“ (→ „susijusi su“), „kris ant“, „po du kartus“ (→ „dukart“), „iš emocijų“ (→ „pasidavę akimirkos nuotaikai“), „duos rezultatą“ (→ „duos vaisių“), „nebus abstraktus“, „momentas“ (→ „akimirka“), „skaičiuojasi“, „visomis prasmėmis“ (→ „visais atžvilgiais“), „priimti asmeniškai“ (→ „imti į širdį“), „be kaltės jausmo“ (→ „ramia sąžine“), „paimti vairą“ (→ „paimti reikalus į savo rankas“), „skaičiai sako“ (→ „pagal numerologiją“), „visata kviečia“, „bus klausiamasi“ (→ „įsiklausys“), „derinamasi“, „pinigai seksis“ (→ „su pinigais seksis“).`;
 
-KALBA
-- Rašai lietuviškai iš karto, ne verti. Duomenys jau išversti: planetų, ženklų, aspektų ir namų pavadinimus imk iš jų ir taisyklingai derink sakinyje.
-- Datas rašyk taip: „sausio 12 d.“, „kovo 3–20 d.“, „sausio 25 d. – vasario 3 d.“. Mėnesių pavadinimai sakinio viduryje — mažąja raide („kovą“, „gegužės pradžioje“).
-- Vardus linksniuok taisyklingai (Tomas — Tomo, Tomui; Gintarė — Gintarės, Gintarei).`;
+export const LANGUAGE_EN = `LANGUAGE
+- Address the reader as "you"; future tense about the year. Natural, warm, specific English.
+- Ages and milestones only from the data ("you turn 41" is not a milestone).
+- Say a long-running theme fully once, then refer back briefly. Vary month verdicts ("kind", "demanding" are not labels to repeat). Avoid "don't" pile-ups: pair every caution with what to do instead.
+- Dates like "January 22", "on Midsummer (June 24)".`;
 
-const TONE_EN = `TONE
-- Bold, specific and a little exaggerated — a good story that is fun to read aloud at a holiday table. Claims can be dramatic; dates and numbers must be real, from the data.
-- Address the reader as "you". Short, rhythmic sentences. One vivid image beats three generic phrases.
-- No empty phrases ("the universe has a plan", "everything will be fine") — give a concrete tip or action instead.
-- Even a tense period has a way through: name the tension and say what to do with it.
-- Write dates like "January 12", "March 3–20", "January 25 – February 3".`;
+const ASTRO_RULES_LT = `ASTROLOGIJA TEKSTE
+- Jokių aspektų, namų, laipsnių, „tranzitų“, „retrogradinių“, „Ascendento“. Planetų vardai – TIK lauke „why“.
+- „why“ – ne daugiau kaip 3 mėnesiuose per metus (patys svarbiausi). Vienas paprastas sakinys iš duomenų [Kodėl: …], pvz.: „Saturnas, kantrybės ir ribų planeta, tuo metu stabdys jūsų veržlumą – panašūs išbandymai grįžta maždaug kas 7 metus.“ Kitur „why“ = "".
+- Temas (T1, T2…) perteikite žmonių kalba: „rūkas“, „kantrybės išbandymas“, „malonūs netikėtumai“.`;
 
-const STYLE_EXAMPLE_LT = `„Kovas — lemtingas mėnuo. Kovo 3 d. Jupiteris stoja į tavo pusę, ir viskas ima suktis taip, lyg kažkas viršuje pagaliau perskaitė tavo norų sąrašą. Darbe — pasiūlymas, kurio nelaukei: nesiderėk per ilgai, nes po kovo 28 d. jis gali atvėsti. Meilėje — daugiau drąsos nei bet kada: pasakyk tai, ką seniai dėliojai galvoje. Pinigai ateina, bet ir išeina — nepirk nieko vien todėl, kad blizga. Kovo 11–14 d. pasilik namuose ir išsimiegok: tai ne silpnumas, o strategija.“`;
+const ASTRO_RULES_EN = `ASTROLOGY IN THE TEXT
+- No aspects, houses, degrees, "transits", "retrograde", "Ascendant". Planet names ONLY in the "why" field.
+- "why" in at most 3 pivotal months a year: one plain sentence from the data [Why: …]. Elsewhere "why" = "".
+- Turn the themes (T1, T2…) into everyday language.`;
 
-const STYLE_EXAMPLE_EN = `"March is fateful. On March 3 Jupiter takes your side, and everything starts turning as if someone up there finally read your wish list. At work, an offer you didn't see coming: don't haggle too long, it may cool off after March 28. In love, more courage than ever — say the thing you've been rehearsing in your head. Money comes in and goes out; don't buy anything just because it sparkles. March 11–14: stay home and sleep. That's not weakness, it's strategy."`;
+const DATE_RULES_LT = `DATOS
+- Kiekviena data – tik iš duomenų. Mėnesio tekste 1–2 tikslios datos, kiekviena susieta su veiksmu („Apie gegužės 10 d. nesiginčykite…“). Visa kita – laikotarpiais: „pirmoje pusėje“, „antroje dekadoje“, „mėnesio gale“.
+- „Atsargiau“ dienų nereikia kiekvieną mėnesį – tik ten, kur duomenyse pažymėta „atsargiau“.
+- best_day.date – tiksliai ta GERIAUSIA DIENA, kuri nurodyta mėnesiui; jos paskirtis – kaip duomenyse (savaitgalį – poilsiui, šeimai, planams; darbo dieną – darbui, pinigams).
+- Jei data sutampa su švente ar gimtadieniu, įvardykite tai („per Jonines“, „Kūčios bus…“).
+- Teiginius „geriausias / sunkiausias mėnuo, metų laikas, metų diena“ rašykite tik pagal duomenis.
+- Jei tema grįš vėliau metais, ankstesnės jos dalies nevadinkite „paskutine“.`;
 
-const JSON_ONLY_LT = 'Atsakyk tik JSON objektu pagal pateiktą schemą. Laukų pavadinimai ir reikšmės „verdict“, „topic“, „date“ lieka tokie, kokius nurodo schema; visas kitas tekstas — lietuviškai.';
+const DATE_RULES_EN = `DATES
+- Every date from the data only. 1–2 exact dates per month text, each tied to an action; otherwise "early/mid/late month".
+- Caution days only where the data marks one. best_day.date must be the BEST DAY given for that month, used as the data says (weekends: rest, family, planning; weekdays: work, money).
+- Name holidays and birthdays when a date falls on one. "Best/hardest" claims only from the data. If a theme returns later, don't call the earlier pass the "last".`;
+
+// Style examples: real, reviewed months (dates belong to another person — use only the given ones).
+const STYLE_EXAMPLE_LT = `PAVYZDYS – trys mėnesiai iš patvirtinto skaitinio (kito žmogaus datos – jūs naudokite tik pateiktas):
+
+{"month":1,"fonas":"Nuo praėjusios vasaros jus lydi lyg rūkas: aiškiai jaučiate, ko nebenorite, bet dar ne visai suprantate, ko norite. Jis laikysis iki kovo galo, tad didelių posūkių kol kas nedarykite – aiškumas ateis pats.","text":"Sausis bus vienas palankiausių jūsų metų mėnesių. Darbas klostysis sklandžiai, o vadovai ir kolegos pagaliau įvertins jūsų pastangas. Didžiausias šio mėnesio privalumas – pastovumas: susitarimai dėl atlyginimo, įsipareigojimų ar ilgalaikių planų bus tvirti. Apie sausio 18 d. venkite skubotų sprendimų ir ginčų dėl smulkmenų.","why":"","best_day":{"date":"2027-01-22","text":"svarbiam susitarimui ar pokalbiui dėl atlygio"}}
+
+{"month":5,"fonas":"","text":"Gegužė pareikalaus ištvermės. Atrodys, kad kur bepasisuksite, viskas priešinsis: darbai judės lėčiau, nei norėtumėte, o aplinkiniai elgsis ne taip, kaip tikitės. Apie gegužės 10 d. įtampa bus didžiausia – tądien nesiginčykite, nesėskite pavargęs prie vairo ir nekelkite sunkių daiktų. Pyktis būtų prastas patarėjas: geriau išliekite jį judėdami, tik saikingai.","why":"Saturnas, kantrybės ir ribų planeta, tuo metu stabdys jūsų veržlumą. Šiemet tai nutiks du kartus – gegužę ir metams baigiantis; panašūs išbandymai grįžta maždaug kas septynerius metus.","best_day":{"date":"2027-05-29","text":"poilsiui gamtoje"}}
+
+{"month":9,"fonas":"","text":"Rugsėjis bus ramus ir lygus. Savijauta gerės – tai geriausias metas pradėti sportuoti, pakeisti mitybą ar pasitikrinti sveikatą. Mėnesio gale baigsis ilgas įtemptų derybų laikotarpis, ir darbe lengviau atsikvėpsite.","why":"","best_day":{"date":"2027-09-06","text":"palankiausia metų diena sveikatai"}}
+
+Mažylio skaitinio mėnuo (tėvams):
+{"month":2,"fonas":"","text":"Vasaris bus palankus ir „kalbus“: Marius greičiausiai daugiau vapės, mėgdžios garsus ir bandys jums kažką papasakoti. Atsakykite jam – dabar kiekvienas pokalbis ypač svarbus. Užgavėnės bus pirmosios, kurias jis jau tikrai pastebės: kaukės, blynai ir triukšmas greičiausiai jį sužavės.","why":"","best_day":{"date":"2027-02-09","text":"Užgavėnėms"}}
+
+Gerų eilučių pavyzdžiai: „Rūkas praeina – kelias lieka.“ · „Pasijusite lengviau, lyg kambaryje būtų atvertas langas.“ · „Pyktis būtų prastas patarėjas.“`;
+
+const STYLE_EXAMPLE_EN = `EXAMPLE – one approved month (another person's dates – use only the given ones):
+{"month":4,"fonas":"","text":"From the second week it will feel as if every decision is waiting for you – at home, at work, even in family conversations. Don't flinch: this is your chance to show what you can really do. Pick one big job, see it through, and hand the rest to others. Mind your back – rushing this month can cost you. By the end of April you'll feel solid ground under your feet.","why":"Saturn, the planet of slow, hard-won maturity, is testing your strength – about once every 29 years.","best_day":{"date":"2027-04-24","text":"the day you feel your own strength"}}`;
+
+const JSON_ONLY_LT = 'Atsakykite tik JSON objektu pagal pateiktą schemą. Laukų pavadinimai ir reikšmės „key“, „group“, „topic“, „date“ lieka tokie, kokius nurodo schema; visas kitas tekstas – lietuviškai.';
 const JSON_ONLY_EN = 'Reply with a JSON object matching the provided schema only.';
 
 // ---------------------------------------------------------------------------
-// 1. Personal page (350–450 words)
+// 1. Personal page
 // ---------------------------------------------------------------------------
-export function personalPage({ lang = 'lt', person, year = REF_YEAR }) {
+/**
+ * @param {{lang?:'lt'|'en', brief:object, year?:number}} args  brief = buildBrief() output
+ */
+export function personalPage({ lang = 'lt', brief, year = REF_YEAR }) {
   const lt = lang === 'lt';
-  const minor = minorOf(person);
-  const system = lt ? `Tu — astrologas ir rašytojas, kuriantis asmeninius ${year} metų horoskopus. Žmonės juos skaito garsiai prie Kūčių stalo, persiunčia šeimai ir grįžta prie jų visus metus.
+  const band = brief.age.band;
+  const infant = band === 'infant';
+  const minor = ['infant', 'child', 'teen'].includes(band);
+  const areas = AREAS_BY_BAND[band] || AREAS_BY_BAND.adult;
+  const areaList = areas.map(([k, l, e]) => `${k} = „${lt ? l : e}“`).join(', ');
+  const voc = vocativeLT(brief.name);
 
-${TONE_LT}
+  const system = lt ? `Jūs – patyrusi lietuvių astrologė ir rašytoja. Kuriate asmeninį ${year} metų horoskopą, kurį žmogus${infant ? ' (šiuo atveju – mažylio tėvai)' : ''} skaitys pirmą kartą prieš Naujuosius ir grįš prie jo kiekvieną mėnesį. Jis turi būti tikslus (datos iš skaičiavimų), naudingas (konkretūs patarimai) ir parašytas gera lietuvių kalba.
+
+${LANGUAGE_LT}
 
 STRUKTŪRA (JSON laukai)
-1. headline — asmeninis kabliukas, iki 12 žodžių: pažadas arba įspėjimas.
-2. overview — metų apžvalga, 45–65 žodžiai: svarbiausios planetos, asmeninių metų skaičius, didžioji metų tema.
-3. months — 12 įrašų nuo sausio iki gruodžio. „verdict“ nukopijuok iš duomenų (palankus → favorable, įtemptas → tense, lemtingas → fateful). „text“ — 15–22 žodžiai: mėnesio nuotaika, bent viena tikra data ar laikotarpis ir tai, kas tą mėnesį ryškiausia: ${minor ? 'draugai, mokslai, pinigai ar savijauta' : 'meilė, darbas, pinigai ar savijauta'} (ne visa iš karto).
-4. key_dates — 3–5 svarbiausios metų dienos: „date“ (YYYY-MM-DD, tik iš duomenų) ir „text“ iki 12 žodžių.
-5. numbers — asmeninių metų skaičius ir laimingi skaičiai (tik iš duomenų), „text“ iki 25 žodžių.
-6. people — „Tu ir tavo žmonės“: 1–2 sakiniai apie pateiktus ryšius; jei ryšių nėra — tuščia eilutė.
-7. motto — metų šūkis, iki 8 žodžių.
-Visas tekstas kartu — 350–450 žodžių. Kiekvienas mėnuo skirtingas: nekartok tų pačių pradžių ir vaizdų.
+1. headline – prasideda kreipiniu „${voc},“; pažadas arba posūkis, iki 14 žodžių, be planetų.
+2. glance – „word“: metų žodis (1–2 žodžiai); „strongest“: stipriausia sritis; „careful“: kada atsargiau (mėnesiai, ne datos).
+3. overview – „Jūsų ${year}-ieji“, 90–130 žodžių: pradėkite klausimu ar vaizdu, tada metų eiga pagal metų laikus${infant ? '' : ' ir viena eilutė „Pagal numerologiją…“'}.
+4. areas – lygiai 3 įrašai šia tvarka: ${areaList}. Po 40–60 žodžių: geriausias ir sunkiausias tos srities laikotarpis.
+5. months – 12 įrašų, sausis–gruodis:
+   • fonas – tik jei duomenyse „ilgesnis fonas prasideda“: 1–2 sakiniai, ką atneša šis ilgesnis laikotarpis ir kada jis baigsis. Kitaip "".
+   • text – mėnuo, pradedamas mėnesio pavadinimu ir vertinimu sakinyje („Sausis bus…“). Ilgis NETOLYGUS: ramūs mėnesiai 25–40 žodžių, svarbūs 60–85.
+   • why – žr. ASTROLOGIJA; dažniausiai "".
+   • best_day – {date, text}: duomenų GERIAUSIA DIENA ir kam ji tinka.
+6. key_days – 6–8 svarbiausios metų dienos, sugrupuotos: work (darbui), heart (širdžiai${infant ? ' ir artimiesiems' : ''}), self (sau), careful (atsargiau). Tik datos iš duomenų.
+7. closing – „Į ${year + 1}-uosius“: 50–80 žodžių, tiltas į kitus metus ir vienas klausimas apmąstyti.
+8. motto – metų šūkis, iki 6 žodžių.
+Visas tekstas – apie 1000–1300 žodžių. Kiekvienas mėnuo savitas: skirtingos pradžios, vaizdai ir patarimai.${minor ? `\n\nAMŽIUS: ${infant ? 'skaitinys mažylio TĖVAMS. Apie vaiką – trečiuoju asmeniu („Marius bus…“), į tėvus – „jūs“. Tik nuotaika, miegas, žaidimai, atradimai, dienos ritmas. Jokių pinigų, darbo, meilės, numerologijos ir planetų; jokių spėjimų apie pirmus žodžius ar žingsnius; „pirmas / pirmoji“ – tik jei pažymėta duomenyse. „ramesnės / irzlesnės dienos“ – ne „sunkios“. why visada "".' : 'nepilnametis – jokių meilės, sutarčių, atlyginimų; draugai, mokslai, pomėgiai, savijauta.'}` : ''}
 
-STILIAUS PAVYZDYS — vieno mėnesio pastraipa. Datos jame išgalvotos: tu naudok tik pateiktas. Perimk toną ir ritmą, ne ilgį — tavo mėnesiai trumpesni.${minor ? ' Šis skaitinys nepilnamečiui, todėl meilės temos nėra visai.' : ''}
+${ASTRO_RULES_LT}
+
+${DATE_RULES_LT}
+
+ĮSPĖJIMAI IR SVEIKATA
+- Įspėjimai tikri ir konkretūs (nugara, skubėjimas, išlaidos, ginčai, vairavimas pavargus), bet kiekvienas su išeitimi.
+- Sveikata – tik energija, nuovargis, poilsis, peršalimas, persitempimas. Niekada „trauma“, ligos ar diagnozės.
+- Asmeniniame skaitinyje – jokių kitų žmonių vardų ir jokių grupės ar šeimos narių temų.
+
 ${STYLE_EXAMPLE_LT}
 
-${contentRulesPrompt('lt', { minorNames: minor ? [person.name] : [] })}
+${contentRulesPrompt('lt', { minorNames: minor ? [brief.name] : [] })}
 
 ${JSON_ONLY_LT}`
-    : `You are an astrologer and writer creating personal ${year} yearly horoscopes. People read them aloud with family, forward them, and come back to them all year.
+    : `You are an experienced astrologer and writer creating a personal ${year} yearly horoscope that the reader${infant ? ' (here: the baby’s parents)' : ''} reads before New Year and returns to every month. It must be accurate (computed dates), useful (concrete advice) and written in natural English.
 
-${TONE_EN}
+${LANGUAGE_EN}
 
 STRUCTURE (JSON fields)
-1. headline — personal hook, max 12 words: a promise or a warning.
-2. overview — year overview, 45–65 words: main planets, Personal Year number, the big theme.
-3. months — 12 items, January to December. Copy "verdict" from the data. "text" — 15–22 words: the month's mood, at least one real date or range, and whatever stands out that month: ${minor ? 'friends, school, money or well-being' : 'love, work, money or well-being'}.
-4. key_dates — 3–5 most important days: "date" (YYYY-MM-DD from the data) and "text" max 12 words.
-5. numbers — Personal Year number and lucky numbers (from the data), "text" max 25 words.
-6. people — "You and your people": 1–2 sentences on the given connections; empty string if none.
-7. motto — motto of the year, max 8 words.
-Total 350–450 words. Make each month different.
+1. headline – starts with "${brief.name},"; a promise or turning point, max 14 words, no planets.
+2. glance – "word": word of the year; "strongest": strongest area; "careful": when to be careful (months, not dates).
+3. overview – "Your ${year}", 90–130 words: open with a question or image, then the arc by season${infant ? '' : ', and one numerology line'}.
+4. areas – exactly 3 items in this order: ${areaList}. 40–60 words each: best and hardest stretch for that area.
+5. months – 12 items, January–December:
+   • fonas – only where the data says "longer background starts": 1–2 sentences on the longer stretch and when it ends; otherwise "".
+   • text – starts with the month name and its verdict in the sentence. UNEVEN length: quiet months 25–40 words, pivotal 60–85.
+   • why – see ASTROLOGY; usually "".
+   • best_day – {date, text}: the BEST DAY from the data and what it's good for.
+6. key_days – 6–8 key days grouped: work, heart, self, careful. Dates from the data only.
+7. closing – "Into ${year + 1}": 50–80 words, a bridge plus one question to keep.
+8. motto – max 6 words.
+Total about 1,000–1,300 words.${minor ? `\n\nAGE: ${infant ? 'reading for the PARENTS of a baby: the child in third person, parents as "you". Only mood, sleep, play, discoveries, routine. No money, work, love, numerology or planets; no predictions of first words or steps. why always "".' : 'under 18 – no love, contracts or pay; friends, school, hobbies, well-being.'}` : ''}
 
-STYLE EXAMPLE — one month paragraph. Its dates are invented: use only the provided ones. Take the tone and rhythm, not the length.${minor ? ' This reading is for someone under 18, so no love topics at all.' : ''}
+${ASTRO_RULES_EN}
+
+${DATE_RULES_EN}
+
+WARNINGS AND HEALTH
+- Real, concrete warnings, each with a way through. Health only as energy, tiredness, rest, colds, overdoing it – never injuries, illness or diagnoses.
+- No other people's names and no group topics in a personal reading.
+
 ${STYLE_EXAMPLE_EN}
 
-${contentRulesPrompt('en', { minorNames: minor ? [person.name] : [] })}
+${contentRulesPrompt('en', { minorNames: minor ? [brief.name] : [] })}
 
 ${JSON_ONLY_EN}`;
 
   const user = lt
-    ? `Parašyk šio žmogaus ${year} metų horoskopą pagal apskaičiuotus duomenis.\n\n${personFacts(person, 'lt')}`
-    : `Write the ${year} horoscope for ${person.name} from this computed data.\n\n${personFacts(person, 'en')}`;
+    ? `Parašykite šio žmogaus ${year} metų horoskopą pagal apskaičiuotą santrauką.\n\n${briefText(brief, 'lt')}`
+    : `Write the ${year} horoscope from this computed brief.\n\n${briefText(brief, 'en')}`;
 
-  return { system, user, schema: PERSONAL_PAGE_SCHEMA, allowedDates: personDates(person) };
+  return { system, user, schema: PERSONAL_PAGE_SCHEMA, allowedDates: briefDates(brief) };
 }
 
 // ---------------------------------------------------------------------------
-// 2. Group table version (read aloud; length per §5)
+// 2. Family month piece (built from overlaps; rulebook §6)
 // ---------------------------------------------------------------------------
+/**
+ * @param {{lang?:string, month:number, facts:object, year?:number}} args  facts = familyMonthFacts() from services
+ */
+export function familyMonth({ lang = 'lt', month, facts, year = REF_YEAR }) {
+  const lt = lang === 'lt';
+  const mGen = lt ? monthName(month, 'lt', 'nom') : monthName(month, 'en');
+  const system = lt ? `Jūs rašote trumpą šeimos skaitinį vienam mėnesiui (${mGen}, ${year}). Jį skaitys visa šeima kartu su asmeniniais skaitiniais.
+
+${LANGUAGE_LT}
+
+UŽDUOTIS
+- 90–140 žodžių, viena pastraipa. Kreipkitės į šeimą „jūs“; narius minėkite vardais trečiuoju asmeniu.
+- Skaitinys statomas iš SUTAPIMŲ: bendros geros dienos, bendri laikotarpiai, šventės, kontrastai tarp narių nuotaikų, poros ryšiai (jei yra).
+- BENDRI VISIEMS įvykiai (pažymėti duomenyse) minimi TIK čia – vieną kartą.
+- 2–3 tikslios datos, kiekviena su veiksmu; šventes įvardykite.
+- Su vaiku iki 12 m. – jokių konflikto žodžių; tik bendras laikas, žaidimai, dėmesys.
+- Jokios romantikos tarp narių; jokių planetų; nekartokite asmeninių skaitinių sakinių.
+
+${contentRulesPrompt('lt', { minorNames: facts.minorNames || [], group: true })}
+
+${JSON_ONLY_LT}`
+    : `You write a short family piece for one month (${mGen} ${year}), read by the whole family alongside their personal readings.
+
+${LANGUAGE_EN}
+
+TASK
+- 90–140 words, one paragraph. Address the family as "you"; mention members by name in the third person.
+- Build it from OVERLAPS: shared good days, shared periods, holidays, contrasting moods, pair links (if any).
+- Events SHARED BY EVERYONE (marked in the data) are mentioned only here, once.
+- 2–3 exact dates, each with an action; name holidays.
+- No conflict words involving a child under 12; no romance between members; no planets.
+
+${contentRulesPrompt('en', { minorNames: facts.minorNames || [], group: true })}
+
+${JSON_ONLY_EN}`;
+
+  return { system, user: facts.text, schema: FAMILY_MONTH_SCHEMA, allowedDates: facts.dates };
+}
+
+// ---------------------------------------------------------------------------
+// 3. Group table version (read aloud; length per §5)
+// ---------------------------------------------------------------------------
+function memberSummary(b, lang) {
+  const lt = lang === 'lt';
+  const mName = (m) => monthName(m, lang, 'nom');
+  const L = [];
+  L.push(lt ? `Amžius: sulauks ${ageGenitiveLT(b.age.age)}${b.age.round ? ' (jubiliejus)' : ''}, ${formatDate(b.age.birthday, 'lt')}. Grupė: ${b.age.band}.`
+    : `Turns ${b.age.age}${b.age.round ? ' (milestone)' : ''} on ${formatDate(b.age.birthday, 'en')}. Band: ${b.age.band}.`);
+  L.push(lt ? `Lytis: ${b.gender === 'f' ? 'moteris' : b.gender === 'm' ? 'vyras' : 'nežinoma'}.` : '');
+  if (b.age.band !== 'infant') {
+    L.push(`${lt ? 'Geriausi mėnesiai' : 'Best months'}: ${b.ranking.best_months.map(mName).join(', ')}; ${lt ? 'sunkiausias' : 'hardest'}: ${mName(b.ranking.worst_months[0])}.`);
+    const top = [...b.periods].sort((x, y) => y.weight - x.weight).slice(0, 2);
+    if (top.length) L.push(`${lt ? 'Metų temos' : 'Themes'}: ${top.map((p) => `${lt ? p.theme_lt : p.theme_en} (${formatDate(p.peaks[0] || p.start, lang)})`).join('; ')}.`);
+    const bd = b.ranking.year_days?.best_day;
+    if (bd) L.push(`${lt ? 'Geriausia metų diena' : 'Best day of the year'}: ${formatDate(bd, lang)}.`);
+  }
+  return L.filter(Boolean).join(' ');
+}
+
 export function groupTable({ lang = 'lt', members, groupName = null, year = REF_YEAR }) {
   const lt = lang === 'lt';
   const len = groupLengths(members.length);
   const W = len.wordsPerPerson;
-  const minors = members.filter(minorOf).map((m) => m.name);
+  const minors = members.filter((b) => ['infant', 'child', 'teen'].includes(b.age.band)).map((b) => b.name);
   const peopleWords = W * members.length + len.introWords;
 
-  const system = lt ? `Tu rašai šeimos ar draugų grupės ${year} metų horoskopą, kuris bus skaitomas garsiai prie Kūčių stalo. Kiekvienas žmogus išgirs savo dalį, o visi kiti klausysis — todėl tekstas turi būti gyvas, šmaikštus ir lengvai skaitomas balsu.
+  const system = lt ? `Jūs rašote šeimos ar draugų grupės ${year} metų horoskopą, kuris bus skaitomas garsiai prie Kūčių stalo. Kiekvienas išgirs savo dalį, kiti klausysis – todėl tekstas gyvas, šmaikštus ir lengvai skaitomas balsu.
 
-${TONE_LT}
+${LANGUAGE_LT}
 
 STRUKTŪRA (JSON laukai)
-- title — skaitinio pavadinimas, iki 8 žodžių${groupName ? ` (grupės pavadinimas: „${groupName}“)` : ''}.
-- intro — apie ${len.introWords} žodžių: pasveikink visą stalą ir nusakyk bendrą šių žmonių metų nuotaiką. Be datų, nebent jos yra duomenyse.
-- members — po vieną įrašą kiekvienam žmogui, tokia tvarka, kokia pateikta:
-  • headline — iki 10 žodžių, ryškus kabliukas;
-  • text — apie ${W} žodžių (±15 %): metų tema, 2–3 ryškiausi mėnesiai su tikromis datomis, viena svarbiausia diena ir žaismingas patarimas;
-  • motto — iki 6 žodžių.
-Visas tekstas kartu — apie ${peopleWords} žodžių, ne daugiau kaip ${len.totalCap - (len.connections * len.connectionWords + len.superlatives * len.superlativeWords)}.
-Kiekvienas skaitinys savitas: skirtingiems žmonėms nekartok tų pačių frazių, pradžių ir vaizdų. Po kiekvieno skaitinio kiti prie stalo turėtų nusišypsoti arba sušukti „tikrai!“.
-
-STILIAUS PAVYZDYS (asmeninio skaitinio mėnuo; datos išgalvotos — naudok tik pateiktas; perimk toną, ne ilgį):
-${STYLE_EXAMPLE_LT}
+- title – iki 8 žodžių${groupName ? ` (grupės pavadinimas: „${groupName}“)` : ''}.
+- intro – apie ${len.introWords} žodžių: pasveikinkite visą stalą („Mieli…“) ir nusakykite bendrą metų nuotaiką. Be datų.
+- members – po vieną įrašą kiekvienam, nurodyta tvarka:
+  • headline – iki 10 žodžių (gali būti žaisminga „rolė“, pvz., „šeimos inžinierius“);
+  • text – apie ${W} žodžių (±15 %): kreipinys vardu ir „jūs“, metų tema žmonių kalba, du ryškiausi mėnesiai, DAUGIAUSIA viena data, vienas žaismingas patarimas;
+  • motto – iki 6 žodžių.
+Visas tekstas – apie ${peopleWords} žodžių. Nė dviejų skaitinių nepradėkite vienodai ir nekartokite tų pačių vaizdų.
+Planetų nėra. Mažyliui (iki 3 m.) – tik apie žaidimus, atradimus ir šypsenas; jokių pinigų, darbo ar meilės.
 
 ${contentRulesPrompt('lt', { minorNames: minors, group: true })}
 
 ${JSON_ONLY_LT}`
-    : `You are writing a ${year} horoscope for a family or friends group, to be read aloud at a holiday table. Everyone hears their own part while the others listen — keep it lively, witty and easy to read aloud.
+    : `You write a ${year} horoscope for a family or friends group, read aloud at a holiday table. Everyone hears their own part — keep it lively, witty and easy to read aloud.
 
-${TONE_EN}
+${LANGUAGE_EN}
 
 STRUCTURE (JSON fields)
-- title — max 8 words${groupName ? ` (group name: "${groupName}")` : ''}.
-- intro — about ${len.introWords} words: greet the whole table and set the shared mood of their year. No dates unless in the data.
-- members — one item per person, in the given order:
-  • headline — max 10 words;
-  • text — about ${W} words (±15%): theme of the year, 2–3 standout months with real dates, one key day, a playful tip;
-  • motto — max 6 words.
-Total about ${peopleWords} words. Make every reading distinct — no repeated phrases or images across people.
-
-STYLE EXAMPLE (one month of a personal reading; dates invented — use only provided ones; take the tone, not the length):
-${STYLE_EXAMPLE_EN}
+- title – max 8 words${groupName ? ` (group name: "${groupName}")` : ''}.
+- intro – about ${len.introWords} words: greet the table and set the shared mood. No dates.
+- members – one item per person, in the given order:
+  • headline – max 10 words (a playful "role" is fine);
+  • text – about ${W} words (±15%): address by name, the year's theme in plain words, two standout months, AT MOST one date, one playful tip;
+  • motto – max 6 words.
+No planets. No two readings start the same way. For a baby: only play, discoveries and smiles.
 
 ${contentRulesPrompt('en', { minorNames: minors, group: true })}
 
 ${JSON_ONLY_EN}`;
 
-  const blocks = members.map((m, i) => `### ${i + 1}. ${m.name}\n${personFacts({ ...m, connections: [] }, lang, { maxEvents: 6 })}`);
+  const blocks = members.map((b, i) => `### ${i + 1}. ${b.name}\n${memberSummary(b, lang)}`);
   const user = lt
-    ? `Grupėje ${members.length} ${members.length % 10 === 1 && members.length !== 11 ? 'žmogus' : (members.length % 10 === 0 || (members.length >= 11 && members.length <= 19)) ? 'žmonių' : 'žmonės'}: ${members.map((m) => m.name).join(', ')}.\nApskaičiuoti kiekvieno duomenys:\n\n${blocks.join('\n\n')}`
-    : `The group has ${members.length} people: ${members.map((m) => m.name).join(', ')}.\nComputed data for each:\n\n${blocks.join('\n\n')}`;
+    ? `Grupė: ${members.map((m) => m.name).join(', ')}.\n\n${blocks.join('\n\n')}`
+    : `The group: ${members.map((m) => m.name).join(', ')}.\n\n${blocks.join('\n\n')}`;
 
-  return {
-    system, user, schema: GROUP_TABLE_SCHEMA, lengths: len,
-    allowedDates: datesOf(members.map(({ birth_date, ...rest }) => rest)),
-  };
+  const allowed = new Set();
+  for (const b of members) {
+    allowed.add(b.age.birthday);
+    b.periods.forEach((p) => { allowed.add(p.start); p.peaks.forEach((d) => allowed.add(d)); });
+    Object.values(b.ranking?.year_days || {}).forEach((d) => d && allowed.add(d));
+    b.months.forEach((m) => { if (m.best_day) allowed.add(m.best_day.date); });
+  }
+  return { system, user, schema: GROUP_TABLE_SCHEMA, lengths: len, allowedDates: [...allowed].filter(Boolean).sort() };
 }
 
 // ---------------------------------------------------------------------------
-// 3. Pair connections (~35 words each; money/work/conflict/harmony/travel/support only)
+// 4. Pair connections (~35 words each; money/work/conflict/harmony/travel/support only)
 // ---------------------------------------------------------------------------
-/**
- * @param {{lang?:string, connections:{a:string,b:string,topic:string,start?:string,end?:string,reason?:any}[], count?:number, minorNames?:string[]}} args
- */
 export function pairConnections({ lang = 'lt', connections, count = connections.length, minorNames = [] }) {
   const lt = lang === 'lt';
   const facts = connections.map((c) => describePair(c, c.a, c.b, lang)).filter(Boolean);
 
-  const system = lt ? `Tu rašai trumpus, žaismingus spėjimus apie tai, kaip ${REF_YEAR} metais susiklostys ryšiai tarp šeimos ar draugų grupės narių. Juos skaitys garsiai prie Kūčių stalo.
+  const system = lt ? `Jūs rašote trumpus, žaismingus spėjimus, kaip ${REF_YEAR} metais klostysis ryšiai tarp šeimos ar draugų grupės narių. Juos skaitys garsiai prie Kūčių stalo.
 
-${TONE_LT}
+${LANGUAGE_LT}
 
 UŽDUOTIS
-- Parašyk lygiai ${count} ryšių aprašus — po vieną kiekvienai pateiktai porai (jei porų daugiau, rinkis ryškiausias ir įvairiausių temų).
-- Kiekvienas „text“ — apie 35 žodžius: vardai, laikotarpis iš duomenų ir vienas konkretus, šmaikštus patarimas.
-- Temos — tik pinigai, darbai ir projektai, trintis arba sutarimas, kelionės, parama. „topic“ nukopijuok iš duomenų (bendri pinigai → money, bendri darbai ir projektai → work, trintis → conflict, sutarimas → harmony, bendra kelionė → travel, parama → support).
-- Trintis — su humoru ir aiškia išeitimi (kas kam nusileidžia, kada geriau patylėti), be dramos ir be kaltųjų.
-- Rašyk apie porą kaip apie komandą: jokios romantikos, flirto ar traukos, net jei tai sutuoktiniai.
-- Gera kryptis: „Tomas sausį neturėtų skolintis iš Gintarės — Saturnas abiem primena, kad pinigai mėgsta tvarką. Geriau kartu susidarykite metų biudžetą.“
+- Lygiai ${count} aprašai – po vieną kiekvienai pateiktai porai.
+- Kiekvienas „text“ – apie 35 žodžius: vardai, laikotarpis (mėnesio tikslumu) ir vienas konkretus, šmaikštus patarimas. Būsimasis laikas.
+- Temos – tik pinigai, darbai ir projektai, trintis arba sutarimas, kelionės, parama. „topic“ nukopijuokite iš duomenų.
+- Trintis – su humoru ir aiškia išeitimi, be dramos ir kaltųjų. Planetų neminėkite.
+- Apie porą – kaip apie komandą: jokios romantikos, flirto ar traukos, net jei tai sutuoktiniai.
 
 ${contentRulesPrompt('lt', { minorNames, group: true })}
 
 ${JSON_ONLY_LT}`
-    : `You write short, playful predictions about how connections between members of a family or friends group will unfold in ${REF_YEAR}. They will be read aloud at a holiday table.
+    : `You write short, playful predictions about how connections between members of a family or friends group will unfold in ${REF_YEAR}, read aloud at a holiday table.
 
-${TONE_EN}
+${LANGUAGE_EN}
 
 TASK
-- Write exactly ${count} connection texts — one per given pair (if more pairs are given, pick the most vivid and varied topics).
-- Each "text" about 35 words: names, the period from the data, one concrete, witty tip.
-- Topics only: money, work and projects, friction or harmony, trips, support. Copy "topic" from the data.
-- Friction with humour and a clear way out (who gives way, when to keep quiet) — no drama, no blame.
-- Write about each pair as a team: no romance, flirting or attraction, even for couples.
+- Exactly ${count} texts – one per given pair. About 35 words each: names, the period (month level), one concrete witty tip. Future tense.
+- Topics only: money, work and projects, friction or harmony, trips, support. Copy "topic" from the data. No planets.
+- Friction with humour and a clear way out. No romance, even for couples.
 
 ${contentRulesPrompt('en', { minorNames, group: true })}
 
@@ -444,21 +536,19 @@ ${JSON_ONLY_EN}`;
     ? `Apskaičiuoti ryšiai:\n${facts.map((f) => `- ${f}`).join('\n')}`
     : `Computed connections:\n${facts.map((f) => `- ${f}`).join('\n')}`;
 
-  return { system, user, schema: PAIR_CONNECTIONS_SCHEMA, allowedDates: datesOf(connections) };
+  const allowed = new Set();
+  for (const c of connections) [c.start, c.end].forEach((d) => d && allowed.add(String(d).slice(0, 10)));
+  return { system, user, schema: PAIR_CONNECTIONS_SCHEMA, allowedDates: [...allowed].sort() };
 }
 
 // ---------------------------------------------------------------------------
-// 4. Superlatives (always positive, ~15 words each)
+// 5. Superlatives (always positive, ~15 words each, everyone gets one)
 // ---------------------------------------------------------------------------
-/**
- * Candidate metrics the day-scores service may return. Unknown metrics are skipped in LT
- * unless the candidate carries its own Lithuanian fact (fact_lt).
- */
 export const SUPERLATIVE_METRICS = {
   most_lucky_days: { lt: (c) => `daugiausia laimingų dienų grupėje${c.value != null ? ` (${c.value})` : ''}`, en: (c) => `most lucky days in the group${c.value != null ? ` (${c.value})` : ''}` },
-  strongest_month: { lt: (c) => `stipriausias mėnuo — ${monthName(c.month, 'lt')}`, en: (c) => `strongest month — ${monthName(c.month, 'en')}` },
-  first_lucky_day: { lt: (c) => `pirmoji laiminga metų diena — ${formatDate(c.date, 'lt')}`, en: (c) => `first lucky day of the year — ${formatDate(c.date, 'en')}` },
-  jupiter_boost: { lt: () => 'stipriausias Jupiterio palaikymas — sėkmė ir augimas', en: () => 'strongest Jupiter support — luck and growth' },
+  strongest_month: { lt: (c) => `stipriausias mėnuo – ${monthName(c.month, 'lt')}`, en: (c) => `strongest month – ${monthName(c.month, 'en')}` },
+  first_lucky_day: { lt: (c) => `pirmoji laiminga metų diena – ${formatDate(c.date, 'lt')}`, en: (c) => `first lucky day of the year – ${formatDate(c.date, 'en')}` },
+  jupiter_boost: { lt: () => 'daugiausia sėkmės ir augimo ženklų', en: () => 'most signs of luck and growth' },
   most_travel: { lt: () => 'daugiausia kelionių ženklų', en: () => 'most travel signals' },
   most_change: { lt: () => 'daugiausia permainų ir naujų pradžių', en: () => 'most change and fresh starts' },
   money: { lt: () => 'palankiausi pinigų ženklai', en: () => 'best money signals' },
@@ -468,6 +558,7 @@ export const SUPERLATIVE_METRICS = {
   creativity: { lt: () => 'ryškiausia kūrybinė energija', en: () => 'brightest creative energy' },
   energy: { lt: () => 'daugiausia energijos ir drąsos', en: () => 'most energy and courage' },
   love: { lt: () => 'daugiausia meilės ženklų', en: () => 'most love signals', adultOnly: true },
+  smiles: { lt: () => 'daugiausia šypsenų ir atradimų (mažylis)', en: () => 'most smiles and discoveries (the little one)' },
 };
 
 function superlativeFact(c, lang, minor) {
@@ -481,9 +572,6 @@ function superlativeFact(c, lang, minor) {
   return c.fact_en || c.fact || null;
 }
 
-/**
- * @param {{lang?:string, candidates:{name:string, metric?:string, value?:number, month?:number, date?:string, dates?:string[], fact_lt?:string, under18?:boolean}[], count:number}} args
- */
 export function superlatives({ lang = 'lt', candidates, count, minorNames = [] }) {
   const lt = lang === 'lt';
   const minors = new Set(minorNames);
@@ -492,47 +580,33 @@ export function superlatives({ lang = 'lt', candidates, count, minorNames = [] }
     .filter((x) => x.f)
     .map((x) => `- ${x.c.name}: ${x.f}`);
 
-  const system = lt ? `Tu sugalvoji šventinius „metų titulus“ šeimos ar draugų grupei — jie bus perskaityti prie Kūčių stalo ir turi visus pradžiuginti.
+  const system = lt ? `Jūs sugalvojate šventinius „metų titulus“ šeimos ar draugų grupei – jie bus perskaityti prie Kūčių stalo ir turi visus pradžiuginti.
+
+${LANGUAGE_LT}
 
 UŽDUOTIS
-- Lygiai ${count} titulai. Jei įmanoma, kiekvienam žmogui — ne daugiau kaip vienas, kad niekas neliktų nuskriaustas.
-- „title“ — iki 5 žodžių, šmaikštus ir visada teigiamas (pvz., „Metų sėkmės magnetas“, „Šeimos kelionių vedlys“, „Gruodžio žvaigždė“). Jei titulas turi giminę, derink ją prie vardo; jei abejoji — rinkis nuo giminės nepriklausomą žodį („Metų žvaigždė“, „Sėkmės magnetas“).
-- „text“ — apie 15 žodžių: paaiškink titulą remdamasis pateiktu faktu; data ar skaičius — tik iš duomenų.
-- Niekada neigiamų ar dviprasmiškų titulų: jokių „nelaimingiausias“, „sunkiausi metai“, „daugiausia bėdų“, jokių užuominų apie amžių, svorį ar pinigų trūkumą.
-- Kalba — natūrali lietuvių, be angliškų žodžių; vardus linksniuok taisyklingai.
+- Lygiai ${count} titulai – po vieną KIEKVIENAM žmogui, niekas neturi likti be titulo.
+- „title“ – iki 5 žodžių, šmaikštus ir visada teigiamas. Giminę derinkite prie vardo; jei abejojate – nuo giminės nepriklausomas žodis.
+- „text“ – apie 15 žodžių, BŪSIMUOJU laiku („bus“, „atneš“), remiantis pateiktu faktu; data ar skaičius – tik iš duomenų.
+- Niekada neigiamų ar dviprasmiškų titulų; jokių užuominų apie amžių, svorį ar pinigų trūkumą.
 
 ${contentRulesPrompt('lt', { minorNames, group: true })}
 
 ${JSON_ONLY_LT}`
-    : `You invent festive "titles of the year" for a family or friends group — read aloud at a holiday table, and they must make everyone happy.
+    : `You invent festive "titles of the year" for a family or friends group, read aloud at a holiday table; they must make everyone happy.
+
+${LANGUAGE_EN}
 
 TASK
-- Exactly ${count} titles. If possible, at most one per person so nobody feels left out.
-- "title" — max 5 words, witty and always positive (e.g. "Luck Magnet of the Year", "Family Travel Captain").
-- "text" — about 15 words explaining the title from the given fact; dates or numbers only from the data.
-- Never negative or double-edged titles: no "unluckiest", "toughest year", "most trouble", no jokes about age, weight or money.
+- Exactly ${count} titles – one for EVERY person, nobody left out.
+- "title" max 5 words, witty, always positive. "text" about 15 words in the FUTURE tense, from the given fact; dates or numbers only from the data.
 
 ${contentRulesPrompt('en', { minorNames, group: true })}
 
 ${JSON_ONLY_EN}`;
 
-  const user = lt
-    ? `Apskaičiuoti faktai titulams:\n${facts.join('\n')}`
-    : `Computed facts for titles:\n${facts.join('\n')}`;
-
-  return { system, user, schema: SUPERLATIVES_SCHEMA, allowedDates: datesOf(candidates) };
+  const user = lt ? `Apskaičiuoti faktai titulams:\n${facts.join('\n')}` : `Computed facts for titles:\n${facts.join('\n')}`;
+  const allowed = new Set();
+  for (const c of candidates) [c.date, ...(c.dates || [])].forEach((d) => d && allowed.add(String(d).slice(0, 10)));
+  return { system, user, schema: SUPERLATIVES_SCHEMA, allowedDates: [...allowed].sort() };
 }
-
-/*
- * Usage sketch:
- *   const { system, user, schema, allowedDates } = personalPage({ lang:'lt', person });
- *   const msg = await client.messages.create({ model, system, messages:[{role:'user', content:user}],
- *     output_format: { type:'json_schema', schema } , max_tokens: 2000 });
- *   const out = JSON.parse(msg.content[0].text);
- *   const violations = checkContent(out, { lang:'lt', ageUnder18: isUnder18(person.birth_date),
- *     memberNames, allowedDates });
- *
- * groupLengths(2)  → wordsPerPerson 180, connections 1, superlatives 2, total 475
- * groupLengths(6)  → 167, 4, 4, total 1250
- * groupLengths(15) → 80, 6, 7, total 1565
- */

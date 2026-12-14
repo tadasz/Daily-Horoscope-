@@ -5,10 +5,18 @@ personal pages, group table, pair connections, superlatives. LT first, some EN.
 
 ## What gets generated (per model)
 
-- Personal page for each of the 8 fixture people in LT, plus EN for Rūta, Emily and James (11 calls).
-- Group table, pair connections and superlatives for both groups (Šeima: 4 people; Kūčių stalas: 7 people), in every language in `--lang` (12 calls for `lt,en`).
+- **Personal page** for each of the 8 fixture people in LT, plus EN for Rūta, Emily and James (11 calls). The format follows the rulebook `eval/gold/lt-style-notes.md`: headline, at-a-glance block, the year in brief, 3 areas, 12 months (optional *Ilgesnis fonas*, the month, an optional *Kodėl* line, and *Geriausia diena*), grouped key days, a closing and a motto. The appendix table is rendered by code (`appendix()`), not the model.
+- **Group table, pair connections, superlatives and the January family piece** (`family_month`) for both groups (Šeima: 4 people; Kūčių stalas: 7 people), in every language in `--lang` (16 calls for `lt,en`).
 
-That is 23 calls per model and 69 for three models.
+That is 27 calls per model and 81 for three models.
+
+**Inputs.** The model never sees raw astro data. `api/src/services/yearly-brief.js` turns it into a plain-language brief first:
+- themes for the longer periods, with start, peak, end and "returns" flags;
+- per month: a verdict, a weekday-aware best day and at most one caution day;
+- computed ages and round birthdays, Lithuanian holidays, and age bands, including a baby format;
+- events that are the same for everyone, flagged as shared.
+
+**Checks.** `checkOutput()` runs the safety checks plus the rulebook checks: jargon outside *Kodėl*, the calque blacklist, any slip into "tu", impossible dates, the best day matching the computed one, the date budget, other people's names in a personal reading, baby rules, no conflict wording next to a child, and repetition. Unit tests: `node --test api/tests/yearly.test.js`.
 
 The fixtures are in `fixtures/people.json`. They cover LT and EN names, both genders, ages 15 to 75, and people with and without a birth time. All astro data is precomputed in `fixtures/astro.json`, so the eval does not need the astro service.
 

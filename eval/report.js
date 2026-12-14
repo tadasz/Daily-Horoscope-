@@ -139,13 +139,13 @@ textarea { width:100%; font:inherit; font-size:.9rem; min-height:2.4rem; border:
   const candState = (k, l) => { const s = itemState(k); return (s.cands[l] = s.cands[l] || { rating: null, badLT: false, note: '' }); };
   if (DATA.run.dryRun) document.getElementById('dryBanner').classList.remove('hidden');
 
-  const KIND = { personal_page: 'Asmeninis puslapis', group_table: 'Grupės skaitinys', pair_connections: 'Ryšiai', superlatives: 'Metų titulai' };
+  const KIND = { personal_page: 'Asmeninis puslapis', family_month: 'Šeimos mėnuo', group_table: 'Grupės skaitinys', pair_connections: 'Ryšiai', superlatives: 'Metų titulai' };
   const MONTHS = ['Sausis','Vasaris','Kovas','Balandis','Gegužė','Birželis','Liepa','Rugpjūtis','Rugsėjis','Spalis','Lapkritis','Gruodis'];
   const VERD = { favorable: 'palankus', tense: 'įtemptas', fateful: 'lemtingas' };
 
   function inputSummary(it) {
     const m = it.meta || {};
-    const pr = (p) => '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.birth_date) + '</td><td>' + (p.birth_time ? esc(p.birth_time) : 'laikas nežinomas') + '</td><td>' + esc(p.sun || '') + (p.rising ? ' / ASC ' + esc(p.rising) : '') + '</td><td>' + (p.under18 ? '<b>&lt;18</b>' : '') + '</td><td>PY ' + esc(p.personal_year) + '</td></tr>';
+    const pr = (p) => '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.birth_date) + '</td><td>' + (p.birth_time ? esc(p.birth_time) : 'laikas nežinomas') + '</td><td>' + esc(p.sun || '') + (p.rising ? ' / ASC ' + esc(p.rising) : '') + '</td><td>' + esc(p.band || '') + ' ' + esc(p.age != null ? p.age : '') + (p.under18 ? ' <b>&lt;18</b>' : '') + '</td><td>PY ' + esc(p.personal_year) + '</td></tr>';
     let h = '';
     if (m.person) h += '<table>' + pr(m.person) + '</table>' + (m.connections ? '<div>Ryšių duomenyse: ' + m.connections + '</div>' : '');
     if (m.members) h += '<table>' + m.members.map(pr).join('') + '</table>';
@@ -159,13 +159,22 @@ textarea { width:100%; font:inherit; font-size:.9rem; min-height:2.4rem; border:
     if (!d) return '<p><i>Nėra teksto</i></p>';
     const P = (s) => '<p>' + esc(s) + '</p>';
     if (kind === 'personal_page') {
-      return '<p class="hl">' + esc(d.headline) + '</p>' + P(d.overview)
-        + '<h4>Mėnesiai</h4>' + (d.months || []).map((m) => '<p><span class="verdict v-' + esc(m.verdict) + '">' + esc(VERD[m.verdict] || m.verdict) + '</span><b>' + esc(MONTHS[m.month - 1] || m.month) + '.</b> ' + esc(m.text) + '</p>').join('')
-        + '<h4>Svarbiausios dienos</h4>' + (d.key_dates || []).map((k) => '<p><b>' + esc(k.date) + '</b> — ' + esc(k.text) + '</p>').join('')
-        + '<h4>Skaičiai</h4><p>Asmeniniai metai: <b>' + esc(d.numbers && d.numbers.personal_year) + '</b>; laimingi: ' + esc(((d.numbers && d.numbers.lucky_numbers) || []).join(', ')) + '. ' + esc(d.numbers && d.numbers.text) + '</p>'
-        + (d.people ? '<h4>Tu ir tavo žmonės</h4>' + P(d.people) : '')
+      const AREA = { love: 'Meilė ir artimieji', work: 'Darbas ir pinigai', health: 'Sveikata' };
+      const KG = { work: 'Darbui', heart: 'Širdžiai', self: 'Sau', careful: 'Atsargiau' };
+      const g = d.glance || {};
+      return '<p class="hl">' + esc(d.headline) + '</p>'
+        + '<p><b>Metų žodis:</b> ' + esc(g.word) + ' · <b>Stipriausia:</b> ' + esc(g.strongest) + ' · <b>Atsargiau:</b> ' + esc(g.careful) + '</p>'
+        + '<h4>Jūsų metai</h4>' + P(d.overview)
+        + '<h4>Metų kryptys</h4>' + (d.areas || []).map((a) => '<p><b>' + esc(AREA[a.key] || a.key) + '.</b> ' + esc(a.text) + '</p>').join('')
+        + '<h4>Mėnuo po mėnesio</h4>' + (d.months || []).map((m) => '<div class="month"><b>' + esc(MONTHS[m.month - 1] || m.month) + '</b>'
+          + (m.fonas ? '<p><i>Ilgesnis fonas:</i> ' + esc(m.fonas) + '</p>' : '') + P(m.text)
+          + (m.why ? '<p><i>Kodėl: ' + esc(m.why) + '</i></p>' : '')
+          + (m.best_day ? '<p><i>Geriausia diena: ' + esc(m.best_day.date) + ' – ' + esc(m.best_day.text) + '</i></p>' : '') + '</div>').join('')
+        + '<h4>Svarbiausios dienos</h4>' + (d.key_days || []).map((k) => '<p><b>' + esc(KG[k.group] || k.group) + ':</b> ' + esc(k.date) + ' – ' + esc(k.text) + '</p>').join('')
+        + '<h4>Į kitus metus</h4>' + P(d.closing)
         + '<h4>Šūkis</h4><p><i>' + esc(d.motto) + '</i></p>';
     }
+    if (kind === 'family_month') return P(d.text);
     if (kind === 'group_table') {
       return '<p class="hl">' + esc(d.title) + '</p>' + P(d.intro) + (d.members || []).map((m) => '<h4>' + esc(m.name) + ': ' + esc(m.headline) + '</h4>' + P(m.text) + '<p><i>' + esc(m.motto) + '</i></p>').join('');
     }

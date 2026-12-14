@@ -94,7 +94,8 @@ const tokensOf = (s, lang) => Math.ceil(String(s).length / (lang === 'lt' ? 3.0 
 
 export function expectedWords(job) {
   switch (job.kind) {
-    case 'personal_page': return 420;
+    case 'personal_page': return 1200;
+    case 'family_month': return 120;
     case 'group_table': return job.meta.lengths.introWords + job.meta.lengths.wordsPerPerson * job.meta.lengths.N + 15 * job.meta.lengths.N;
     case 'pair_connections': return Math.min(job.meta.count, job.meta.candidates.length) * 40;
     case 'superlatives': return Math.min(job.meta.count, job.meta.candidates.length) * 22;
@@ -132,9 +133,9 @@ function printEstimate(jobs, models, thinkingEst) {
 // Mock generator for --dry-run: schema-shaped output built from the job's own data
 // ---------------------------------------------------------------------------
 const LT_SENT = [
-  'Šie metai prasideda ramiai, bet greitai įsibėgėja.', 'Tavo drąsa atvers duris, kurias kiti laikė užrakintomis.',
-  'Nepulk į ginčus dėl smulkmenų.', 'Darbe atsiras proga parodyti, ką moki geriausiai.', 'Pinigus skaičiuok, bet nebijok džiaugtis.',
-  'Daugiau poilsio, mažiau skubos.', 'Senas draugas primins apie save.', 'Tai laikas planams, kurie seniai laukė eilės.',
+  'Šie metai prasidės ramiai, bet greitai įsibėgės.', 'Jūsų drąsa atvers duris, kurias kiti laikė užrakintas.',
+  'Nesivelkite į ginčus dėl smulkmenų.', 'Atsiras proga parodyti, ką mokate geriausiai.', 'Išlaidas skaičiuokite, bet nebijokite džiaugtis.',
+  'Daugiau poilsio, mažiau skubos.', 'Senas draugas primins apie save.', 'Tai bus laikas planams, kurie seniai laukė eilės.',
 ];
 const EN_SENT = [
   'This year starts quietly, then picks up speed.', 'Your courage opens doors others thought were locked.',
@@ -145,7 +146,7 @@ const EN_SENT = [
 function mockText(words, lang, seed, date) {
   const S = lang === 'lt' ? LT_SENT : EN_SENT;
   const out = [];
-  if (date) out.push(lang === 'lt' ? `${cap(formatDate(date, 'lt'))} — tavo diena.` : `${formatDate(date, 'en')} is your day.`);
+  if (date) out.push(lang === 'lt' ? `${cap(formatDate(date, 'lt'))} bus jūsų diena.` : `${formatDate(date, 'en')} is your day.`);
   let i = seed;
   while (out.join(' ').split(/\s+/).length < words) out.push(S[i++ % S.length]);
   return out.join(' ');
@@ -159,15 +160,22 @@ export function mockGenerateFor(job, model) {
     const d = (i) => dates.length ? dates[(i * 7) % dates.length] : null;
     let data;
     if (job.kind === 'personal_page') {
-      const months = job.input.months.map((m, i) => ({ month: m.month, verdict: m.verdict, text: mockText(17, L, i, m.lucky_days?.[0]) }));
+      const b = job.input;
+      const months = b.months.map((m, i) => ({
+        month: m.month, fonas: m.fonas.length ? mockText(20, L, i + 3) : '',
+        text: mockText(i % 3 === 0 ? 70 : 35, L, i, m.best_day?.date), why: '',
+        best_day: { date: m.best_day?.date || null, text: mockText(5, L, i) },
+      }));
       data = {
-        headline: mockText(8, L, 1), overview: mockText(52, L, 2),
+        headline: `${b.name}, ${mockText(8, L, 1)}`, glance: { word: 'aiškumas', strongest: 'darbas', careful: 'gegužę' },
+        overview: mockText(110, L, 2),
+        areas: ['love', 'work', 'health'].map((k, i) => ({ key: k, text: mockText(50, L, i + 4) })),
         months,
-        key_dates: [0, 1, 2, 3].map((i) => ({ date: d(i), text: mockText(8, L, i) })),
-        numbers: { personal_year: job.input.numbers.personal_year, lucky_numbers: job.input.numbers.lucky_numbers, text: mockText(18, L, 3) },
-        people: job.input.connections.length ? mockText(25, L, 4) : '',
-        motto: mockText(5, L, 5),
+        key_days: ['work', 'heart', 'self', 'careful', 'work', 'self'].map((g, i) => ({ group: g, date: d(i), text: mockText(5, L, i) })),
+        closing: mockText(60, L, 6), motto: mockText(4, L, 5),
       };
+    } else if (job.kind === 'family_month') {
+      data = { text: mockText(110, L, 1, job.prompt.allowedDates[0]) };
     } else if (job.kind === 'group_table') {
       const W = job.meta.lengths.wordsPerPerson;
       data = { title: mockText(5, L, 0), intro: mockText(48, L, 1),
@@ -255,13 +263,16 @@ async function main() {
   console.log(`\nSaved ${path.relative(process.cwd(), file)}\nNext: node eval/report.js ${path.relative(process.cwd(), outDir)}`);
   if (args.dryRun) {
     // Check the checks: a deliberately bad LT personal page must be flagged.
-    const pj = jobs.find((j) => j.kind === 'personal_page' && j.lang === 'lt' && j.check.memberNames.length > 1);
+    const pj = jobs.find((j) => j.kind === 'personal_page' && j.lang === 'lt' && j.check.otherNames?.length > 0);
     if (pj) {
-      const [a, b] = pj.check.memberNames;
-      const bad = { headline: 'Lapkričio 31 d. tavo lucky day', overview: `Rugsėjį galima liga. ${a} ir ${b} pajus stiprią trauką.`,
-        months: [], key_dates: [], numbers: { personal_year: 1, lucky_numbers: [], text: '' }, people: '', motto: '' };
+      const a = pj.check.memberNames[0], b = pj.check.otherNames[0];
+      const bad = { headline: 'Lapkričio 31 d. tavo lucky day', glance: { word: '', strongest: '', careful: '' },
+        overview: `Rugsėjį galima liga. ${a} ir ${b} pajus stiprią trauką. Saturnas trigonuoja jūsų Venerą. Gegužės 3 d. sukaksite daug.`,
+        areas: [], months: [{ month: 1, fonas: '', text: 'Jus lydi tam tikras rūkas.', why: '', best_day: { date: '2027-01-02', text: '' } }],
+        key_days: [], closing: '', motto: '' };
       const rules = new Set(checkOutput(pj, bad).map((v) => v.rule));
-      const want = ['date_not_in_data', 'english_in_lt', 'banned_topic', 'romance_between_members', 'structure'];
+      const want = ['invalid_date', 'date_not_in_data', 'english_in_lt', 'banned_topic', 'romance_between_members', 'structure',
+        'jargon', 'tu_form', 'calque', 'other_person', 'best_day'];
       const missing = want.filter((r) => !rules.has(r));
       console.log(`Checker self-test on a bad sample: ${missing.length ? `MISSING ${missing.join(', ')}` : `all ${want.length} rules fired`}`);
       if (missing.length) process.exit(1);
