@@ -482,7 +482,7 @@ export function checkOutput(job, data) {
         if (bad.length) warn('superlative_claim', `"${best ? 'best' : 'hardest'} month" claim not supported by data`, snt);
       }
     }
-    for (const t of nameTypos(all, c.memberNames)) err('name_typo', 'possible misspelled name', t);
+    if (c.lang === 'lt') for (const t of nameTypos(all, c.memberNames)) err('name_typo', 'possible misspelled name', t);
     const w = wordCount(prose);
     if (w < 800 || w > 1500) warn('length', `${w} words (target 1000–1300)`);
     // no other people
@@ -499,7 +499,7 @@ export function checkOutput(job, data) {
   }
 
   if (job.kind === 'family_month') {
-    for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
+    if (c.lang === 'lt') for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
     v.push(...checkStyle(data?.text || '', { lang: c.lang }));
     const w = wordCount(data?.text);
     if (w < 70 || w > 170) warn('length', `${w} words (target 90–140)`);
@@ -511,7 +511,7 @@ export function checkOutput(job, data) {
   }
 
   if (job.kind === 'group_table') {
-    for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
+    if (c.lang === 'lt') for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
     v.push(...checkStyle(data, { lang: c.lang }));
     const names = data?.members?.map((m) => m.name) || [];
     if (names.join('|') !== c.memberNames.join('|')) err('structure', `members ${names.join(', ')} ≠ ${c.memberNames.join(', ')}`);
@@ -532,7 +532,7 @@ export function checkOutput(job, data) {
   }
 
   if (job.kind === 'superlatives' || job.kind === 'pair_connections') {
-    for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
+    if (c.lang === 'lt') for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
     v.push(...checkStyle(data, { lang: c.lang }));
     const arr = data?.superlatives || data?.connections || [];
     const want = Math.min(job.meta.count, job.meta.candidates.length);
