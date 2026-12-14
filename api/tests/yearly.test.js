@@ -187,3 +187,42 @@ test('holidays match the independent reference (python-holidays snapshot) for 20
     }
   }
 });
+
+test('LT grammar checks: spelling, tu-forms, conditional, motto person, similar mottos', async () => {
+  const { checkGrammarLT, checkMottoLT, similarMottos, spellAvailable } = await import('../src/prompts/rules.js');
+  const hits = checkGrammarLT('Jūs perprasi viską. Darbai brės. Nieko nesprskite. Jums sektųsi. Jei sektųsi, gerai. Visi bus laimingi, beveik visada.');
+  const has = (rule, m) => hits.some((v) => v.rule === rule && v.match === m);
+  assert.ok(has('conditional', 'sektųsi'));
+  assert.equal(hits.filter((v) => v.rule === 'conditional').length, 1);
+  if (spellAvailable()) {
+    assert.ok(has('tu_form', 'perprasi') && has('spelling', 'brės') && has('spelling', 'nesprskite'));
+    assert.ok(!hits.some((v) => ['visi', 'beveik'].includes(v.match)));
+    // the approved gold reading is clean
+    const gold = fs.readFileSync(path.join(here, '../../eval/gold/family/tadas-2027-full.md'), 'utf8').split('### Priedas')[0];
+    assert.deepEqual(checkGrammarLT(gold, { names: ['Tadas'] }).map((v) => v.match), []);
+  }
+  assert.ok(checkMottoLT('Neskubėk, rinkis savo kelią').length >= 1);
+  assert.ok(checkMottoLT('Pirmas žingsnis – mano paties').some((v) => v.match === 'mano'));
+  assert.deepEqual(checkMottoLT('Statykite lėtai, statykite ilgam'), []);
+  assert.equal(similarMottos([{ key: 'a', motto: 'Statykite lėtai, statykite ilgam' }, { key: 'b', motto: 'Pradėkite lėtai, statykite ilgam.' }, { key: 'c', motto: 'Šviesa ateina iš vidaus' }]).length, 1);
+});
+
+test('checker false positives from review 4 are gone', () => {
+  const lt = (t, o = {}) => checkContent(t, { lang: 'lt', ...o });
+  assert.deepEqual(lt('Jūsų aistra – muzika, piešimas ar programavimas.', { ageUnder18: true }), []);
+  assert.deepEqual(checkContent('Plan something you will love, like a trip.', { lang: 'en', ageUnder18: true }), []);
+  assert.ok(!lt('Jūsų nuomonės kartais išsiskirs.').some((v) => v.rule === 'banned_topic'));
+  assert.ok(lt('Jie išsiskirs.').some((v) => v.rule === 'banned_topic'));
+});
+
+test('idioms: one per reading, different within a group; input clean-ups', () => {
+  const jobs = buildJobs({ people, groups: groups.map((g) => ({ ...g, members: g.memberIds.map(P) })), astro, langs: ['lt'] });
+  const pp = jobs.filter((j) => j.kind === 'personal_page');
+  for (const g of groups) {
+    const ids = g.memberIds.map((id) => pp.find((j) => j.key === `personal:${id}:lt`)?.check.idiom).filter((x) => x != null);
+    assert.equal(new Set(ids).size, ids.length, `${g.id}: idioms repeat`);
+  }
+  for (const j of jobs) assert.doesNotMatch(j.prompt.user, / d\.\./, j.key);
+  for (const j of pp.filter((x) => ['senior', 'teen'].includes(x.input.age.band))) assert.doesNotMatch(j.prompt.user, /geriausia darbo diena/, j.key);
+  for (const j of jobs.filter((x) => x.kind === 'family_month')) assert.doesNotMatch(j.prompt.user, /2026|2028/, j.key);
+});

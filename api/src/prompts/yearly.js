@@ -239,7 +239,7 @@ export const LANGUAGE_LT = `KALBA (privaloma)
 - Apie metus – būsimuoju laiku, taip pat ir paaiškinimuose („Saturnas stabdys“, ne „stabdo“).
 - Amžius: „sulauksite keturiasdešimties“, „sulauksite keturiasdešimt vienerių“ – niekada „sukaksite“. Amžių ir jubiliejus imkite tik iš duomenų.
 - Datos: „sausio 22 d.“, „per Jonines“, „Vasario 16-ąją“. Kabutės „…“, brūkšnys su tarpais ( – ).
-- Trumpi, aiškūs sakiniai; konkretūs daiktavardžiai; vienas ryškus vaizdas geriau nei trys bendros frazės. Natūralūs posakiai („apsišarvuoti kantrybe“, „pinigai mėgsta tylą“, „neimkite į širdį“).
+- Trumpi, aiškūs sakiniai; konkretūs daiktavardžiai; vienas ryškus vaizdas geriau nei trys bendros frazės. Patarlę ar posakį naudokite tik tą, kuris duotas duomenyse (POSAKIS), ir tik kartą; jei jo nėra – posakių nereikia.
 - Kartojimas: tą pačią mintį sakykite vieną kartą, vėliau tik trumpai priminkite. Nekartokite to paties žodžio per dažnai (ypač „pabaiga“, „darbe“, „pagaliau“, „kantrybė“). „Ne X, o Y“ – ne daugiau kaip kartą per visą tekstą. Mėnesių vertinimą sakykite vis kitaip („bus palankus“, „pareikalaus ištvermės“, „bus nelengvas“, „bus ramus ir lygus“); „lemtingas“ – tik tikrai sunkiam mėnesiui.
 - VENKITE VERTALŲ: „tam tikras“ (→ „lyg“), „atsakinga už“ (→ „susijusi su“), „kris ant“, „po du kartus“ (→ „dukart“), „iš emocijų“ (→ „pasidavę akimirkos nuotaikai“), „duos rezultatą“ (→ „duos vaisių“), „nebus abstraktus“, „momentas“ (→ „akimirka“), „skaičiuojasi“, „visomis prasmėmis“ (→ „visais atžvilgiais“), „priimti asmeniškai“ (→ „imti į širdį“), „be kaltės jausmo“ (→ „ramia sąžine“), „paimti vairą“ (→ „paimti reikalus į savo rankas“), „skaičiai sako“ (→ „pagal numerologiją“), „visata kviečia“, „bus klausiamasi“ (→ „įsiklausys“), „derinamasi“, „pinigai seksis“ (→ „su pinigais seksis“).`;
 
@@ -288,7 +288,7 @@ const STYLE_EXAMPLE_LT = `PAVYZDYS – trys mėnesiai iš patvirtinto skaitinio 
 Mažylio skaitinio mėnuo (tėvams):
 {"month":2,"fonas":"","text":"Vasaris bus palankus ir „kalbus“: Marius greičiausiai daugiau vapės, mėgdžios garsus ir bandys jums kažką papasakoti. Atsakykite jam – dabar kiekvienas pokalbis ypač svarbus. Užgavėnės bus pirmosios, kurias jis jau tikrai pastebės: kaukės, blynai ir triukšmas greičiausiai jį sužavės.","why":"","best_day":{"date":"2027-02-09","text":"Užgavėnėms"}}
 
-SVARBU: pavyzdžiai rodo toną ir sandarą. Jų sakinių, vaizdų ir posakių NEKOPIJUOKITE (ne „Rūkas praeina – kelias lieka“, ne „Pyktis būtų prastas patarėjas“, ne „lyg kambaryje būtų atvertas langas“, ne „nesėskite pavargęs prie vairo“). Rūko vaizdą naudokite tik jei duomenyse yra rūko tema. Posakius („apsišarvuoti kantrybe“, „pinigai mėgsta tylą“) – ne daugiau kaip kartą per skaitinį. Kiekvienam žmogui kurkite savo vaizdus.`;
+SVARBU: pavyzdžiai rodo toną ir sandarą. Jų sakinių, vaizdų ir posakių NEKOPIJUOKITE (ne „Rūkas praeina – kelias lieka“, ne „Pyktis būtų prastas patarėjas“, ne „lyg kambaryje būtų atvertas langas“, ne „nesėskite pavargęs prie vairo“). Rūko vaizdą naudokite tik jei duomenyse yra rūko tema. Kitų patarlių ir posakių nei duotasis neįterpkite. Kiekvienam žmogui kurkite savo vaizdus.`;
 
 const STYLE_EXAMPLE_EN = `EXAMPLE – one approved month (another person's dates – use only the given ones):
 {"month":4,"fonas":"","text":"From the second week it will feel as if every decision is waiting for you – at home, at work, even in family conversations. Don't flinch: this is your chance to show what you can really do. Pick one big job, see it through, and hand the rest to others. Mind your back – rushing this month can cost you. By the end of April you'll feel solid ground under your feet.","why":"Saturn, the planet of slow, hard-won maturity, is testing your strength – about once every 29 years.","best_day":{"date":"2027-04-24","text":"the day you feel your own strength"}}`;
@@ -499,7 +499,7 @@ ${JSON_ONLY_EN}`;
     Object.values(b.ranking?.year_days || {}).forEach((d) => d && allowed.add(d));
     b.months.forEach((m) => { if (m.best_day) allowed.add(m.best_day.date); });
   }
-  return { system, user, schema: GROUP_TABLE_SCHEMA, lengths: len, allowedDates: [...allowed].filter(Boolean).sort() };
+  return { system, user: user.replace(/ d\.\./g, ' d.'), schema: GROUP_TABLE_SCHEMA, lengths: len, allowedDates: [...allowed].filter(Boolean).sort() };
 }
 
 // ---------------------------------------------------------------------------
@@ -548,7 +548,7 @@ ${JSON_ONLY_EN}`;
 
   const allowed = new Set();
   for (const c of connections) [c.start, c.end].forEach((d) => d && allowed.add(String(d).slice(0, 10)));
-  return { system, user, schema: PAIR_CONNECTIONS_SCHEMA, allowedDates: [...allowed].sort() };
+  return { system, user: user.replace(/ d\.\./g, ' d.'), schema: PAIR_CONNECTIONS_SCHEMA, allowedDates: [...allowed].sort() };
 }
 
 // ---------------------------------------------------------------------------
@@ -583,6 +583,16 @@ function superlativeFact(c, lang, minor) {
   return c.fact_en || c.fact || null;
 }
 
+/** Rotating title examples, so every group does not get the same "Metų sėkmės magnetas". */
+const TITLE_EXAMPLES_LT = ['„Šeimos kelionių kapitonė“', '„Ramybės ambasadorius“', '„Gerų žinių pasiuntinė“', '„Metų idėjų generatorius“',
+  '„Namų šilumos sergėtoja“', '„Kantrybės čempionas“', '„Sumanymų architektė“', '„Šypsenų fabrikas“'];
+function titleExamples(candidates) {
+  let h = 0;
+  for (const ch of candidates.map((c) => c.name).join('|')) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  const i = h % TITLE_EXAMPLES_LT.length;
+  return `${TITLE_EXAMPLES_LT[i]}, ${TITLE_EXAMPLES_LT[(i + 3) % TITLE_EXAMPLES_LT.length]}`;
+}
+
 export function superlatives({ lang = 'lt', candidates, count, minorNames = [] }) {
   const lt = lang === 'lt';
   const minors = new Set(minorNames);
@@ -597,7 +607,7 @@ ${LANGUAGE_LT}
 
 UŽDUOTIS
 - Lygiai ${count} titulai – po vieną KIEKVIENAM žmogui, niekas neturi likti be titulo.
-- „title“ – iki 5 žodžių, DAIKTAVARDINĖ frazė (titulas, ne sakinys), pvz., „Metų sėkmės magnetas“, „Šeimos kelionių kapitonė“; šmaikštus ir visada teigiamas. Giminę derinkite prie vardo; jei abejojate – nuo giminės nepriklausomas žodis.
+- „title“ – iki 5 žodžių, DAIKTAVARDINĖ frazė (titulas, ne sakinys), pvz., ${titleExamples(candidates)}; šių pavyzdžių nekopijuokite; šmaikštus ir visada teigiamas. Giminę derinkite prie vardo; jei abejojate – nuo giminės nepriklausomas žodis.
 - „text“ – apie 15 žodžių, BŪSIMUOJU laiku („bus“, „atneš“), remiantis pateiktu faktu; data ar skaičius – tik iš duomenų.
 - Niekada neigiamų ar dviprasmiškų titulų; jokių užuominų apie amžių, svorį ar pinigų trūkumą.
 
@@ -642,6 +652,7 @@ export function editorPass({ lang = 'lt', data, findings = [], schema, brief = '
 4. Nekeiskite faktų: datų, mėnesių, vardų, amžiaus, laikotarpių, planetų. Neišgalvokite naujų datų. Laukai „date“, „key“, „group“, „month“ lieka nepakeisti.
 5. Nekeiskite struktūros ir apimties daugiau nei reikia (ilgis ±10 %). Nepridėkite naujų temų.
 6. Jei sakinys kartojasi ar per dažnai kartojasi tas pats posakis ar įspėjimas – perrašykite kitaip, išlaikydami prasmę.
+7. Pastabos „spelling“ – žodis nežinomas žodynui: jei tikrai klaida, pataisykite; jei taisyklingas – palikite. „tu_form“ ir „motto_person“ – pakeiskite į „jūs“ formas (-site, -kite). „conditional“ – tariamąją nuosaką pakeiskite būsimuoju laiku („seksis“). „idiom_not_assigned“ – posakį išmeskite arba pakeiskite duotuoju (POSAKIS).
 
 ${LANGUAGE_LT}
 

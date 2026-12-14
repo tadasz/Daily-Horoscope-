@@ -395,7 +395,33 @@ function warningPicker(band) {
  * @param {{name:string, birth_date:string, birth_time?:string, gender?:'m'|'f'}} person
  * @param {object} astroP   astro.people[id] from fetchAstro()
  */
-export function buildBrief(person, astroP, { year = 2027, standalone = false } = {}) {
+/**
+ * Idioms the writer may use: code assigns ONE per reading (different within a family), so the same saying
+ * does not appear in every reading (advisor review 4: "pinigai mėgsta tylą" in 6 of 8). [text, check regex source]
+ */
+export const IDIOMS_LT = [
+  ['apsišarvuoti kantrybe', 'apsišarvu\\p{L}* kantryb\\p{L}*'],
+  ['pinigai mėgsta tylą', 'pinigai mėgsta tyl\\p{L}*'],
+  ['iš mažų upelių didelės upės', 'iš mažų upelių'],
+  ['rytas už vakarą protingesnis', 'rytas už vakarą'],
+  ['gera pradžia – pusė darbo', 'gera pradžia\\s*[–-]?\\s*pusė darbo'],
+  ['žodis – ne žvirblis', 'ne žvirbl\\p{L}*'],
+  ['akys bijo, rankos daro', 'akys bijo'],
+  ['kas lėtai, tas tikrai', 'kas lėtai,? tas tikrai'],
+  ['laikas – geriausias gydytojas', 'geriausias gydytojas'],
+  ['ne viskas auksas, kas auksu žiba', 'auksu žib\\p{L}*'],
+  ['svečiuose gerai, o namie geriausia', 'namie geriausia'],
+  ['geriau vėliau negu niekada', 'geriau vėliau ne(?:gu|i) niekada'],
+  ['kuo toliau į mišką, tuo daugiau medžių', 'tuo daugiau medžių'],
+];
+/** Stable default idiom for a person id. */
+export function defaultIdiom(id) {
+  let h = 0;
+  for (const ch of String(id)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return h % IDIOMS_LT.length;
+}
+
+export function buildBrief(person, astroP, { year = 2027, standalone = false, idiom = null } = {}) {
   const hasTime = !!person.birth_time && astroP.chart.birth_time_known !== false;
   const age = ageInfo(person.birth_date, year);
   const infant = age.band === 'infant';
@@ -477,6 +503,7 @@ export function buildBrief(person, astroP, { year = 2027, standalone = false } =
   return {
     year,
     standalone,
+    idiom: infant ? null : (idiom ?? defaultIdiom(person.id)),
     country,
     name: person.name,
     gender: person.gender || null,
@@ -558,6 +585,7 @@ export function briefText(b, lang = 'lt') {
         : 'Lytis nežinoma: rinkitės formuluotes, kurios nuo lyties nepriklauso.');
     L.push(`Amžius: ${b.year} m. ${formatDate(b.age.birthday, 'lt')} sueis ${b.age.age} (rašykite „${infant ? 'sulauks' : 'sulauksite'} ${ageGenitiveLT(b.age.age)}“)${b.age.firstBirthday ? ' – PIRMASIS GIMTADIENIS' : b.age.round ? ' – APVALI SUKAKTIS' : ' – ne jubiliejus, nesureikšminkite'}.`);
     L.push(`Amžiaus grupė: ${BAND_LT[b.age.band]}`);
+    if (b.idiom != null) L.push(`POSAKIS (vienintelis leidžiamas, ne daugiau kaip kartą, tik ten, kur tinka): „${IDIOMS_LT[b.idiom][0]}“.`);
     L.push(`Saulės ženklas: ${sign(b.sun_sign, 'lt') || '–'}${b.has_birth_time ? '' : ' (gimimo laikas nežinomas: Mėnulio ženklo, Ascendento ir namų nėra – apie juos nerašykite)'}.`);
   } else {
     L.push(`NAME: ${b.name}`);
@@ -575,7 +603,8 @@ export function briefText(b, lang = 'lt') {
     const ydl = [['best_day', 'geriausia metų diena', 'best day of the year'], ['hardest_day', 'sunkiausia metų diena', 'hardest day of the year'],
       ['best_work_day', 'geriausia darbo diena', 'best work day'], ['best_love_day', 'geriausia diena širdžiai', 'best day for love'],
       ['best_money_day', 'geriausia pinigų diena', 'best money day'], ['best_health_day', 'geriausia sveikatos diena', 'best health day']]
-      .filter(([k]) => yd[k]).map(([k, l, e]) => `${lt ? l : e}: ${fmtDay(yd[k], lang)}`);
+      .filter(([k]) => yd[k] && !(k === 'best_work_day' && ['senior', 'teen', 'child'].includes(b.age.band)))
+      .map(([k, l, e]) => `${lt ? l : e}: ${fmtDay(yd[k], lang)}`);
     if (ydl.length) L.push(`${lt ? 'Metų dienos' : 'Days of the year'}: ${ydl.join('; ')}.`);
 
     if (b.periods.length) {
@@ -616,7 +645,7 @@ export function briefText(b, lang = 'lt') {
       if (m.weakest_label) parts.push(`${lt ? 'silpniausia' : 'weakest'}: ${m.weakest_label[lt ? 0 : 1]}`);
     }
     if (m.fonas.length) parts.push(`${lt ? 'ilgesnis fonas prasideda' : 'longer background starts'}: ${m.fonas.map(pid).join(', ')}`);
-    const act = m.active.filter((k) => !m.fonas.includes(k));
+    const act = m.active.filter((k) => !m.fonas.includes(k) && !(m.returns || []).includes(k));
     if (act.length) parts.push(`${lt ? 'tęsiasi' : 'ongoing'}: ${act.map(pid).join(', ')}`);
     if (m.peaks.length) parts.push(`${lt ? 'stipriausia' : 'peaks'}: ${m.peaks.map((x) => `${pid(x.key)} ${x.dates.map((d) => formatDate(d, lang)).join(', ')}`).join('; ')}`);
     if (m.returns?.length) parts.push(`${lt ? 'GRĮŽTA (vėl prasideda)' : 'RETURNS'}: ${m.returns.map(pid).join(', ')}`);

@@ -20,8 +20,8 @@ import config from '../config.js';
 import {
   personalPage, groupTable, pairConnections, superlatives, groupLengths, isUnder18, familyMonth, editorPass,
 } from '../prompts/yearly.js';
-import { checkContent, checkStyle, checkWhy, nameTypos, extractDates, hasErrors } from '../prompts/rules.js';
-import { buildBrief, ageInfo, holidays, appendix, VERDICT_LT as VERDICT_LT_, VERDICT_EN as VERDICT_EN_ } from './yearly-brief.js';
+import { checkContent, checkStyle, checkWhy, nameTypos, extractDates, hasErrors, checkGrammarLT, checkMottoLT, similarMottos } from '../prompts/rules.js';
+import { buildBrief, ageInfo, holidays, appendix, IDIOMS_LT, defaultIdiom, VERDICT_LT as VERDICT_LT_, VERDICT_EN as VERDICT_EN_ } from './yearly-brief.js';
 import { formatDate, formatRange, MONTHS_LT, MONTHS_EN as MONTHS_EN_ } from '../i18n/astro-lt.js';
 
 const MONTHS_LT_NOM = MONTHS_LT.nom;
@@ -241,6 +241,8 @@ export function superlativeCandidates(members, astro, { count, year = YEAR } = {
 const TOPIC_LT = { money: 'bendri pinigai', work: 'bendri darbai', conflict: 'trintis', harmony: 'sutarimas', travel: 'kelionė kartu', support: 'parama' };
 const TOPIC_EN = { money: 'shared money', work: 'shared work', conflict: 'friction', harmony: 'harmony', travel: 'a trip together', support: 'support' };
 
+const clipY = (d, year) => (!d ? d : d < `${year}-01-01` ? `${year}-01-01` : d > `${year}-12-31` ? `${year}-12-31` : d);
+
 export function familyMonthFacts(members, briefs, astro, month, { lang = 'lt', year = YEAR } = {}) {
   const lt = lang === 'lt';
   const mm = String(month).padStart(2, '0');
@@ -283,7 +285,7 @@ export function familyMonthFacts(members, briefs, astro, month, { lang = 'lt', y
   }));
   if (sharedMap.size) {
     L.push(lt ? '\nBENDRI VISIEMS (paminėkite tik čia, vieną kartą):' : '\nSHARED BY EVERYONE (mention only here, once):');
-    [...sharedMap.values()].forEach((x) => { L.push(`- ${lt ? x.theme_lt : x.theme_en}: ${formatRange(x.start, x.end, lang)}`); dates.add(x.start); dates.add(x.end); });
+    [...sharedMap.values()].forEach((x) => { L.push(`- ${lt ? x.theme_lt : x.theme_en}: ${formatRange(clipY(x.start, year), clipY(x.end, year), lang)}`); dates.add(clipY(x.start, year)); dates.add(clipY(x.end, year)); });
   }
 
   // holidays
@@ -315,8 +317,8 @@ export function familyMonthFacts(members, briefs, astro, month, { lang = 'lt', y
   if (links.length) {
     L.push(lt ? '\nPOROS (trumpi 2–3 dienų langai):' : '\nPAIRS (short 2–3 day windows):');
     links.slice(0, 4).forEach((x) => {
-      L.push(`- ${x.a} ir ${x.b}: ${(lt ? TOPIC_LT : TOPIC_EN)[x.topic]}, ${formatRange(x.start, x.end, lang)}${x.child ? (lt ? ' (su vaiku – tik bendras laikas, energija, dėmesys)' : ' (with a child – only time together)') : ''}`);
-      dates.add(x.start); dates.add(x.end);
+      L.push(`- ${x.a} ir ${x.b}: ${(lt ? TOPIC_LT : TOPIC_EN)[x.topic]}, ${formatRange(clipY(x.start, year), clipY(x.end, year), lang)}${x.child ? (lt ? ' (su vaiku – tik bendras laikas, energija, dėmesys)' : ' (with a child – only time together)') : ''}`);
+      dates.add(clipY(x.start, year)); dates.add(clipY(x.end, year));
     });
   }
 
@@ -331,7 +333,7 @@ export function familyMonthFacts(members, briefs, astro, month, { lang = 'lt', y
   }
 
   const minorNames = members.filter((m) => isUnder18(m.birth_date)).map((m) => m.name);
-  return { text: L.join('\n'), dates: [...dates].filter(Boolean).sort(), minorNames };
+  return { text: L.join('\n').replace(/ d\.\./g, ' d.'), dates: [...dates].filter(Boolean).sort(), minorNames };
 }
 
 // ---------------------------------------------------------------------------
@@ -341,15 +343,15 @@ export function familyMonthFacts(members, briefs, astro, month, { lang = 'lt', y
  * A job = one Claude call: { key, kind, lang, subject, prompt:{system,user,schema,allowedDates}, input, check:{…}, meta }.
  * The personal page never receives group content; `group` is only used to know which names must NOT appear.
  */
-export function personalJob(person, astro, { lang = 'lt', group = null, year = YEAR } = {}) {
-  const brief = buildBrief(person, astro.people[person.id], { year, standalone: !(group?.members?.length > 1) });
+export function personalJob(person, astro, { lang = 'lt', group = null, year = YEAR, idiom = null } = {}) {
+  const brief = buildBrief(person, astro.people[person.id], { year, standalone: !(group?.members?.length > 1), idiom });
   const prompt = personalPage({ lang, brief, year });
   const others = (group?.members || []).filter((m) => m.id !== person.id).map((m) => m.name);
   return {
     key: `personal:${person.id}:${lang}`, kind: 'personal_page', lang, subject: person.name,
     prompt, input: brief,
     check: { lang, ageUnder18: isUnder18(person.birth_date), band: brief.age.band, memberNames: [person.name, ...others],
-      otherNames: others, allowedDates: prompt.allowedDates },
+      otherNames: others, allowedDates: prompt.allowedDates, idiom: brief.idiom },
     meta: { person: summarizePerson(person, brief) },
     appendix: appendix(brief, lang),
   };
@@ -445,7 +447,17 @@ export function checkOutput(job, data) {
     if (whys.length > 3) err('why_budget', `${whys.length} "why" lines (max 3)`);
     for (const m of whys) v.push(...checkWhy(m.why, { lang: c.lang }));
     if (c.band === 'infant' && whys.length) err('infant_rules', 'no "why" (planets) in a baby reading');
-    v.push(...checkStyle(whys.map((m) => m.why).join('\n'), { lang: c.lang, allowPlanets: true }).filter((x) => x.rule !== 'jargon' || !/^(?:jungt|opozic|kvadrat|trigon|sekstil)/i.test(x.match)));
+    v.push(...checkStyle(whys.map((m) => m.why).join('\n'), { lang: c.lang, allowPlanets: true })
+      .filter((x) => x.rule !== 'repetition' && (x.rule !== 'jargon' || !/^(?:jungt|opozic|kvadrat|trigon|sekstil)/i.test(x.match))));
+    if (c.lang === 'lt') {
+      for (const [i, [label, src]] of IDIOMS_LT.entries()) {
+        const n = (all0(data).match(new RegExp(`(?<![\\p{L}])${src}`, 'giu')) || []).length;
+        if (n && i !== c.idiom) warn('idiom_not_assigned', `idiom not assigned to this reading (assigned: ${c.idiom != null ? IDIOMS_LT[c.idiom][0] : 'none'})`, label);
+        else if (n > 1) warn('overused', `idiom used ${n}× (max 1)`, label);
+      }
+      v.push(...checkGrammarLT(prose, { names: c.memberNames }));
+      v.push(...checkMottoLT(data?.motto));
+    }
     // best day must be the computed one; dates per month
     for (const m of months) {
       const bm = brief.months.find((x) => x.month === m.month);
@@ -453,7 +465,8 @@ export function checkOutput(job, data) {
       const nt = extractDates(m.text || '', c.lang).length;
       if (nt > 2) warn('date_budget', `month ${m.month}: ${nt} dates in text (max 2)`);
       const nf = extractDates(m.fonas || '', c.lang).length;
-      if (nf > 2) warn('date_budget', `month ${m.month}: ${nf} dates in fonas (max 2)`);
+      const nPer = Math.max(1, bm?.fonas?.length || 0);
+      if (nf > 2 * nPer) warn('date_budget', `month ${m.month}: ${nf} dates in fonas (max ${2 * nPer})`);
       const w = wordCount(m.text);
       if (w > 100) warn('length', `month ${m.month}: ${w} words (max ~85)`);
     }
@@ -470,15 +483,19 @@ export function checkOutput(job, data) {
     }
     // "best/hardest month" claims must match the computed ranking
     if (c.lang === 'lt' && brief.ranking) {
-      const NOM = ['sausis', 'vasaris', 'kovas', 'balandis', 'gegužė', 'birželis', 'liepa', 'rugpjūtis', 'rugsėjis', 'spalis', 'lapkritis', 'gruodis'];
       for (const snt of all.split(/(?<=[.!?])\s+/)) {
         const low = snt.toLocaleLowerCase('lt');
-        const best = /(geriausi|palankiausi|sėkmingiausi)\p{L}* (?:jūsų )?metų mėnes/u.test(low);
-        const worst = /(sunkiausi|įtempčiausi)\p{L}* (?:jūsų )?metų mėnes/u.test(low);
-        if (!best && !worst) continue;
-        const ms = NOM.map((n, i) => (low.includes(n) ? i + 1 : 0)).filter(Boolean);
+        const claim = /(geriausi|palankiausi|sėkmingiausi|sunkiausi|įtempčiausi)\p{L}* (?:jūsų )?metų mėnes\p{L}*/u.exec(low);
+        if (!claim) continue;
+        const best = !/^(sunkiausi|įtempčiausi)/u.test(claim[1]);
+        // the month the claim is about = the month name nearest to it (any case: "rugsėjumi", "taps … mėnesiu")
+        let near = null;
+        for (const mm of low.matchAll(MONTH_ANY_LT)) {
+          const dist = Math.abs(mm.index - claim.index);
+          if (!near || dist < near.dist) near = { dist, m: monthOfLT(mm[0]) };
+        }
         const okList = best ? brief.ranking.best_months : brief.ranking.worst_months;
-        const bad = ms.filter((x) => !okList.includes(x));
+        const bad = near && near.m ? [near.m].filter((x) => !okList.includes(x)) : [];
         if (bad.length) warn('superlative_claim', `"${best ? 'best' : 'hardest'} month" claim not supported by data`, snt);
       }
     }
@@ -501,6 +518,7 @@ export function checkOutput(job, data) {
   if (job.kind === 'family_month') {
     if (c.lang === 'lt') for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
     v.push(...checkStyle(data?.text || '', { lang: c.lang }));
+    if (c.lang === 'lt') v.push(...checkGrammarLT(data?.text || '', { names: c.memberNames }));
     const w = wordCount(data?.text);
     if (w < 70 || w > 170) warn('length', `${w} words (target 90–140)`);
     if (c.children?.length && c.lang === 'lt') {
@@ -513,6 +531,11 @@ export function checkOutput(job, data) {
   if (job.kind === 'group_table') {
     if (c.lang === 'lt') for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
     v.push(...checkStyle(data, { lang: c.lang }));
+    if (c.lang === 'lt') {
+      v.push(...checkGrammarLT(data, { names: c.memberNames }));
+      for (const m of data?.members || []) v.push(...checkMottoLT(m.motto).map((x) => ({ ...x, detail: `${x.detail} (${m.name})` })));
+      for (const [, , a, b] of similarMottos((data?.members || []).map((m) => ({ key: m.name, motto: m.motto })))) warn('motto_similar', 'near-identical mottos in one group', `${a} | ${b}`);
+    }
     const names = data?.members?.map((m) => m.name) || [];
     if (names.join('|') !== c.memberNames.join('|')) err('structure', `members ${names.join(', ')} ≠ ${c.memberNames.join(', ')}`);
     for (const m of data?.members || []) {
@@ -534,6 +557,7 @@ export function checkOutput(job, data) {
   if (job.kind === 'superlatives' || job.kind === 'pair_connections') {
     if (c.lang === 'lt') for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
     v.push(...checkStyle(data, { lang: c.lang }));
+    if (c.lang === 'lt') v.push(...checkGrammarLT(data, { names: c.memberNames }));
     const arr = data?.superlatives || data?.connections || [];
     const want = Math.min(job.meta.count, job.meta.candidates.length);
     if (arr.length !== want) err('structure', `${arr.length} items (want ${want})`);
@@ -545,6 +569,12 @@ export function checkOutput(job, data) {
   }
   return v;
 }
+
+const MONTH_ANY_LT = /(?<![\p{L}])(?:saus\p{L}*|vasar(?:is|io|į|yje|iu|iui)|kov(?:as|o|ą|e|u|ui)|baland\p{L}*|geguž\p{L}*|biržel\p{L}*|liep(?:a|os|ą|oje|ai)|rugpjū\p{L}*|rugsėj\p{L}*|spal(?:is|io|į|yje|iu|iui)|lapkri\p{L}*|gruod\p{L}*)(?![\p{L}])/gu;
+const MONTH_STEMS_LT = ['saus', 'vasar', 'kov', 'baland', 'geguž', 'biržel', 'liep', 'rugpjū', 'rugsėj', 'spal', 'lapkri', 'gruod'];
+const monthOfLT = (w) => MONTH_STEMS_LT.findIndex((st) => w.startsWith(st)) + 1;
+
+const all0 = (d) => collectText(d);
 
 function collectText(x) {
   const out = [];
@@ -585,16 +615,21 @@ export function bundleOverlap(items, n = 6) {
     for (let i = 0; i + n <= w.length; i++) s.add(w.slice(i, i + n).join(' '));
     return s;
   };
-  const sets = items.map((it) => ({ key: it.key, g: grams(collectText(it.data)) }));
+  // phrases that come from the input itself (why template, cycle facts, theme names) are not the writer's repetition
+  const template = grams(items.map((it) => it.input || '').join('\n'));
+  const prose = (d) => collectText(d && typeof d === 'object' && Array.isArray(d.months) ? { ...d, months: d.months.map(({ why, ...r }) => r) } : d);
+  const sets = items.map((it) => ({ key: it.key, g: new Set([...grams(prose(it.data))].filter((x) => !template.has(x) && !x.includes('numerologij'))) }));
   const out = new Map();
+  const add = (key, v) => out.set(key, [...(out.get(key) || []), v]);
   for (let i = 0; i < sets.length; i++) {
     for (let j = i + 1; j < sets.length; j++) {
       const shared = [...sets[j].g].filter((x) => sets[i].g.has(x));
       if (!shared.length) continue;
-      const v = { rule: 'bundle_overlap', severity: 'warning', match: shared.slice(0, 3).join(' | '), detail: `${shared.length} phrase(s) shared with ${sets[i].key}` };
-      out.set(sets[j].key, [...(out.get(sets[j].key) || []), v]);
+      add(sets[j].key, { rule: 'bundle_overlap', severity: 'warning', match: shared.slice(0, 3).join(' | '), detail: `${shared.length} phrase(s) shared with ${sets[i].key}` });
     }
   }
+  const withMotto = items.filter((it) => it.data?.motto).map((it) => ({ key: it.key, motto: it.data.motto }));
+  for (const [a, b, ma, mb] of similarMottos(withMotto)) add(b, { rule: 'motto_similar', severity: 'warning', match: `${mb} | ${ma}`, detail: `near-identical motto to ${a}` });
   return out;
 }
 
@@ -666,10 +701,21 @@ export async function generateYearly({
 /** people/groups (with .members resolved) → jobs. Personal pages use each person's largest group. */
 export function buildJobs({ people, groups = [], astro, langs = ['lt'], personalLangs = null, products = ['personal', 'group'], familyMonths = [1] }) {
   const jobs = [];
+  // one idiom per reading, different within every group a person belongs to
+  const idioms = new Map();
+  for (const g of [...groups].sort((a, b) => b.members.length - a.members.length)) {
+    for (const m of g.members) {
+      if (idioms.has(m.id)) continue;
+      const taken = new Set(groups.filter((x) => x.members.some((y) => y.id === m.id)).flatMap((x) => x.members).map((y) => idioms.get(y.id)).filter((x) => x != null));
+      let i = defaultIdiom(m.id);
+      for (let k = 0; k < IDIOMS_LT.length && taken.has(i); k++) i = (i + 1) % IDIOMS_LT.length;
+      idioms.set(m.id, i);
+    }
+  }
   if (products.includes('personal')) {
     for (const p of people) {
       const g = groups.filter((x) => x.members.some((m) => m.id === p.id)).sort((a, b) => b.members.length - a.members.length)[0];
-      for (const lang of personalLangs ? personalLangs(p) : langs) jobs.push(personalJob(p, astro, { lang, group: g }));
+      for (const lang of personalLangs ? personalLangs(p) : langs) jobs.push(personalJob(p, astro, { lang, group: g, idiom: idioms.get(p.id) ?? null }));
     }
   }
   if (products.includes('group')) {

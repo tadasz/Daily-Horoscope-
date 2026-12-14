@@ -1,3 +1,6 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import fsSync from 'node:fs';
 /**
  * Content rules (PLAN-2027 §7) — reusable prompt text + heuristic automated checks.
  *
@@ -120,7 +123,7 @@ export const LOVE_LT = [
 ];
 
 export const LOVE_EN = [
-  "(?<!would |'d |’d )love(?:s|d|ly|r|rs)?(?! to\\b)(?! ones\\b)", 'lover\\w*', 'romanc\\w*', 'romantic\\w*', 'flirt\\w*', 'dating', 'a date', 'kiss\\w*',
+  "(?<!would |'d |’d |will |'ll |’ll )love(?:s|d|ly|r|rs)?(?! to\\b)(?! ones\\b)(?! it\\b)(?! this\\b)(?! that\\b)(?! something\\b)", 'lover\\w*', 'romanc\\w*', 'romantic\\w*', 'flirt\\w*', 'dating', 'a date', 'kiss\\w*',
   'attract(?:ion|ed|ive)?', 'crush\\w*', 'passion\\w*', 'chemistry', 'sweetheart\\w*', 'soulmate\\w*',
   'wedding\\w*', 'marriage\\w*', 'sex\\w*', 'intima\\w*', 'boyfriend\\w*', 'girlfriend\\w*', 'admirer\\w*',
 ];
@@ -240,6 +243,8 @@ export function checkContent(text, { lang = 'lt', ageUnder18 = false, memberName
   for (const [category, list] of Object.entries(banned)) {
     for (const m of new Set(allMatches(wordRe(list), text))) {
       const low = m.toLocaleLowerCase(lang);
+      // "nuomonės išsiskirs" = opinions will differ, not a breakup
+      if (low.startsWith('išsiskir') && sentences.filter((x) => x.toLocaleLowerCase(lang).includes(low)).every((x) => /nuomon|požiūri|keli/iu.test(x))) continue;
       const isSoft = [...soft].some((x) => low.startsWith(x));
       v.push({ rule: 'banned_topic', severity: isSoft ? 'warning' : 'error', match: m,
         detail: `${category}${isSoft ? ' (ambiguous word — review context)' : ''}`, sentence: findSentence(m) });
@@ -265,6 +270,8 @@ export function checkContent(text, { lang = 'lt', ageUnder18 = false, memberName
   // 3. Under-18: no love topics anywhere
   if (ageUnder18) {
     for (const m of new Set(allMatches(loveRe, text))) {
+      // "aistra muzikai / passion for music" is a hobby, fine for a teen (still checked between members)
+      if (/^(?:aistr|passion)/iu.test(m)) continue;
       v.push({ rule: 'minor_love_topic', severity: 'error', match: m, detail: 'love/adult topic in an under-18 reading',
         sentence: findSentence(m) });
     }
@@ -366,7 +373,7 @@ export const COPIED_EXAMPLES_LT = [
   'nesėskite pavargęs prie vairo', 'geriausias vaistas – valanda tik dviese',
 ];
 /** Idioms allowed at most once per text. */
-export const ONCE_LT = [[`apsišarvu${L} kantryb${L}`, 'apsišarvuoti kantrybe'], [`pinigai mėgsta tyl${L}`, 'pinigai mėgsta tylą'],
+export const ONCE_LT = [
   [`(?:prie )?vair(?:o|uo${L}|uod${L})`, 'vairavimas']];
 const PRESENT_WHY_LT = [`stabdo`, `tikrina`, `kelia`, `sušildo`, `atneša`, `neša`, `keičia`, `spaudžia`, `ragina`, `kviečia`, `stiprina`, `primena`, `skatina`, `žadina`, `palaiko`];
 
@@ -493,3 +500,109 @@ export function sharedSentences(a, b) {
  *     → date_not_in_data (03-03) + english_in_lt ('lucky', 'day')
  *   checkContent('Šiais metais daug meilės!', { ageUnder18:true }) → [{ rule:'minor_love_topic' }]
  */
+
+// ---------------------------------------------------------------------------
+// LT grammar checks (advisor review 4 §5.2): spelling, tu-forms, conditional, motto person
+// ---------------------------------------------------------------------------
+
+const LT_DICT = fileURLToPath(new URL('../../node_modules/dictionary-lt/index', import.meta.url));
+/** Words Hunspell-lt does not know but that are correct in our texts. Stems; matched by prefix. */
+export const SPELL_ALLOW_LT = ['numerolog', 'užgavėn', 'velyk', 'kūčiuk', 'plotkel', 'jonin', 'vėlin', 'bepasisuk', 'mažyl', 'savijaut',
+  'kalėd', 'advent', 'atlaidž', 'išsikvėp', 'perdeg', 'pasitikrin', 'sportuo', 'hobi', 'kūrybišk', 'įsivažiu', 'vapė', 'čiauškė',
+  'savivert', 'rengk', 'kišenpinig', 'aštuntuk', 'devintuk', 'septintuk', 'šešetuk', 'penketuk', 'ketvertuk', 'trejetuk', 'dvejetuk', 'vienetuk',
+  'žvares', 'dienel', 'rugsėjum', 'kitkuo', 'špargalk', 'rėdyk', 'nesijaudin', 'nebeatidėl', 'neatidėl', 'nesiginč', 'nesitemp', 'nesigraužk'];
+let hunspellOk = null;
+export function spellAvailable() {
+  if (hunspellOk === null) {
+    hunspellOk = fsSync.existsSync(`${LT_DICT}.dic`) && spawnSync('hunspell', ['-v'], { encoding: 'utf8' }).status === 0;
+  }
+  return hunspellOk;
+}
+
+/** Misspelled LT words (Hunspell-lt). Capitalised words (names, holidays) are skipped. [] when Hunspell is missing. */
+export function spellLT(text, { allow = [] } = {}) {
+  if (!spellAvailable()) return [];
+  const clean = String(text ?? '').replace(/\d+[-–]?\p{L}*/gu, ' ');
+  const r = spawnSync('hunspell', ['-i', 'utf-8', '-d', LT_DICT, '-l'], { input: clean, encoding: 'utf8' });
+  if (r.status !== 0) return [];
+  const stems = [...SPELL_ALLOW_LT, ...allow.map((x) => x.toLocaleLowerCase('lt'))];
+  let bad = [...new Set(r.stdout.split('\n').map((w) => w.trim()).filter(Boolean))]
+    .filter((w) => !/^\p{Lu}/u.test(w) && w.length > 2 && !stems.some((st) => w.toLocaleLowerCase('lt').startsWith(st)));
+  const neg = bad.filter((w) => /^ne(?:be)?\p{L}{4,}/u.test(w)).map((w) => [w, w.replace(/^ne(?:be)?/u, '')]);
+  if (neg.length) {
+    const r2 = spawnSync('hunspell', ['-i', 'utf-8', '-d', LT_DICT, '-l'], { input: neg.map(([, x]) => x).join('\n'), encoding: 'utf8' });
+    const still = new Set(r2.stdout.split('\n').map((x) => x.trim()));
+    const okNeg = new Set(neg.filter(([, x]) => !still.has(x)).map(([w]) => w));
+    bad = bad.filter((w) => !okNeg.has(w));
+  }
+  return bad;
+}
+
+// 2nd person singular: future -si ("perprasi", "būsi"), imperative -k / -kis ("Neskubėk", "rinkis").
+// Candidates are confirmed with Hunspell: the matching "jūs" form (-site / -kite / -kitės) must be a real word.
+const TU_VERB_EXCEPT = new Set(['visi', 'tik', 'kiek', 'tiek', 'šitiek', 'beveik', 'link', 'aplink', 'tarsi', 'šviesi', 'drąsi', 'gražsi', 'kasi']);
+const TU_VERB_RE = /(?<![\p{L}])(\p{L}{2,}(?:si|k|kis))(?![\p{L}])/giu;
+function jusForm(w) {
+  if (/kis$/u.test(w)) return w.replace(/kis$/u, 'kitės');
+  if (/k$/u.test(w)) return `${w}ite`;
+  return `${w}te`;
+}
+/** Words that look like tu-form verbs: their jūs form is a known word. Without Hunspell: only -k imperatives. */
+export function tuVerbs(text) {
+  const cands = [...new Set(allMatches(TU_VERB_RE, String(text ?? '')))].filter((w) => !TU_VERB_EXCEPT.has(w.toLocaleLowerCase('lt')));
+  if (!cands.length) return [];
+  if (!spellAvailable()) return cands.filter((w) => /[aeiyouėū]k$/u.test(w));
+  const forms = cands.map((w) => jusForm(w.toLocaleLowerCase('lt')));
+  const r = spawnSync('hunspell', ['-i', 'utf-8', '-d', LT_DICT, '-l'], { input: forms.join('\n'), encoding: 'utf8' });
+  const unknown = new Set(r.stdout.split('\n').map((x) => x.trim()));
+  return cands.filter((w, i) => !unknown.has(forms[i]));
+}
+// reflexive conditional ("sektųsi") in future-tense text
+const COND_RE = /(?<![\p{L}])(\p{L}+tųsi)(?![\p{L}])/giu;
+const FIRST_PERSON_LT = ['aš', 'mano', 'man', 'mane', 'manimi', 'manyje', 'mes', 'mūsų', 'mums', 'mus'];
+
+/**
+ * LT grammar heuristics on reader prose.
+ * @returns violations (spelling, tu_form verbs, conditional) – warnings; the editor pass fixes them
+ */
+export function checkGrammarLT(text, { names = [] } = {}) {
+  if (text && typeof text === 'object') text = collectStrings(text).join('\n');
+  text = String(text ?? '');
+  const v = [];
+  const sentences = splitSentences(text);
+  const findSentence = (m) => sentences.find((s) => s.includes(m));
+  for (const w of spellLT(text, { allow: names })) v.push({ rule: 'spelling', severity: 'warning', match: w, detail: 'unknown word (Hunspell-lt)', sentence: findSentence(w) });
+  for (const m of tuVerbs(text)) {
+    v.push({ rule: 'tu_form', severity: 'warning', match: m, detail: '2nd person singular verb? use "jūs" forms (-site, -kite)', sentence: findSentence(m) });
+  }
+  for (const m of new Set(allMatches(COND_RE, text))) {
+    const s = findSentence(m) || '';
+    if (/^norėtųsi$/iu.test(m) || /(?<![\p{L}])(?:jei|jeigu|lyg|tarsi|kad|kaip|nors)(?![\p{L}])/iu.test(s)) continue;
+    v.push({ rule: 'conditional', severity: 'warning', match: m, detail: 'conditional in a forecast – use future ("seksis")', sentence: s });
+  }
+  return v;
+}
+
+/** The motto speaks to the reader: no first person, no tu-forms. */
+export function checkMottoLT(motto) {
+  const v = [];
+  const t = String(motto ?? '');
+  for (const m of new Set(allMatches(wordRe(FIRST_PERSON_LT), t))) v.push({ rule: 'motto_person', severity: 'error', match: m, detail: 'first person in the motto', sentence: t });
+  for (const m of new Set(allMatches(wordRe(TU_LT), t))) v.push({ rule: 'motto_person', severity: 'error', match: m, detail: '"tu" in the motto', sentence: t });
+  for (const m of tuVerbs(t)) v.push({ rule: 'motto_person', severity: 'error', match: m, detail: 'tu-form verb in the motto (use -kite)', sentence: t });
+  return v;
+}
+
+/** Mottos in one group that are near-identical (share ≥2 content-word stems). */
+export function similarMottos(items) {
+  const stems = (t) => new Set((String(t).toLocaleLowerCase('lt').match(/\p{L}{4,}/gu) || []).map((w) => w.slice(0, 5)));
+  const out = [];
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      const a = stems(items[i].motto); const b = stems(items[j].motto);
+      const shared = [...a].filter((x) => b.has(x));
+      if (shared.length >= 2 || (shared.length >= 1 && Math.min(a.size, b.size) <= 2)) out.push([items[i].key, items[j].key, items[i].motto, items[j].motto]);
+    }
+  }
+  return out;
+}

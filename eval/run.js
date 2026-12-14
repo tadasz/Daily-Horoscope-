@@ -60,6 +60,7 @@ function parseArgs(argv) {
     else if (k === '--max-tokens') a.maxTokens = +val();
     else if (k === '--thinking-est') a.thinkingEst = +val();
     else if (k === '--out') a.out = val();
+    else if (k === '--recheck') a.recheck = val();
     else if (k === '-h' || k === '--help') a.help = true;
     else throw new Error(`Unknown argument: ${k}`);
   }
@@ -194,6 +195,41 @@ export function mockGenerateFor(job, model) {
   };
 }
 
+/** Bundle check: phrases and mottos shared between readings one family receives together (LT personal pages + family piece). */
+export function addBundleChecks(results, jobs, models) {
+  const { groups: fxGroups } = loadFixtures();
+  for (const m of models) {
+    for (const g of fxGroups) {
+      const items = results.filter((r) => r.ok && r.model === m && r.key.endsWith(':lt')
+        && ((r.key.startsWith('personal:') && g.memberIds.some((id) => r.key === `personal:${id}:lt`)) || (r.key.startsWith('family_month:') && r.key.includes(`:${g.id}:`))))
+        .map((r) => ({ key: r.key, data: r.data, input: (() => { const j = jobs.find((x) => x.key === r.key); return j ? `${j.prompt.system}\n${j.prompt.user}` : ''; })() }));
+      for (const [key, vs] of bundleOverlap(items)) {
+        const r = results.find((x) => x.model === m && x.key === key);
+        if (r) r.violations.push(...vs.map((v) => ({ ...v, detail: `${v.detail} (group ${g.id})` })));
+      }
+    }
+  }
+}
+
+/** Re-run today's checks on a saved run (no API calls). Prints rule counts per model; writes results.recheck.json. */
+function recheck(dir, args) {
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8'));
+  const { jobs } = evalJobs({ langs: ['lt', 'en'] });
+  const results = saved.results.map((r) => {
+    const job = jobs.find((j) => j.key === r.key);
+    return { ...r, violations: r.ok && job ? checkOutput(job, r.data) : r.violations };
+  });
+  const models = [...new Set(results.map((r) => r.model))];
+  addBundleChecks(results, jobs, models);
+  for (const m of models) {
+    const counts = {};
+    for (const r of results.filter((x) => x.model === m)) for (const v of r.violations) counts[`${v.severity === 'error' ? 'E' : 'w'} ${v.rule}`] = (counts[`${v.severity === 'error' ? 'E' : 'w'} ${v.rule}`] || 0) + 1;
+    console.log(`\n${m}: ${Object.entries(counts).sort().map(([k, n]) => `${k}×${n}`).join(', ')}`);
+  }
+  fs.writeFileSync(path.join(dir, 'results.recheck.json'), JSON.stringify({ ...saved, results }, null, 1));
+  console.log(`\nWrote ${path.join(dir, 'results.recheck.json')}`);
+}
+
 // ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
@@ -203,6 +239,7 @@ async function main() {
     console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 18).join('\n'));
     return;
   }
+  if (args.recheck) return recheck(args.recheck, args);
   const { jobs, astro } = evalJobs(args);
   console.log(`Models: ${args.models.join(', ')} | langs: ${args.langs.join(', ')} | effort: ${args.effort ?? 'model default'} | concurrency: ${args.concurrency}`);
   const estimate = printEstimate(jobs, args.models, args.thinkingEst);
@@ -234,19 +271,7 @@ async function main() {
     return { model, ...r, cost, served_model: r.model };
   });
 
-  // bundle check: phrases shared between readings one family receives together (LT personal pages + family piece)
-  const { groups: fxGroups } = loadFixtures();
-  for (const m of args.models) {
-    for (const g of fxGroups) {
-      const items = results.filter((r) => r.ok && r.model === m && r.lang === 'lt'
-        && ((r.kind === 'personal_page' && g.memberIds.some((id) => r.key === `personal:${id}:lt`)) || (r.kind === 'family_month' && r.key.includes(`:${g.id}:`))))
-        .map((r) => ({ key: r.key, data: r.data }));
-      for (const [key, vs] of bundleOverlap(items)) {
-        const r = results.find((x) => x.model === m && x.key === key);
-        if (r) r.violations.push(...vs.map((v) => ({ ...v, detail: `${v.detail} (group ${g.id})` })));
-      }
-    }
-  }
+  addBundleChecks(results, jobs, args.models);
 
   const byModel = {};
   for (const m of args.models) {
