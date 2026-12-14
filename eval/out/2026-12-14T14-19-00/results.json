@@ -14899,13 +14899,6 @@
    "fellBack": false,
    "violations": [
     {
-     "rule": "date_not_in_data",
-     "severity": "error",
-     "match": "June 24",
-     "detail": "06-24 is not in computed data",
-     "sentence": "Start on Midsummer (June 24) with a shared picnic fund, and agree that bigger purchases get a quick group vote before anyone buys the fancy cheese."
-    },
-    {
      "rule": "structure",
      "severity": "error",
      "match": "",
@@ -15053,7 +15046,7 @@
    "calls": 27,
    "failed": 2,
    "blocked": 3,
-   "errors": 2,
+   "errors": 1,
    "warnings": 98,
    "usage": {
     "input_tokens": 230528,

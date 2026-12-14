@@ -423,7 +423,9 @@ const CONFLICT_LT = [`trint\\p{L}*`, `ginč\\p{L}*`, `konflikt\\p{L}*`, `nesutar
  */
 export function checkOutput(job, data) {
   const c = job.check;
-  const v = checkContent(data, { lang: c.lang, ageUnder18: c.ageUnder18, memberNames: c.memberNames, allowedDates: c.allowedDates });
+  // public holidays are always allowed dates (e.g. Joninės on June 24)
+  const allowedDates = c.allowedDates ? [...c.allowedDates, ...holidays(YEAR).map((h) => h.date)] : c.allowedDates;
+  const v = checkContent(data, { lang: c.lang, ageUnder18: c.ageUnder18, memberNames: c.memberNames, allowedDates });
   const err = (rule, detail, match = '') => v.push({ rule, severity: 'error', match, detail });
   const warn = (rule, detail, match = '') => v.push({ rule, severity: 'warning', match, detail });
   const re = (srcs) => new RegExp(`(?<![\\p{L}])(?:${srcs.join('|')})(?![\\p{L}])`, 'giu');
