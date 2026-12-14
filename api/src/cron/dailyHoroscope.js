@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import { query } from '../db.js';
 import { getDailyTransits, getCurrentSky } from '../services/astrology.js';
 import { generateDailyHoroscope } from '../services/horoscope.js';
+import { loadMemoryContext, touchMemories } from '../services/memory.js';
 import { sendHoroscopeEmail } from '../services/email.js';
 import { dailyNumbers, NUMBER_MEANINGS, NUMBER_MEANINGS_LT } from '../services/numerology.js';
 import config from '../config.js';
@@ -63,8 +64,12 @@ export async function runDailyHoroscopes(testEmail = null) {
         [user.id]
       );
 
+      // What we remember about them (upcoming/recent dated events are always included)
+      const { rows: memoryRows, text: memoryText } = await loadMemoryContext(user);
+
       // Generate horoscope via LLM
-      const horoscope = await generateDailyHoroscope(user, transitData, prevEmails.rows);
+      const horoscope = await generateDailyHoroscope(user, transitData, prevEmails.rows, memoryText);
+      await touchMemories(memoryRows.map(m => m.id)).catch(() => {});
 
       // Prepend today's date to subject (e.g. "Feb 1 · ☽ Your career focus today")
       const now = new Date();

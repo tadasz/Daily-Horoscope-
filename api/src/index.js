@@ -6,7 +6,10 @@ import { webhookRoute } from './routes/webhook.js';
 import webhookRouter from './routes/webhook.js';
 import { unsubscribeRoute } from './routes/unsubscribe.js';
 import { testDailyRoute } from './routes/test.js';
-import { getSettingsRoute, updateSettingsRoute, deleteAccountRoute } from './routes/settings.js';
+import {
+  getSettingsRoute, updateSettingsRoute, deleteAccountRoute,
+  listMemoriesRoute, deleteMemoryRoute, deleteAllMemoriesRoute,
+} from './routes/settings.js';
 import adminRouter from './routes/admin.js';
 import feedbackRouter from './routes/feedback.js';
 import checkoutRouter from './routes/checkout.js';
@@ -43,6 +46,9 @@ app.post('/test/daily', testDailyRoute);
 app.get('/api/settings/:token', getSettingsRoute);
 app.put('/api/settings/:token', updateSettingsRoute);
 app.delete('/api/settings/:token', deleteAccountRoute);
+app.get('/api/settings/:token/memories', listMemoriesRoute);
+app.delete('/api/settings/:token/memories', deleteAllMemoriesRoute);
+app.delete('/api/settings/:token/memories/:id', deleteMemoryRoute);
 app.get('/api/welcome-status/:token', welcomeStatusRoute);
 
 // Quiz

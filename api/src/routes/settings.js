@@ -1,6 +1,7 @@
 import { query } from '../db.js';
 import { geocodeCity } from '../services/geocode.js';
 import { calculateNatalChart } from '../services/astrology.js';
+import { listMemories, deleteMemory, deleteAllMemories } from '../services/memory.js';
 
 // GET /api/settings/:token — returns user settings as JSON
 export async function getSettingsRoute(req, res) {
@@ -182,6 +183,7 @@ export async function deleteAccountRoute(req, res) {
     await query('DELETE FROM emails_sent WHERE user_id = $1', [user.id]);
     await query('DELETE FROM email_events WHERE user_id = $1', [user.id]);
     await query('DELETE FROM feedback WHERE user_id = $1', [user.id]);
+    await query('DELETE FROM user_memories WHERE user_id = $1', [user.id]).catch(() => {});
     await query('DELETE FROM replies WHERE user_id = $1', [user.id]);
     await query('DELETE FROM users WHERE id = $1', [user.id]);
 
@@ -190,6 +192,64 @@ export async function deleteAccountRoute(req, res) {
     res.json({ status: 'ok', message: 'Account deleted' });
   } catch (err) {
     console.error('Delete account error:', err);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+}
+// ---------------------------------------------------------------------------
+// Memories — let users see and delete what the astrologer remembers (GDPR)
+// ---------------------------------------------------------------------------
+
+async function findUserIdByToken(token) {
+  if (!/^[0-9a-f-]{36}$/i.test(token || '')) return null;
+  const result = await query('SELECT id FROM users WHERE unsub_token = $1', [token]);
+  return result.rows[0]?.id || null;
+}
+
+// GET /api/settings/:token/memories
+export async function listMemoriesRoute(req, res) {
+  try {
+    const userId = await findUserIdByToken(req.params.token);
+    if (!userId) return res.status(404).json({ error: 'User not found' });
+    const memories = await listMemories(userId);
+    res.json({
+      memories: memories.map(m => ({
+        id: m.id,
+        content: m.content,
+        category: m.category,
+        event_date: m.event_date ? new Date(m.event_date).toISOString().slice(0, 10) : null,
+        created_at: m.created_at,
+      })),
+    });
+  } catch (err) {
+    console.error('List memories error:', err);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+}
+
+// DELETE /api/settings/:token/memories/:id
+export async function deleteMemoryRoute(req, res) {
+  try {
+    const userId = await findUserIdByToken(req.params.token);
+    if (!userId) return res.status(404).json({ error: 'User not found' });
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(404).json({ error: 'Memory not found' });
+    const deleted = await deleteMemory(userId, req.params.id);
+    if (!deleted) return res.status(404).json({ error: 'Memory not found' });
+    res.json({ status: 'ok' });
+  } catch (err) {
+    console.error('Delete memory error:', err);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+}
+
+// DELETE /api/settings/:token/memories — forget everything
+export async function deleteAllMemoriesRoute(req, res) {
+  try {
+    const userId = await findUserIdByToken(req.params.token);
+    if (!userId) return res.status(404).json({ error: 'User not found' });
+    const count = await deleteAllMemories(userId);
+    res.json({ status: 'ok', deleted: count });
+  } catch (err) {
+    console.error('Delete all memories error:', err);
     res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 }

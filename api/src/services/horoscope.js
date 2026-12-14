@@ -246,15 +246,31 @@ Rules:
 - Reference something astrological that relates to what they said
 - Make them feel heard and understood
 - End warmly — they should feel cared for
+- Reply in the same language they wrote in
+
+Then decide what to REMEMBER about this person for future readings.
+- Only durable, specific facts: life events, relationships, work, goals, feelings that persist, preferences about readings.
+- Skip small talk and anything already in "What I remember" unless it changed.
+- If a fact updates an existing memory (e.g. "interviewing" → "got the job"), set "replaces" to that memory's ref (e.g. "m3").
+- If the fact has a date (an upcoming interview, a wedding, a breakup last week), resolve it to YYYY-MM-DD using today's date; otherwise null.
+- Write each memory as one short third-person sentence in English (e.g. "Has a job interview at a design agency").
+- Return 0–3 memories. Return [] if nothing is worth remembering.
+- importance: 1 (minor) to 5 (life-defining).
+- category: one of life_event, relationship, career, health, goal, feeling, preference, other.
 
 Respond in this exact JSON format:
 {
   "followup": "your warm response (under 100 words)",
-  "insight": "one key thing you learned about this person to remember for future readings (1 sentence)"
+  "memories": [
+    { "content": "...", "category": "career", "importance": 3, "event_date": "YYYY-MM-DD or null", "replaces": "m1 or null" }
+  ]
 }`;
 
 
-export async function generateDailyHoroscope(user, transitData, previousEmails = []) {
+/**
+ * @param {string} [memoryText] formatted memories (services/memory.js). Falls back to legacy profile_notes.
+ */
+export async function generateDailyHoroscope(user, transitData, previousEmails = [], memoryText = '') {
   const isPremium = user.subscription === 'premium';
   const isLithuanian = user.language === 'lt';
   
@@ -288,10 +304,11 @@ export async function generateDailyHoroscope(user, transitData, previousEmails =
     ? `\nSantykių statusas: ${user.quiz_relationship}`
     : `\nRelationship status: ${user.quiz_relationship}`;
   
-  if (user.profile_notes) {
+  const knownAboutThem = memoryText || user.profile_notes;
+  if (knownAboutThem) {
     userContext += isLithuanian 
-      ? `\n\nKą apie juos žinau:\n${user.profile_notes}`
-      : `\n\nWhat I know about them:\n${user.profile_notes}`;
+      ? `\n\nKą apie juos žinau:\n${knownAboutThem}`
+      : `\n\nWhat I know about them:\n${knownAboutThem}`;
   }
   
   if (user.initial_context) {
@@ -371,26 +388,40 @@ ${generateLabel}`;
 }
 
 
-export async function generateFollowup(user, replyText, todaysEmail) {
-  const prompt = `Name: ${user.name}
-Sun sign: ${user.sun_sign}${user.moon_sign ? ', Moon sign: ' + user.moon_sign : ''}
+/**
+ * Reply to a premium user's email and extract memories.
+ * @param {string} [memoryText] formatted memories WITH refs ([m1] ...) so the model can supersede them
+ * @returns {Promise<{followup: string, memories: Array}>}
+ */
+export async function generateFollowup(user, replyText, todaysEmail, memoryText = '') {
+  const today = new Date().toISOString().slice(0, 10);
+  const prompt = `Today's date: ${today}
+Name: ${user.name}
+Sun sign: ${user.sun_sign}${user.moon_sign ? ', Moon sign: ' + user.moon_sign : ''}${user.rising_sign ? ', Rising: ' + user.rising_sign : ''}
 Focus area: ${user.focus_area || 'general'}
-What I know about them: ${user.profile_notes || 'Not much yet'}
 
-Today's horoscope question was: "${todaysEmail?.question_asked || 'a reflective question'}"
+What I remember about them:
+${memoryText || user.profile_notes || 'Nothing yet'}
+
+Today's horoscope they are replying to:
+"${todaysEmail?.body_text || '(not available)'}"
 
 Their reply: "${replyText}"
 
-Generate a warm follow-up and extract a key insight.`;
+Generate a warm follow-up and decide what to remember.`;
 
   const response = await anthropic.messages.create({
     model: user.language === 'lt' ? 'claude-sonnet-4-20250514' : 'claude-3-haiku-20240307',
-    max_tokens: 400,
+    max_tokens: 600,
     system: SYSTEM_FOLLOWUP,
     messages: [{ role: 'user', content: prompt }],
   });
 
   let text2 = response.content[0].text;
   text2 = text2.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
-  return JSON.parse(text2);
+  const parsed = JSON.parse(text2);
+  return {
+    followup: parsed.followup,
+    memories: Array.isArray(parsed.memories) ? parsed.memories : [],
+  };
 }

@@ -3,6 +3,9 @@ import crypto from 'crypto';
 import { query } from '../db.js';
 import { generateFollowup } from '../services/horoscope.js';
 import { sendFollowupEmail, sendPaywallReply } from '../services/email.js';
+import {
+  loadMemoryContext, planMemoryChanges, saveMemories,
+} from '../services/memory.js';
 import config from '../config.js';
 
 const router = Router();
@@ -43,41 +46,40 @@ export async function webhookRoute(req, res) {
       [user.id]
     );
 
-    // Generate AI follow-up
-    const { followup, insight } = await generateFollowup(
+    // Load what we remember (with refs so the model can update existing memories)
+    const { text: memoryText, refMap } = await loadMemoryContext(user, { withRefs: true });
+
+    // Generate AI follow-up + memories to save
+    const { followup, memories } = await generateFollowup(
       user,
       text,
-      lastEmail.rows[0] || null
+      lastEmail.rows[0] || null,
+      memoryText
     );
+    const planned = planMemoryChanges(memories, refMap);
 
-    // Store the reply
-    await query(`
+    // Store the reply (key_insight kept as a readable summary for admin)
+    const replyResult = await query(`
       INSERT INTO replies (user_id, email_id, reply_text, ai_followup, key_insight)
       VALUES ($1, $2, $3, $4, $5)
+      RETURNING id
     `, [
       user.id,
       lastEmail.rows[0]?.id || null,
       text,
       followup,
-      insight,
+      planned.map(m => m.content).join(' | ') || null,
     ]);
 
-    // Update user's context with new insight
-    if (insight) {
-      await query(`
-        UPDATE users SET 
-          raw_context = raw_context || $1::jsonb,
-          profile_notes = CASE 
-            WHEN profile_notes = '' THEN $2
-            ELSE profile_notes || E'\n' || $2
-          END,
-          updated_at = NOW()
-        WHERE id = $3
-      `, [
-        JSON.stringify([{ insight, date: new Date().toISOString() }]),
-        insight,
-        user.id,
-      ]);
+    // Save memories — a failure here must not block the user's reply
+    try {
+      const saved = await saveMemories(user.id, planned, {
+        source: 'reply',
+        replyId: replyResult.rows[0].id,
+      });
+      if (saved.length) console.log(`🧠 Saved ${saved.length} memories for ${user.email}`);
+    } catch (memErr) {
+      console.error('Memory save failed:', memErr.message);
     }
 
     // Send follow-up email
