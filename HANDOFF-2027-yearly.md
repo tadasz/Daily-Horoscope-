@@ -6,7 +6,7 @@ Read this first in a new session. It covers what we learned, what was built, whe
 
 **Latest (read this first):**
 - **Chosen writer: model Y** (from the v3 blind test) **+ an LT editor pass** (second call, same model, fixes language and the check findings). Run with `--editor`. About $0.45 and 160 s per LT personal page.
-- **Newest run: `eval/out/RUN6/`** (Y + editor, after native review 2 fixes; 28 pieces incl. the baby reading). See its `editor-diff.md` and `native-review.md` (the clean reader-format document for a human reviewer).
+- **Newest run: `eval/out/2026-12-14T23-27-00/`** (Y + editor, after native review 2 fixes; 28 pieces incl. the baby reading; 28/28 ok, 0 errors, 28 warnings, $5.63). The friends table no longer says „šeima“, openers and closings vary, no ISO dates. See its `editor-diff.md` and `native-review.md` (the clean reader-format document for a human reviewer).
 - **Reviews of the Y + editor output:** `eval/research/advisor-review-5.md` and `eval/research/native-review-2.md` (native editor: month texts 7.5/10, close to Palmira level; 20 new rules, most now implemented).
 - **Next step is integration** (§5): move what the eval pipeline does into the real API/email path.
 
@@ -137,6 +137,7 @@ Everything below is built and tested in the **eval** path (`eval/run.js` → `ap
 - Gender agreement is not checked automatically.
 - Hunspell-lt misses newer words; grow `SPELL_ALLOW_LT` in `prompts/rules.js`. Tilde has a commercial LT spelling + grammar API if this becomes a problem.
 - English readings are not edited (editor pass is LT only).
+- Seen in the newest run: Tomas's closing uses a feminine form („žinodama“) – gender agreement needs a check (participles and adjectives after „jūs“ must match the reader's gender); Marius's headline still addresses the baby („Mariau, …“) despite the new rule – enforce in the checker (infant headline must not start with the vocative).
 
 **Commands:** see §4. Before any live run: `node --test api/tests/yearly.test.js`, `node eval/run.js --dry-run`, check `APIKEY`, tell the founder the cost (`node eval/run.js --models <m> --lang lt,en` prints an estimate; the editor adds about 70% to LT pieces).
 
