@@ -646,7 +646,17 @@ export async function runJob(job, { model, effort, maxTokens = 32000, generate, 
     if (editor && job.lang === 'lt' && EDITABLE.has(job.kind)) {
       const ep = editorPass({ lang: job.lang, data: res.data, findings: violations, schema, brief: job.prompt.user });
       const genE = generateEditor || gen;
-      const ed = await genE({ role: LLM_ROLE, model: editorModel || model, system: ep.system, user: ep.user, schema, effort, maxTokens });
+      let ed;
+      try {
+        ed = await genE({ role: LLM_ROLE, model: editorModel || model, system: ep.system, user: ep.user, schema, effort, maxTokens });
+      } catch (e) {
+        // editor failed: keep the draft rather than lose the reading
+        return {
+          key: job.key, kind: job.kind, lang: job.lang, ok: true, data: res.data, usage: sumUsage([res.usage, e.usage].filter(Boolean)),
+          model: res.model, requestedModel: res.requestedModel, fellBack: !!res.fellBack,
+          violations, blocked: hasErrors(violations), words: wordCount(res.data), ms: Date.now() - t0, editor_error: `${e.name}: ${e.message}`,
+        };
+      }
       const v2 = checkOutput(job, ed.data);
       return {
         key: job.key, kind: job.kind, lang: job.lang, ok: true, data: ed.data, usage: sumUsage([res.usage, ed.usage]),

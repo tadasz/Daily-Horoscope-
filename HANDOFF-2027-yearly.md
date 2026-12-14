@@ -99,37 +99,24 @@ node eval/run.js --dry-run                     # offline, checks the checker
 node eval/run.js --models <a>,<b> --lang lt,en # cost estimate
 node eval/run.js --models <a>,<b> --lang lt,en --confirm [--editor]
 node eval/report.js                            # newest run → review.html + key.json
+node eval/run.js --recheck eval/out/<run>      # re-run today's checks on a saved run (free)
+node eval/editor-diff.js eval/out/<run>        # what the editor pass changed → editor-diff.md
 npm run eval:holidays                          # regenerate the holiday table
 ```
 
-## 5. Next steps (agreed plan, not started)
+## 5. Next steps
 
-The advisor's next 5 changes before production (`eval/research/advisor-review-4.md` §5):
-1. **Fix checker false positives:**
-   - "aistra" for a hobby, and "something you will love" (enjoy), being flagged as love topics;
-   - the "best month" claim parser misses the instrumental case ("geriausiu metų mėnesiu");
-   - "nuomonės išsiskirs" flagged as a breakup;
-   - the fonas date budget firing in January;
-   - repetition warnings on the code's own "why" template.
-2. **LT grammar checks:**
-   - spelling, e.g. Hunspell-lt ("brės", "kaups", "nesprskite");
-   - "tu" verb forms and imperatives ("perprasi", "Neskubėk");
-   - the conditional "sektųsi";
-   - a first-person motto;
-   - gender agreement.
-3. **Idioms:** code assigns at most one per reading, different across a family, plus a check that mottos within a group are not near-identical.
-4. **Brief leftovers:**
-   - clip pair and family windows to 2027;
-   - no "best work day" for 65+ or teens;
-   - "tęsiasi" and "GRĮŽTA" appear in the same month;
-   - "d.." typos;
-   - rotate the example titles ("Metų sėkmės magnetas" was used by both models).
-5. **Next eval:** run Y only with `--editor` (about $4–6), measure what the editor pass changes, then have a native speaker review about 10 full readings (a teen, someone over 65, an EN reader, a group) per PLAN §11.
+**Done on 2026-12-14 (after the first handoff):** the advisor's changes 1–4.
+1. Checker false positives fixed (hobby "aistra", "you will love", "nuomonės išsiskirs", superlative claims in any case, fonas dates per period, template text in repetition/bundle checks).
+2. LT grammar checks: Hunspell-lt spelling (needs `apt-get install hunspell`; the dictionary comes from the `dictionary-lt` npm package; skipped silently without the binary), tu-form verbs (confirmed by their jūs form), conditional "-tųsi", motto person, near-identical mottos. Gender agreement is NOT checked yet.
+3. Idioms: `IDIOMS_LT` pool in `yearly-brief.js`; one per reading, different within each group; others flagged `idiom_not_assigned`.
+4. Input clean-up: no "best work day" for 65+/teens/children, no "tęsiasi" + "GRĮŽTA" together, family/pair windows clipped to the year, no "d..", rotating title examples.
 
-Also still to build:
-- signup with optional birth place and exact / approximate / unknown time (§2.7);
-- the production model choice in `config` (role `yearly_writer`);
-- the editor pass in the API path.
+**Still to do:**
+- Change 5: model Y alone with `--editor`, then `eval/editor-diff.js` and an advisor review of what the editor changed (in progress or done – see the newest `eval/out/` run and `eval/research/`).
+- Native-speaker review of about 10 full Y + editor readings (a teen, someone over 65, an EN reader, a group) per PLAN §11.
+- Gender agreement check; grow `SPELL_ALLOW_LT` from real runs.
+- Signup with optional birth place and exact / approximate / unknown time (§2.7); production model in `config` (role `yearly_writer`); the editor pass in the API path (fall back to the draft if the editor call fails).
 
 ## 6. Founder's family examples and model keys (committed on request)
 
