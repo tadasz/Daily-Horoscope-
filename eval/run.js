@@ -18,7 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { buildJobs, runJob, mapLimit, sumUsage, checkOutput } from '../api/src/services/yearly.js';
+import { buildJobs, runJob, mapLimit, sumUsage, checkOutput, bundleOverlap } from '../api/src/services/yearly.js';
 import { formatDate } from '../api/src/i18n/astro-lt.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -56,6 +56,8 @@ function parseArgs(argv) {
     else if (k === '--concurrency') a.concurrency = +val();
     else if (k === '--effort') a.effort = val() || undefined;
     else if (k === '--only') a.only = val();
+    else if (k === '--editor') a.editor = true;
+    else if (k === '--max-tokens') a.maxTokens = +val();
     else if (k === '--thinking-est') a.thinkingEst = +val();
     else if (k === '--out') a.out = val();
     else if (k === '-h' || k === '--help') a.help = true;
@@ -222,7 +224,7 @@ async function main() {
   let done = 0;
   const t0 = Date.now();
   const results = await mapLimit(tasks, args.dryRun ? 8 : args.concurrency, async ({ model, job }) => {
-    const r = await runJob(job, { model, effort: args.effort, generate: args.dryRun ? mockGenerateFor(job, model) : undefined });
+    const r = await runJob(job, { model, effort: args.effort, editor: !!args.editor, maxTokens: args.maxTokens || 32000, generate: args.dryRun ? mockGenerateFor(job, model) : undefined });
     const cost = costOf(model, r.usage);
     done++;
     const vErr = r.violations.filter((v) => v.severity === 'error').length;
@@ -231,6 +233,20 @@ async function main() {
       + `${String(r.words ?? '-').padStart(4)}w  err:${vErr} warn:${vWarn}  ${cost != null ? `$${cost.toFixed(4)}` : ''}${r.error ? `  ${r.error}` : ''}`);
     return { model, ...r, cost, served_model: r.model };
   });
+
+  // bundle check: phrases shared between readings one family receives together (LT personal pages + family piece)
+  const { groups: fxGroups } = loadFixtures();
+  for (const m of args.models) {
+    for (const g of fxGroups) {
+      const items = results.filter((r) => r.ok && r.model === m && r.lang === 'lt'
+        && ((r.kind === 'personal_page' && g.memberIds.some((id) => r.key === `personal:${id}:lt`)) || (r.kind === 'family_month' && r.key.includes(`:${g.id}:`))))
+        .map((r) => ({ key: r.key, data: r.data }));
+      for (const [key, vs] of bundleOverlap(items)) {
+        const r = results.find((x) => x.model === m && x.key === key);
+        if (r) r.violations.push(...vs.map((v) => ({ ...v, detail: `${v.detail} (group ${g.id})` })));
+      }
+    }
+  }
 
   const byModel = {};
   for (const m of args.models) {
@@ -248,8 +264,8 @@ async function main() {
       effort: args.effort ?? null, astro_generated_at: astro.generated_at, seconds: Math.round((Date.now() - t0) / 1000), estimate },
     jobs: jobs.map(({ key, kind, lang, subject, prompt, meta }) => ({ key, kind, lang, subject, meta,
       prompt: { system: prompt.system, user: prompt.user }, allowedDates: prompt.allowedDates })),
-    results: results.map(({ model, key, ok, data, usage, served_model, requestedModel, fellBack, violations, blocked, words, ms, error, cost }) =>
-      ({ model, key, ok, data, usage, served_model, requestedModel, fellBack, violations, blocked, words, ms, error, cost })),
+    results: results.map(({ model, key, ok, data, usage, served_model, requestedModel, fellBack, violations, blocked, words, ms, error, cost, draft, draft_violations, edited }) =>
+      ({ model, key, ok, data, usage, served_model, requestedModel, fellBack, violations, blocked, words, ms, error, cost, draft, draft_violations, edited })),
     summary: byModel,
   };
   const file = path.join(outDir, 'results.json');
@@ -267,12 +283,12 @@ async function main() {
     if (pj) {
       const a = pj.check.memberNames[0], b = pj.check.otherNames[0];
       const bad = { headline: 'Lapkričio 31 d. tavo lucky day', glance: { word: '', strongest: '', careful: '' },
-        overview: `Rugsėjį galima liga. ${a} ir ${b} pajus stiprią trauką. Saturnas trigonuoja jūsų Venerą. Gegužės 3 d. sukaksite daug.`,
+        overview: `Rugsėjį galima liga. ${a} ir ${b} pajus stiprią trauką. Saturnas trigonuoja jūsų Venerą. Gegužės 3 d. sukaksite daug. Pagal T3 temą. Rūkas praeina – kelias lieka.`,
         areas: [], months: [{ month: 1, fonas: '', text: 'Jus lydi tam tikras rūkas.', why: '', best_day: { date: '2027-01-02', text: '' } }],
         key_days: [], closing: '', motto: '' };
       const rules = new Set(checkOutput(pj, bad).map((v) => v.rule));
       const want = ['invalid_date', 'date_not_in_data', 'english_in_lt', 'banned_topic', 'romance_between_members', 'structure',
-        'jargon', 'tu_form', 'calque', 'other_person', 'best_day'];
+        'jargon', 'tu_form', 'calque', 'other_person', 'best_day', 'id_leak', 'copied_example'];
       const missing = want.filter((r) => !rules.has(r));
       console.log(`Checker self-test on a bad sample: ${missing.length ? `MISSING ${missing.join(', ')}` : `all ${want.length} rules fired`}`);
       if (missing.length) process.exit(1);

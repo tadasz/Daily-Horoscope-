@@ -7,9 +7,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  easter, holidays, ageInfo, ageGenitiveLT, buildBrief, briefText, buildPeriods, isWeekend, appendix,
+  easter, holidays, ageInfo, ageGenitiveLT, buildBrief, briefText, buildPeriods, isWeekend, appendix, countryOf,
 } from '../src/services/yearly-brief.js';
-import { checkStyle, checkContent, extractDates, sharedSentences } from '../src/prompts/rules.js';
+import { checkStyle, checkContent, checkWhy, nameTypos, extractDates, sharedSentences } from '../src/prompts/rules.js';
 import { personalPage, vocativeLT, groupLengths } from '../src/prompts/yearly.js';
 import { buildJobs, selectConnections, superlativeCandidates, checkOutput } from '../src/services/yearly.js';
 
@@ -104,8 +104,9 @@ test('checkStyle: jargon, tu-forms, calques, "ne X, o Y" budget, repetition', ()
     + 'Tai ne našta, o proga. Tai ne liga, o poilsis. Kai kurie darbai sulėtės arba juos teks taisyti. Kai kurie darbai sulėtės arba juos teks taisyti.';
   const rules = new Set(checkStyle(t, { lang: 'lt' }).map((v) => v.rule));
   for (const r of ['jargon', 'planet_outside_why', 'calque', 'tu_form', 'tic_ne_o', 'repetition']) assert.ok(rules.has(r), r);
-  // a clean approved line passes
-  assert.deepEqual(checkStyle('Rūkas praeina – kelias lieka. Pyktis būtų prastas patarėjas.', { lang: 'lt' }), []);
+  // clean, original lines pass; prompt-example lines are flagged as copied
+  assert.deepEqual(checkStyle('Vasaris bus ramus ir lygus. Daugiau poilsio, mažiau skubos.', { lang: 'lt' }), []);
+  assert.ok(checkStyle('Rūkas praeina – kelias lieka.', { lang: 'lt' }).some((v) => v.rule === 'copied_example'));
 });
 
 test('dates: impossible dates are errors; EN "Month D, YYYY" parses correctly', () => {
@@ -140,4 +141,35 @@ test('jobs: personal pages never get group names in the input; family month job 
   // a personal output naming another member is an error
   const v = checkOutput(pj, { headline: 'x', glance: {}, overview: `Su ${pj.check.otherNames[0]} viskas bus gerai.`, areas: [], months: [], key_days: [], closing: '', motto: '' });
   assert.ok(v.some((x) => x.rule === 'other_person'));
+});
+
+test('holidays by country; solemn days never best days', () => {
+  assert.equal(countryOf(P('james')), 'IE');
+  assert.equal(countryOf(P('emily')), 'GB');
+  const gb = Object.fromEntries(holidays(2027, 'GB').map((h) => [h.en, h.date]));
+  assert.equal(gb['Mother’s Day (Mothering Sunday)'], '2027-03-07');
+  assert.equal(gb['Father’s Day'], '2027-06-20');
+  assert.ok(!holidays(2027, 'GB').some((h) => h.lt === 'Vasario 16-oji'));
+  const b = buildBrief(P('gintare'), astro.people.gintare, { year: 2027 });
+  for (const m of b.months) assert.ok(!m.best_day || !['2027-11-01', '2027-11-02'].includes(m.best_day.date));
+});
+
+test('brief: themes are ≥21-day personal periods, at most 6, no IDs or numbers in text, warnings not repeated', () => {
+  for (const id of ['matas', 'gintare', 'james', 'ona']) {
+    const b = buildBrief(P(id), astro.people[id], { year: 2027 });
+    assert.ok(b.periods.length <= 6, `${id}: ${b.periods.length}`);
+    const t = briefText(b, P(id).en && id !== 'ona' ? 'en' : 'lt');
+    assert.doesNotMatch(t, /\bT\d+\b/);
+    assert.doesNotMatch(t, /(?:žiema|winter|vasara|summer) -?\d/i);
+    const ws = b.months.map((m) => m.warning).filter(Boolean);
+    assert.equal(new Set(ws).size, ws.length);
+    if (b.age.band === 'teen') assert.ok(!ws.some((w) => /vairuo/.test(w)));
+  }
+});
+
+test('why lines and name typos', () => {
+  assert.ok(checkWhy('Saturnas ir Jupiteris tuo metu stabdys jūsų veržlumą.').some((v) => v.detail.includes('more than one planet')));
+  assert.ok(checkWhy('Saturnas dabar stabdo jūsų veržlumą.').some((v) => v.detail.includes('present tense')));
+  assert.deepEqual(checkWhy('Saturnas, kantrybės ir ribų planeta, tuo metu stabdys jūsų veržlumą.'), []);
+  assert.deepEqual(nameTypos('Mieli, Mantai! Matui, Metai, Mamai, Onai.', ['Matas', 'Ona']), ['Mantai']);
 });

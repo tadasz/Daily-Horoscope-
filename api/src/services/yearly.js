@@ -18,9 +18,9 @@
  */
 import config from '../config.js';
 import {
-  personalPage, groupTable, pairConnections, superlatives, groupLengths, isUnder18, familyMonth,
+  personalPage, groupTable, pairConnections, superlatives, groupLengths, isUnder18, familyMonth, editorPass,
 } from '../prompts/yearly.js';
-import { checkContent, checkStyle, extractDates, hasErrors } from '../prompts/rules.js';
+import { checkContent, checkStyle, checkWhy, nameTypos, extractDates, hasErrors } from '../prompts/rules.js';
 import { buildBrief, ageInfo, holidays, appendix, VERDICT_LT as VERDICT_LT_, VERDICT_EN as VERDICT_EN_ } from './yearly-brief.js';
 import { formatDate, formatRange, MONTHS_LT, MONTHS_EN as MONTHS_EN_ } from '../i18n/astro-lt.js';
 
@@ -220,7 +220,8 @@ export function superlativeCandidates(members, astro, { count, year = YEAR } = {
   const titled = new Set();
   for (const { p, m, s } of pairs) {
     if (titled.has(p.id) || usedMetrics.has(m.metric) || !(s > 0)) continue;
-    out.push({ name: p.name, metric: m.metric, value: Math.round(s * 10) / 10, ...(m.extra ? m.extra(p.id) : {}), under18: isUnder18(p.birth_date) });
+    const metric = m.metric === 'love' && bandOf(p, year) === 'senior' ? 'family_warmth' : m.metric;
+    out.push({ name: p.name, metric, value: Math.round(s * 10) / 10, ...(m.extra ? m.extra(p.id) : {}), under18: isUnder18(p.birth_date) });
     titled.add(p.id);
     usedMetrics.add(m.metric);
   }
@@ -441,20 +442,47 @@ export function checkOutput(job, data) {
     const prose = { ...data, months: months.map(({ why, ...rest }) => rest) };
     v.push(...checkStyle(prose, { lang: c.lang }));
     const whys = months.filter((m) => m.why && m.why.trim());
-    if (whys.length > 3) warn('why_budget', `${whys.length} "why" lines (max 3)`);
+    if (whys.length > 3) err('why_budget', `${whys.length} "why" lines (max 3)`);
+    for (const m of whys) v.push(...checkWhy(m.why, { lang: c.lang }));
     if (c.band === 'infant' && whys.length) err('infant_rules', 'no "why" (planets) in a baby reading');
     v.push(...checkStyle(whys.map((m) => m.why).join('\n'), { lang: c.lang, allowPlanets: true }).filter((x) => x.rule !== 'jargon' || !/^(?:jungt|opozic|kvadrat|trigon|sekstil)/i.test(x.match)));
     // best day must be the computed one; dates per month
     for (const m of months) {
       const bm = brief.months.find((x) => x.month === m.month);
       if (bm?.best_day && m.best_day?.date !== bm.best_day.date) err('best_day', `month ${m.month}: ${m.best_day?.date} ≠ computed ${bm.best_day.date}`, m.best_day?.date);
-      const n = extractDates(`${m.fonas || ''} ${m.text || ''}`, c.lang).length;
-      if (n > 3) warn('date_budget', `month ${m.month}: ${n} dates in fonas+text (max 3)`);
+      const nt = extractDates(m.text || '', c.lang).length;
+      if (nt > 2) warn('date_budget', `month ${m.month}: ${nt} dates in text (max 2)`);
+      const nf = extractDates(m.fonas || '', c.lang).length;
+      if (nf > 2) warn('date_budget', `month ${m.month}: ${nf} dates in fonas (max 2)`);
       const w = wordCount(m.text);
       if (w > 100) warn('length', `month ${m.month}: ${w} words (max ~85)`);
     }
     const lens = months.map((m) => wordCount(m.text));
     if (lens.length === 12 && Math.max(...lens) - Math.min(...lens) < 15) warn('uneven_months', `month lengths too uniform (${Math.min(...lens)}–${Math.max(...lens)})`);
+    // age-band topics across all fields
+    const all = collectText(data);
+    if (['teen', 'child'].includes(c.band) && c.lang === 'lt') {
+      for (const m of new Set(all.match(re([`vair(?:o|uo\\p{L}*|uod\\p{L}*)`])) || [])) err('age_band', 'driving advice for a minor', m);
+      for (const m of new Set(all.match(re([`atlyg\\p{L}*`, `alg(?:a|os|ą)`, `sutart\\p{L}*`, `karjer\\p{L}*`, `paskol\\p{L}*`])) || [])) warn('age_band', 'adult topic in a minor\u2019s reading', m);
+    }
+    if (c.band === 'senior' && c.lang === 'lt') {
+      for (const m of new Set(all.match(re([`karjer\\p{L}*`, `paaukštin\\p{L}*`, `pažint(?:is|ys|ims)`])) || [])) warn('age_band', 'topic unusual for 65+', m);
+    }
+    // "best/hardest month" claims must match the computed ranking
+    if (c.lang === 'lt' && brief.ranking) {
+      const NOM = ['sausis', 'vasaris', 'kovas', 'balandis', 'gegužė', 'birželis', 'liepa', 'rugpjūtis', 'rugsėjis', 'spalis', 'lapkritis', 'gruodis'];
+      for (const snt of all.split(/(?<=[.!?])\s+/)) {
+        const low = snt.toLocaleLowerCase('lt');
+        const best = /(geriausi|palankiausi|sėkmingiausi)\p{L}* (?:jūsų )?metų mėnes/u.test(low);
+        const worst = /(sunkiausi|įtempčiausi)\p{L}* (?:jūsų )?metų mėnes/u.test(low);
+        if (!best && !worst) continue;
+        const ms = NOM.map((n, i) => (low.includes(n) ? i + 1 : 0)).filter(Boolean);
+        const okList = best ? brief.ranking.best_months : brief.ranking.worst_months;
+        const bad = ms.filter((x) => !okList.includes(x));
+        if (bad.length) warn('superlative_claim', `"${best ? 'best' : 'hardest'} month" claim not supported by data`, snt);
+      }
+    }
+    for (const t of nameTypos(all, c.memberNames)) err('name_typo', 'possible misspelled name', t);
     const w = wordCount(prose);
     if (w < 800 || w > 1500) warn('length', `${w} words (target 1000–1300)`);
     // no other people
@@ -471,6 +499,7 @@ export function checkOutput(job, data) {
   }
 
   if (job.kind === 'family_month') {
+    for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
     v.push(...checkStyle(data?.text || '', { lang: c.lang }));
     const w = wordCount(data?.text);
     if (w < 70 || w > 170) warn('length', `${w} words (target 90–140)`);
@@ -482,6 +511,7 @@ export function checkOutput(job, data) {
   }
 
   if (job.kind === 'group_table') {
+    for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
     v.push(...checkStyle(data, { lang: c.lang }));
     const names = data?.members?.map((m) => m.name) || [];
     if (names.join('|') !== c.memberNames.join('|')) err('structure', `members ${names.join(', ')} ≠ ${c.memberNames.join(', ')}`);
@@ -502,6 +532,7 @@ export function checkOutput(job, data) {
   }
 
   if (job.kind === 'superlatives' || job.kind === 'pair_connections') {
+    for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
     v.push(...checkStyle(data, { lang: c.lang }));
     const arr = data?.superlatives || data?.connections || [];
     const want = Math.min(job.meta.count, job.meta.candidates.length);
@@ -542,13 +573,53 @@ export function wordCount(x) {
  * @param {object} job
  * @param {{model?:string, effort?:string, maxTokens?:number, generate?:Function}} opts
  */
-export async function runJob(job, { model, effort, maxTokens = 16000, generate } = {}) {
+/**
+ * Bundle check (rulebook §6): phrases (6-grams) shared between readings that one family receives together.
+ * @param {{key:string, data:object}[]} items   e.g. all LT personal pages of a group + its family_month pieces
+ * @returns {Map<string, object[]>} key → violations to add
+ */
+export function bundleOverlap(items, n = 6) {
+  const grams = (t) => {
+    const w = String(t).toLocaleLowerCase('lt').match(/[\p{L}\d]+/gu) || [];
+    const s = new Set();
+    for (let i = 0; i + n <= w.length; i++) s.add(w.slice(i, i + n).join(' '));
+    return s;
+  };
+  const sets = items.map((it) => ({ key: it.key, g: grams(collectText(it.data)) }));
+  const out = new Map();
+  for (let i = 0; i < sets.length; i++) {
+    for (let j = i + 1; j < sets.length; j++) {
+      const shared = [...sets[j].g].filter((x) => sets[i].g.has(x));
+      if (!shared.length) continue;
+      const v = { rule: 'bundle_overlap', severity: 'warning', match: shared.slice(0, 3).join(' | '), detail: `${shared.length} phrase(s) shared with ${sets[i].key}` };
+      out.set(sets[j].key, [...(out.get(sets[j].key) || []), v]);
+    }
+  }
+  return out;
+}
+
+const EDITABLE = new Set(['personal_page', 'family_month', 'group_table']);
+
+export async function runJob(job, { model, effort, maxTokens = 32000, generate, editor = false, editorModel, generateEditor } = {}) {
   const t0 = Date.now();
   const gen = generate || (await import('../llm.js')).generateJSON;
   try {
     const { system, user, schema } = job.prompt;
     const res = await gen({ role: LLM_ROLE, model, system, user, schema, effort, maxTokens });
-    const violations = checkOutput(job, res.data);
+    let violations = checkOutput(job, res.data);
+    // Optional LT editor pass: a second call that fixes language + the automated findings, same schema.
+    if (editor && job.lang === 'lt' && EDITABLE.has(job.kind)) {
+      const ep = editorPass({ lang: job.lang, data: res.data, findings: violations, schema, brief: job.prompt.user });
+      const genE = generateEditor || gen;
+      const ed = await genE({ role: LLM_ROLE, model: editorModel || model, system: ep.system, user: ep.user, schema, effort, maxTokens });
+      const v2 = checkOutput(job, ed.data);
+      return {
+        key: job.key, kind: job.kind, lang: job.lang, ok: true, data: ed.data, usage: sumUsage([res.usage, ed.usage]),
+        model: res.model, requestedModel: res.requestedModel, fellBack: !!res.fellBack || !!ed.fellBack,
+        violations: v2, blocked: hasErrors(v2), words: wordCount(ed.data), ms: Date.now() - t0,
+        draft: res.data, draft_violations: violations, edited: true,
+      };
+    }
     return {
       key: job.key, kind: job.kind, lang: job.lang, ok: true, data: res.data, usage: res.usage,
       model: res.model, requestedModel: res.requestedModel, fellBack: !!res.fellBack,

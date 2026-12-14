@@ -120,7 +120,7 @@ export const LOVE_LT = [
 ];
 
 export const LOVE_EN = [
-  'love\\w*', 'lover\\w*', 'romanc\\w*', 'romantic\\w*', 'flirt\\w*', 'dating', 'a date', 'kiss\\w*',
+  "(?<!would |'d |’d )love(?:s|d|ly|r|rs)?(?! to\\b)(?! ones\\b)", 'lover\\w*', 'romanc\\w*', 'romantic\\w*', 'flirt\\w*', 'dating', 'a date', 'kiss\\w*',
   'attract(?:ion|ed|ive)?', 'crush\\w*', 'passion\\w*', 'chemistry', 'sweetheart\\w*', 'soulmate\\w*',
   'wedding\\w*', 'marriage\\w*', 'sex\\w*', 'intima\\w*', 'boyfriend\\w*', 'girlfriend\\w*', 'admirer\\w*',
 ];
@@ -353,12 +353,22 @@ export const CALQUES_LT = [
   [`nebus abstrak${L}`, 'taps labai konkretus'], [`moment(?:as|o|ą|ų|ai|e)`, 'akimirka'], [`nauj${L} skon${L}`, 'nauji potyriai'],
   [`skaičiuojasi`, 'ypač svarbus'], [`visomis prasmėmis`, 'visais atžvilgiais'], [`priim${L} asmeniškai`, 'imti į širdį'],
   [`be kaltės jausmo`, 'ramia sąžine'], [`paim${L} vair${L}`, 'paimti reikalus į savo rankas'], [`skaičiai sako`, 'pagal numerologiją'],
-  [`visata (?:kviečia|siunčia|turi planą)`, '—'], [`grįš pataisyti`, 'teks taisyti iš naujo'], [`stabdę darbai`, 'užstrigę darbai'],
+  [`visata (?:kviečia|siunčia|turi planą)`, '—'], [`grįš (?:pa)?taisyti`, 'teks taisyti iš naujo'], [`grįžta (?:pa)?taisyti`, 'teks taisyti iš naujo'], [`stabdę darbai`, 'užstrigę darbai'],
   [`bus klausiamasi`, 'įsiklausys'], [`derinamasi`, '—'], [`pinigai seksis`, 'su pinigais seksis'], [`burbė${L}`, 'vapės, čiauškės'],
   [`sukak(?:si|site|s|sime|ti)`, 'sulauksite + kilm.'], [`įtakoj${L}`, 'paveiks'], [`daro prasmę`, 'turi prasmę'],
 ];
 
 const TU_LT = ['tu', 'tavo', 'tau', 'tave', 'tavimi', 'tavęs', 'tavyje'];
+
+/** Lines from the prompt examples / rulebook that must not be reused verbatim. */
+export const COPIED_EXAMPLES_LT = [
+  'rūkas praeina', 'kelias lieka', 'pyktis būtų prastas patarėjas', 'lyg kambaryje būtų atvertas langas',
+  'nesėskite pavargęs prie vairo', 'geriausias vaistas – valanda tik dviese',
+];
+/** Idioms allowed at most once per text. */
+export const ONCE_LT = [[`apsišarvu${L} kantryb${L}`, 'apsišarvuoti kantrybe'], [`pinigai mėgsta tyl${L}`, 'pinigai mėgsta tylą'],
+  [`(?:prie )?vair(?:o|uo${L}|uod${L})`, 'vairavimas']];
+const PRESENT_WHY_LT = [`stabdo`, `tikrina`, `kelia`, `sušildo`, `atneša`, `neša`, `keičia`, `spaudžia`, `ragina`, `kviečia`, `stiprina`, `primena`, `skatina`, `žadina`, `palaiko`];
 
 /** Word n-grams repeated within the text (length n). */
 function repeatedNgrams(text, n = 6) {
@@ -414,7 +424,56 @@ export function checkStyle(text, { lang = 'lt', allowPlanets = false, jus = true
   for (const g of repeatedNgrams(text, 6)) {
     v.push({ rule: 'repetition', severity: 'warning', match: g, detail: 'phrase repeated within the text' });
   }
+  // internal labels / data talk leaking into reader text
+  for (const m of new Set(allMatches(/(?<![\p{L}\d])T\d{1,2}(?![\p{L}\d])/gu, text))) {
+    v.push({ rule: 'id_leak', severity: 'error', match: m, detail: 'internal theme label in reader text', sentence: findSentence(m) });
+  }
+  if (lt) {
+    for (const m of new Set(allMatches(wordRe([`vidurk${L}`, `bal(?:ų|ai|as)`]), text))) {
+      v.push({ rule: 'data_talk', severity: 'warning', match: m, detail: 'numbers/data talk in reader text', sentence: findSentence(m) });
+    }
+    const low = text.toLocaleLowerCase('lt');
+    for (const ex of COPIED_EXAMPLES_LT) {
+      if (low.includes(ex)) v.push({ rule: 'copied_example', severity: 'warning', match: ex, detail: 'line copied from the prompt examples' });
+    }
+    for (const [src, label] of ONCE_LT) {
+      const n = allMatches(wordRe([src]), text).length;
+      if (n > 1) v.push({ rule: 'overused', severity: 'warning', match: label, detail: `used ${n}× (max 1)` });
+    }
+  }
   return v;
+}
+
+/** Checks for one "why" line: one planet, future tense. */
+export function checkWhy(text, { lang = 'lt' } = {}) {
+  const v = [];
+  const planets = new Set(allMatches(wordRe(lang === 'lt' ? PLANETS_LT : PLANETS_EN), text).map((m) => m.toLocaleLowerCase(lang).slice(0, 4)));
+  if (planets.size > 1) v.push({ rule: 'why_rules', severity: 'error', match: [...planets].join(', '), detail: 'more than one planet in a "why" line', sentence: text });
+  if (lang === 'lt') {
+    for (const m of new Set(allMatches(wordRe(PRESENT_WHY_LT), text))) {
+      v.push({ rule: 'why_rules', severity: 'warning', match: m, detail: 'present tense in "why" (use future)', sentence: text });
+    }
+  }
+  return v;
+}
+
+/** Possible misspelled member names: a capitalised word whose stem is one edit away from a member's stem. */
+export function nameTypos(text, memberNames = []) {
+  const stem = (w) => w.replace(/(?:iaus|iui|ius|ių|ai|au|as|ą|ui|o|u|e|ė|ės|ei|ę|is|io|į|ys|us|a|os|oje|ėje|i)$/u, '');
+  const lev = (a, b) => {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  };
+  const stems = memberNames.map((n) => stem(n)).filter((x) => x.length >= 3);
+  const out = new Set();
+  for (const tok of String(text).match(/(?<![\p{L}])\p{Lu}\p{Ll}{2,}/gu) || []) {
+    const ts = stem(tok);
+    if (ts.length < 3 || stems.includes(ts)) continue;
+    if (stems.some((s) => s.slice(0, 2) === ts.slice(0, 2) && Math.abs(s.length - ts.length) === 1 && lev(s, ts) === 1)) out.add(tok);
+  }
+  return [...out];
 }
 
 /** Sentences shared word for word between two texts (bundle de-duplication). */

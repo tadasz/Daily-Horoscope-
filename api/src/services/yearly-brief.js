@@ -49,9 +49,42 @@ function firstSunday(year, month) {
   return null;
 }
 
-/** Lithuanian calendar hooks for the year (fixed and movable). */
-export function holidays(year) {
+/** Country of a person from explicit `country` or the birth/home time zone (LT default). */
+export function countryOf(person) {
+  if (person?.country) return String(person.country).toUpperCase();
+  const tz = person?.tz || '';
+  if (tz === 'Europe/London') return 'GB';
+  if (tz === 'Europe/Dublin') return 'IE';
+  return 'LT';
+}
+
+function nthSunday(year, month, n) {
+  const first = firstSunday(year, month);
+  return first ? addDays(first, 7 * (n - 1)) : null;
+}
+
+const SOLEMN = new Set(['Visų šventųjų diena', 'Vėlinės']);
+
+/** Calendar hooks for the year (fixed and movable) for a country: 'LT' (default), 'GB', 'IE'. */
+export function holidays(year, country = 'LT') {
   const e = easter(year);
+  if (country === 'GB' || country === 'IE') {
+    const list = [
+      [iso(year, 1, 1), 'Naujieji metai', 'Naujuosius metus', 'New Year’s Day'],
+      [iso(year, 2, 14), 'Valentino diena', 'Valentino dieną', 'Valentine’s Day'],
+      ...(country === 'IE' ? [[iso(year, 3, 17), 'Šv. Patriko diena', 'Šv. Patriko dieną', 'St Patrick’s Day']] : []),
+      [addDays(e, -21), 'Motinos diena', 'Motinos dieną', 'Mother’s Day (Mothering Sunday)'],
+      [e, 'Velykos', 'Velykas', 'Easter'],
+      [nthSunday(year, 6, 3), 'Tėvo diena', 'Tėvo dieną', 'Father’s Day'],
+      [iso(year, 10, 31), 'Helovinas', 'Heloviną', 'Halloween'],
+      ...(country === 'GB' ? [[iso(year, 11, 5), 'Laužų naktis', 'Laužų naktį', 'Bonfire Night']] : []),
+      [iso(year, 12, 24), 'Kūčios', 'Kūčias', 'Christmas Eve'],
+      [iso(year, 12, 25), 'Kalėdos', 'Kalėdas', 'Christmas Day'],
+      [iso(year, 12, 26), country === 'IE' ? 'Šv. Stepono diena' : 'Antroji Kalėdų diena', country === 'IE' ? 'Šv. Stepono dieną' : 'antrąją Kalėdų dieną', country === 'IE' ? 'St Stephen’s Day' : 'Boxing Day'],
+      [iso(year, 12, 31), 'Senųjų metų vakaras', 'Senųjų metų vakarą', 'New Year’s Eve'],
+    ];
+    return list.map(([date, lt, ltPer, en]) => ({ date, lt, ltPer, en, solemn: false })).sort((a, b) => a.date.localeCompare(b.date));
+  }
   const list = [
     // [date, LT name, LT form after "per …", EN]
     [iso(year, 1, 1), 'Naujieji metai', 'Naujuosius metus', 'New Year’s Day'],
@@ -71,7 +104,7 @@ export function holidays(year) {
     [iso(year, 12, 25), 'Kalėdos', 'Kalėdas', 'Christmas'],
     [iso(year, 12, 31), 'Senųjų metų vakaras', 'Senųjų metų vakarą', 'New Year’s Eve'],
   ];
-  return list.map(([date, lt, ltPer, en]) => ({ date, lt, ltPer, en })).sort((a, b) => a.date.localeCompare(b.date));
+  return list.map(([date, lt, ltPer, en]) => ({ date, lt, ltPer, en, solemn: SOLEMN.has(lt) })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 // ---------------------------------------------------------------------------
@@ -165,13 +198,18 @@ const WHY_PLANET = {
 
 function cycleFact(planet, fam, { eclipseExact = false } = {}) {
   if (eclipseExact) return { lt: 'taip nutinka retai', en: 'this is rare' };
+  // facts are about this planet touching the same birth point (conjunction / 2 hard / 4 soft contacts per cycle)
   if (planet === 'Saturn') return fam === 'conj'
     ? { lt: 'taip nutinka maždaug kartą per 29 metus', en: 'about once every 29 years' }
-    : fam === 'hard' ? { lt: 'panašūs išbandymai grįžta maždaug kas 7 metus', en: 'similar tests come round about every 7 years' } : null;
+    : fam === 'hard' ? { lt: 'panašūs išbandymai grįžta maždaug kas 7 metus', en: 'similar tests come round about every 7 years' }
+      : { lt: 'tokia atrama ateina maždaug kas 7 metus', en: 'this kind of support comes about every 7 years' };
   if (planet === 'Jupiter') return fam === 'conj'
     ? { lt: 'taip nutinka maždaug kartą per 12 metų', en: 'about once every 12 years' }
-    : { lt: 'tokia proga būna ne kasmet', en: 'not something that happens every year' };
-  if (planet === 'Uranus' && fam === 'hard') return { lt: 'panašus laikotarpis būna maždaug kas 20 metų', en: 'about every 20 years' };
+    : fam === 'hard' ? { lt: 'tokių metų būna kas trejus ar ketverius metus', en: 'this comes round every three or four years' }
+      : { lt: 'panaši proga pasitaiko maždaug kas trejus metus', en: 'a chance like this comes about every three years' };
+  if (planet === 'Uranus') return fam === 'soft'
+    ? { lt: 'tokių netikėtumų laikotarpis būna maždaug kas 20 metų', en: 'about every 20 years' }
+    : { lt: 'panašus laikotarpis būna maždaug kas 20 metų', en: 'about every 20 years' };
   if (['Neptune', 'Pluto'].includes(planet) && fam !== 'soft') return { lt: 'tai nutinka kartą ar du per gyvenimą', en: 'once or twice in a lifetime' };
   return null;
 }
@@ -208,10 +246,10 @@ export function buildPeriods(events, { year, hasTime }) {
       };
     } else if (e.type === 'retrograde') {
       const touched = e.natal_points_touched || [];
-      shared = touched.length === 0;
+      shared = true; // same for everyone: family piece / one practical note, never a personal theme
       key = `retro|${planet}|${e.start}`;
       if (planet === 'Mercury') theme = { lt: 'laikas viską tikrinti dukart: dokumentai, žinutės, technika, kelionės', en: 'time to double-check: paperwork, messages, gadgets, travel', nature: 'sulėtėjimas' };
-      else if (planet === 'Mars') theme = { lt: 'didesni darbai ir sumanymai sulėtėja, grįžta taisyti', en: 'bigger projects slow down and come back for fixing', nature: 'sulėtėjimas' };
+      else if (planet === 'Mars') theme = { lt: 'didesni darbai ir sumanymai sulėtės, kai ką teks taisyti iš naujo', en: 'bigger projects slow down and some need redoing', nature: 'sulėtėjimas' };
       else if (planet === 'Venus') theme = { lt: 'grįžta seni jausmai ir senos išlaidos', en: 'old feelings and old expenses return', nature: 'sulėtėjimas' };
       else continue;
       area = touched.length ? AREA_OF_POINT[touched[0]] : null;
@@ -252,7 +290,27 @@ export function buildPeriods(events, { year, hasTime }) {
       weight: g.weight,
     };
   });
-  return periods.sort((a, b) => a.start.localeCompare(b.start));
+  const MIN_DAYS = 21, MAX_THEMES = 6;
+  const dur = (p) => Math.max(...p.passes.map((x) => daysBetween(x.start, x.end)));
+  // merge same planet + same kind when their windows overlap or nearly touch (one theme, several life areas)
+  const merged = [];
+  for (const p of periods.filter((x) => !x.shared && x.planet !== 'eclipse').sort((a, b) => a.start.localeCompare(b.start))) {
+    const m = merged.find((q) => q.planet === p.planet && q.family === p.family
+      && daysBetween(q.end, p.start) <= 14 && daysBetween(p.end, q.start) <= 14);
+    if (!m) { merged.push({ ...p, passes: [...p.passes], peaks: [...p.peaks] }); continue; }
+    if (p.area_lt && m.area_lt && !m.area_lt.includes(p.area_lt)) { m.area_lt = `${m.area_lt}; ${p.area_lt}`; m.area_en = `${m.area_en}; ${p.area_en}`; }
+    m.passes = [...m.passes, ...p.passes].sort((a, b) => a.start.localeCompare(b.start))
+      .reduce((acc, x) => { const l = acc[acc.length - 1]; if (l && daysBetween(l.end, x.start) <= 14) { if (x.end > l.end) l.end = x.end; } else acc.push({ ...x }); return acc; }, []);
+    m.peaks = [...new Set([...m.peaks, ...p.peaks])].sort();
+    m.start = m.passes[0].start; m.end = m.passes[m.passes.length - 1].end;
+    m.continues_after_year = m.end > `${year}-12-31`;
+    m.weight = Math.max(m.weight, p.weight);
+    m.key = `${m.key}+${p.key}`;
+  }
+  const personal = [...merged, ...periods.filter((x) => x.planet === 'eclipse')]
+    .filter((p) => p.planet === 'eclipse' || dur(p) >= MIN_DAYS)
+    .sort((a, b) => b.weight - a.weight).slice(0, MAX_THEMES);
+  return [...personal, ...periods.filter((p) => p.shared)].sort((a, b) => a.start.localeCompare(b.start));
 }
 
 // ---------------------------------------------------------------------------
@@ -269,8 +327,8 @@ const AREA_BY_BAND = {
 };
 const WEEKDAY_AREAS = new Set(['work', 'money']);
 
-function pickBestDay(m, area, superl) {
-  const lucky = m.lucky_days || [];
+function pickBestDay(m, area, superl, solemn = new Set()) {
+  const lucky = (m.lucky_days || []).filter((d) => !solemn.has(d));
   if (!lucky.length) return null;
   const yearBest = Object.entries(superl || {}).filter(([k, d]) => k.startsWith('best_') && lucky.includes(d)).map(([k, d]) => ({ k, d }));
   // a "best of the year" day in this month always wins, its use follows its kind and weekday
@@ -287,6 +345,41 @@ function pickBestDay(m, area, superl) {
   return { date: d, use: isWeekend(d) && WEEKDAY_AREAS.has(area) ? 'rest' : area };
 }
 
+// Warning pool by age band and area: each warning is offered at most once a year (rulebook: no repeated tics).
+const WARNINGS = {
+  adult: {
+    health: ['nugara ir sąnariai: nekelkite sunkių daiktų', 'nevairuokite pavargę ir neskubėkite kelyje', 'peršalimas: šilčiau rengtis, daugiau miegoti', 'nepersitempkite sportuodami', 'akys ir ekranai: daugiau pertraukų', 'miegas: eiti gulti anksčiau'],
+    money: ['impulsyvūs pirkiniai', 'paskolos artimiesiems', 'smulkus sutarčių šriftas', 'nuolaidų ir akcijų spąstai'],
+    work: ['skuboti pažadai', 'ginčai laiškais ir žinutėmis', 'per daug darbų vienu metu'],
+    love: ['neišsakyti lūkesčiai', 'aštrus žodis, kurio vėliau gailėsitės'],
+  },
+  senior: {
+    health: ['slidūs laiptai ir kopėčios', 'peršalimas: šilčiau rengtis', 'nepersitempkite sode ar namų darbuose', 'vaistus ir gydytojo patarimus vertinkite rimtai', 'nevairuokite pavargę'],
+    money: ['telefoniniai sukčiai ir „skubūs“ prašymai', 'impulsyvūs pirkiniai'],
+    work: ['per daug svetimų rūpesčių', 'remontas vienam – geriau su pagalba'],
+    love: ['neišsakytos nuoskaudos', 'per didelis rūpestis kitais savo sąskaita'],
+  },
+  teen: {
+    health: ['miegas ir ekranai vakare', 'traumos sporte – apšilkite', 'nuovargis prieš atsiskaitymus'],
+    money: ['kišenpinigiai išleisti per vieną dieną'],
+    work: ['atidėliojami namų darbai', 'per daug būrelių vienu metu'],
+    love: ['gandai ir žinutės, kurių vėliau gailėsitės', 'nesutarimai su draugais'],
+  },
+  child: { health: ['miegas ir ekranai', 'atsargiai žaidžiant lauke'], money: [], work: ['nuovargis po mokyklos'], love: ['susipykimai su draugais'] },
+  infant: { health: [], money: [], work: [], love: [] },
+};
+
+function warningPicker(band) {
+  const pool = WARNINGS[band] || WARNINGS.adult;
+  const used = new Set();
+  return (area) => {
+    const list = pool[area]?.length ? pool[area] : pool.health;
+    const w = (list || []).find((x) => !used.has(x));
+    if (w) used.add(w);
+    return w || null;
+  };
+}
+
 /**
  * Build the brief for one person.
  * @param {{name:string, birth_date:string, birth_time?:string, gender?:'m'|'f'}} person
@@ -301,7 +394,10 @@ export function buildBrief(person, astroP, { year = 2027, standalone = false } =
   const allPeriods = buildPeriods(astroP.transits?.events, { year, hasTime });
   const periods = infant ? [] : allPeriods.filter((p) => !p.shared);
   const shared = allPeriods.filter((p) => p.shared);
-  const hol = holidays(year);
+  const country = countryOf(person);
+  const hol = holidays(year, country);
+  const solemnDays = new Set(hol.filter((h) => h.solemn).map((h) => h.date));
+  const warnings = warningPicker(age.band);
   const [, bm, bd] = person.birth_date.split('-').map(Number);
 
   const months = (ds.months || []).map((m) => {
@@ -313,8 +409,9 @@ export function buildBrief(person, astroP, { year = 2027, standalone = false } =
     const areaEntries = Object.entries(m.area_means || {}).sort((a, b) => b[1] - a[1]);
     const strongest = m.strongest_area || areaEntries[0]?.[0];
     const weakest = areaEntries.length ? areaEntries[areaEntries.length - 1] : null;
-    const best = pickBestDay(m, strongest, superl);
-    const starting = periods.filter((p) => inMonth(p.start) || (m.month === 1 && p.started_before_year && p.long));
+    const best = pickBestDay(m, strongest, superl, solemnDays);
+    const starting = periods.filter((p) => inMonth(p.start) || (m.month === 1 && p.started_before_year));
+    const returning = periods.filter((p) => p.passes.slice(1).some((x) => inMonth(x.start)));
     const peaking = periods.filter((p) => p.peaks.some(inMonth));
     const ending = periods.filter((p) => inMonth(p.end) && !p.continues_after_year);
     const active = periods.filter((p) => p.passes.some((x) => x.start <= `${year}-${mm}-31` && x.end >= `${year}-${mm}-01`));
@@ -328,6 +425,9 @@ export function buildBrief(person, astroP, { year = 2027, standalone = false } =
         : m.difficult_days[0];
     }
     if (superl.hardest_day && inMonth(superl.hardest_day)) caution = superl.hardest_day;
+    if (caution && solemnDays.has(caution)) caution = (m.difficult_days || []).find((d) => !solemnDays.has(d)) || null;
+    const warnArea = weakest && weakest[1] < 0 ? weakest[0] : 'health';
+    const warning = !infant && caution ? warnings(warnArea) : null;
     return {
       month: m.month,
       verdict,
@@ -340,7 +440,9 @@ export function buildBrief(person, astroP, { year = 2027, standalone = false } =
       caution_day: caution && { date: caution, weekday: weekday(caution), year_hardest: caution === superl.hardest_day },
       lucky_days: m.lucky_days || [],
       difficult_days: m.difficult_days || [],
-      fonas: starting.filter((p) => p.long).map((p) => p.key),
+      fonas: starting.map((p) => p.key),
+      returns: returning.map((p) => p.key),
+      warning,
       starts: starting.map((p) => p.key),
       peaks: peaking.map((p) => ({ key: p.key, dates: p.peaks.filter(inMonth) })),
       ends: ending.map((p) => p.key),
@@ -365,6 +467,7 @@ export function buildBrief(person, astroP, { year = 2027, standalone = false } =
   return {
     year,
     standalone,
+    country,
     name: person.name,
     gender: person.gender || null,
     has_birth_time: hasTime,
@@ -379,6 +482,8 @@ export function buildBrief(person, astroP, { year = 2027, standalone = false } =
       best_months: ranked.slice(0, 3),
       worst_months: ranked.slice(-2).reverse(),
       seasons: { winter: seasonMean([1, 2, 12]), spring: seasonMean([3, 4, 5]), summer: seasonMean([6, 7, 8]), autumn: seasonMean([9, 10, 11]) },
+      season_order: Object.entries({ winter: seasonMean([1, 2, 12]), spring: seasonMean([3, 4, 5]), summer: seasonMean([6, 7, 8]), autumn: seasonMean([9, 10, 11]) })
+        .sort((a, b) => b[1] - a[1]).map(([k]) => k),
       year_days: superl,
     },
     numbers: infant ? null : {
@@ -391,8 +496,19 @@ export function buildBrief(person, astroP, { year = 2027, standalone = false } =
 // ---------------------------------------------------------------------------
 // Brief → prompt text (LT / EN)
 // ---------------------------------------------------------------------------
-const USE_LT = { work: 'darbui', money: 'pinigų reikalams', love: 'širdžiai ir artimiesiems', health: 'sveikatai ir judėjimui', rest: 'poilsiui, šeimai ar planams', day: 'svarbiam žingsniui' };
-const USE_EN = { work: 'work', money: 'money matters', love: 'love and family', health: 'health and exercise', rest: 'rest, family or planning', day: 'an important step' };
+const USE_LT_BY_BAND = {
+  adult: { work: 'darbui', money: 'pinigų reikalams', love: 'širdžiai ir artimiesiems', health: 'sveikatai ir judėjimui', rest: 'poilsiui, šeimai ar planams' },
+  senior: { work: 'namų darbams ir sumanymams', money: 'pinigų reikalams', love: 'artimiesiems ir svečiams', health: 'sveikatai ir pasivaikščiojimams', rest: 'poilsiui ir artimiesiems' },
+  teen: { work: 'mokslams ir atsiskaitymams', money: 'pomėgiams', love: 'draugams', health: 'sportui ir judėjimui', rest: 'poilsiui ir draugams' },
+  child: { work: 'mokyklai ir būreliams', money: 'pomėgiams', love: 'draugams ir žaidimams', health: 'judėjimui lauke', rest: 'šeimos išvykai' },
+};
+const USE_EN_BY_BAND = {
+  adult: { work: 'work', money: 'money matters', love: 'love and family', health: 'health and exercise', rest: 'rest, family or planning' },
+  senior: { work: 'jobs around the house and projects', money: 'money matters', love: 'family and visitors', health: 'health and walks', rest: 'rest and family' },
+  teen: { work: 'school and tests', money: 'hobbies', love: 'friends', health: 'sport and exercise', rest: 'rest and friends' },
+  child: { work: 'school and clubs', money: 'hobbies', love: 'friends and play', health: 'playing outdoors', rest: 'a family outing' },
+};
+const SEASON_LT = { winter: 'žiema', spring: 'pavasaris', summer: 'vasara', autumn: 'ruduo' };
 const BAND_LT = {
   infant: 'kūdikis ar mažylis (iki 3 m.): skaitinys skirtas TĖVAMS; tik nuotaika, miegas, žaidimai, atradimai, dienos ritmas. Jokių pinigų, darbo, meilės, numerologijos; jokių spėjimų apie pirmus žodžius ar žingsnius; „pirmas/pirmoji“ – tik jei pažymėta duomenyse.',
   child: 'vaikas (4–12 m.): draugai, žaidimai, mokykla, pomėgiai, savijauta. Jokių pinigų, darbo, meilės.',
@@ -420,7 +536,9 @@ export function briefText(b, lang = 'lt') {
   const L = [];
   const mName = (m) => (lt ? MONTHS_LT.nom[m - 1] : MONTHS_EN[m - 1]);
   const pById = new Map([...b.periods, ...b.shared_periods].map((p, i) => [p.key, p]));
-  const pid = (key) => `T${b.periods.findIndex((p) => p.key === key) + 1}`;
+  const q = (t) => (lt ? `„${t}“` : `"${t}"`);
+  const pid = (key) => { const p = b.periods.find((x) => x.key === key); return p ? q(lt ? p.theme_lt : p.theme_en) + (p.area_lt ? ` (${lt ? p.area_lt : p.area_en})` : '') : ''; };
+  const USE = (lt ? USE_LT_BY_BAND : USE_EN_BY_BAND)[b.age.band] || (lt ? USE_LT_BY_BAND : USE_EN_BY_BAND).adult;
   const infant = b.age.band === 'infant';
 
   if (lt) {
@@ -441,8 +559,8 @@ export function briefText(b, lang = 'lt') {
   if (!infant) {
     const r = b.ranking;
     L.push(lt
-      ? `\nMETŲ EIGA (pagal skaičiavimus): geriausi mėnesiai – ${r.best_months.map(mName).join(', ')}; sunkiausi – ${r.worst_months.map(mName).join(', ')}. Metų laikų vidurkiai: žiema ${r.seasons.winter}, pavasaris ${r.seasons.spring}, vasara ${r.seasons.summer}, ruduo ${r.seasons.autumn} (didesnis = palankesnis). Teiginius „geriausias / sunkiausias“ rašykite tik pagal šiuos duomenis.`
-      : `\nSHAPE OF THE YEAR (computed): best months – ${r.best_months.map(mName).join(', ')}; hardest – ${r.worst_months.map(mName).join(', ')}. Season means: winter ${r.seasons.winter}, spring ${r.seasons.spring}, summer ${r.seasons.summer}, autumn ${r.seasons.autumn} (higher = better). Make "best/hardest" claims only from this.`);
+      ? `\nMETŲ EIGA: geriausi mėnesiai – ${r.best_months.map(mName).join(', ')}; sunkiausi – ${r.worst_months.map(mName).join(', ')}. Metų laikai nuo palankiausio: ${r.season_order.map((k) => SEASON_LT[k]).join(', ')}. Teiginius „geriausias / sunkiausias“ rašykite tik pagal tai; skaičių ir „vidurkių“ neminėkite.`
+      : `\nSHAPE OF THE YEAR: best months – ${r.best_months.map(mName).join(', ')}; hardest – ${r.worst_months.map(mName).join(', ')}. Seasons from best to hardest: ${r.season_order.join(', ')}. Make "best/hardest" claims only from this; never mention numbers or "averages".`);
     const yd = r.year_days || {};
     const ydl = [['best_day', 'geriausia metų diena', 'best day of the year'], ['hardest_day', 'sunkiausia metų diena', 'hardest day of the year'],
       ['best_work_day', 'geriausia darbo diena', 'best work day'], ['best_love_day', 'geriausia diena širdžiai', 'best day for love'],
@@ -451,13 +569,13 @@ export function briefText(b, lang = 'lt') {
     if (ydl.length) L.push(`${lt ? 'Metų dienos' : 'Days of the year'}: ${ydl.join('; ')}.`);
 
     if (b.periods.length) {
-      L.push(lt ? '\nILGESNI LAIKOTARPIAI (temos; astrologija skliaustuose – tik eilutėms „Kodėl“):' : '\nLONGER PERIODS (themes; astrology in brackets – only for "Why" lines):');
+      L.push(lt ? '\nILGESNI LAIKOTARPIAI (temos; astrologija skliaustuose – tik eilutėms „Kodėl“; temų pavadinimus perpasakokite savais žodžiais):' : '\nLONGER PERIODS (themes; astrology in brackets – only for "Why" lines; retell theme names in your own words):');
       b.periods.forEach((p, i) => {
         const passes = p.passes.map((x) => formatRange(x.start, x.end, lang, { year: 'auto' })).join(lt ? ' ir vėl ' : ' and again ');
         const flags = [p.started_before_year && (lt ? 'prasidėjo dar praėjusiais metais' : 'started last year'),
           p.continues_after_year && (lt ? 'tęsis ir kitais metais' : 'continues into next year'),
           p.passes.length > 1 && (lt ? 'grįš antrą kartą' : 'returns a second time')].filter(Boolean);
-        L.push(`T${i + 1}. ${lt ? p.theme_lt : p.theme_en}${p.area_lt ? ` – ${lt ? p.area_lt : p.area_en}` : ''}. ${lt ? 'Kada' : 'When'}: ${passes}${p.peaks.length ? `; ${lt ? 'stipriausia' : 'peak'} ${p.peaks.map((d) => formatDate(d, lang)).join(', ')}` : ''}.${flags.length ? ` (${flags.join('; ')})` : ''}${p.why_lt ? ` [${lt ? 'Kodėl' : 'Why'}: ${lt ? p.why_lt : p.why_en}]` : ''}`);
+        L.push(`- ${q(lt ? p.theme_lt : p.theme_en)}${p.area_lt ? ` – ${lt ? p.area_lt : p.area_en}` : ''}. ${lt ? 'Kada' : 'When'}: ${passes}${p.peaks.length ? `; ${lt ? 'stipriausia' : 'peak'} ${p.peaks.map((d) => formatDate(d, lang)).join(', ')}` : ''}.${flags.length ? ` (${flags.join('; ')})` : ''}${p.why_lt ? ` [${lt ? 'Kodėl' : 'Why'}: ${lt ? p.why_lt : p.why_en}]` : ''}`);
       });
     }
     const sharedPractical = b.shared_periods.filter((p) => p.planet === 'Mercury' || p.planet === 'Mars');
@@ -491,15 +609,17 @@ export function briefText(b, lang = 'lt') {
     const act = m.active.filter((k) => !m.fonas.includes(k));
     if (act.length) parts.push(`${lt ? 'tęsiasi' : 'ongoing'}: ${act.map(pid).join(', ')}`);
     if (m.peaks.length) parts.push(`${lt ? 'stipriausia' : 'peaks'}: ${m.peaks.map((x) => `${pid(x.key)} ${x.dates.map((d) => formatDate(d, lang)).join(', ')}`).join('; ')}`);
+    if (m.returns?.length) parts.push(`${lt ? 'GRĮŽTA (vėl prasideda)' : 'RETURNS'}: ${m.returns.map(pid).join(', ')}`);
     if (m.ends.length) parts.push(`${lt ? 'baigiasi' : 'ends'}: ${m.ends.map(pid).join(', ')}`);
-    if (m.best_day) parts.push(`${lt ? 'GERIAUSIA DIENA' : 'BEST DAY'}: ${fmtDay(m.best_day.date, lang)} – ${infant ? (lt ? 'išvykai, svečiams ar naujai patirčiai' : 'an outing, visitors or something new') : (lt ? USE_LT : USE_EN)[m.best_day.use] || m.best_day.use}${m.best_day.year_best ? (lt ? ' (metų geriausia)' : ' (best of the year)') : ''}`);
+    if (m.best_day) parts.push(`${lt ? 'GERIAUSIA DIENA' : 'BEST DAY'}: ${fmtDay(m.best_day.date, lang)} – ${infant ? (lt ? 'išvykai, svečiams ar naujai patirčiai' : 'an outing, visitors or something new') : USE[m.best_day.use] || m.best_day.use}${m.best_day.year_best ? (lt ? ' (metų geriausia)' : ' (best of the year)') : ''}`);
     if (m.caution_day) parts.push(`${lt ? 'atsargiau' : 'careful'}: ${fmtDay(m.caution_day.date, lang)}${m.caution_day.year_hardest ? (lt ? ' (sunkiausia metų diena)' : ' (hardest day of the year)') : ''}`);
+    if (m.warning) parts.push(`${lt ? 'įspėjimo tema (naudokite šią, ne kitą)' : 'warning topic (use this one)'}: ${m.warning}`);
     if (m.birthday) {
       parts.push(lt
         ? `GIMTADIENIS ${fmtDay(m.birthday.date, lang)}${m.birthday.holiday ? `, per ${m.birthday.holiday}` : ''}: sulauks ${ageGenitiveLT(m.birthday.age)}${m.birthday.age === 1 ? ' – pirmasis gimtadienis' : m.birthday.round ? ' (jubiliejus)' : ''}`
         : `BIRTHDAY ${fmtDay(m.birthday.date, lang)}: turns ${m.birthday.age}${m.birthday.round ? ' (milestone)' : ''}`);
     }
-    if (m.holidays.length) parts.push(`${lt ? 'šventės' : 'holidays'}: ${m.holidays.map((h) => `${lt ? h.lt : h.en} (${formatDate(h.date, lang)})`).join(', ')}`);
+    if (m.holidays.length) parts.push(`${lt ? 'šventės (minėkite tik jei tinka patarimui)' : 'holidays (mention only if it fits the advice)'}: ${m.holidays.map((h) => `${lt ? h.lt : h.en} (${formatDate(h.date, lang)})${h.solemn ? (lt ? ' – rimties diena, ne šventimui' : ' – a solemn day') : ''}`).join(', ')}`);
     L.push(`- ${parts.join('. ')}.`);
   }
   return L.join('\n').replace(/\.\.(?=\s|$|\))/g, '.').replace(/\.\. /g, '. ');

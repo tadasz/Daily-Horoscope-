@@ -10,7 +10,7 @@
  * brief first (themes, periods, computed ages, weekdays, holidays, best/caution days). The model writes;
  * code decides every fact.
  */
-import { formatDate, formatDateList, monthName, REF_YEAR, describePair } from '../i18n/astro-lt.js';
+import { formatDate, formatDateList, formatRange, monthName, REF_YEAR, PAIR_TOPICS } from '../i18n/astro-lt.js';
 import { briefText, briefDates, ageGenitiveLT } from '../services/yearly-brief.js';
 import { contentRulesPrompt } from './rules.js';
 
@@ -251,16 +251,18 @@ export const LANGUAGE_EN = `LANGUAGE
 
 const ASTRO_RULES_LT = `ASTROLOGIJA TEKSTE
 - Jokių aspektų, namų, laipsnių, „tranzitų“, „retrogradinių“, „Ascendento“. Planetų vardai – TIK lauke „why“.
-- „why“ – ne daugiau kaip 3 mėnesiuose per metus (patys svarbiausi). Vienas paprastas sakinys iš duomenų [Kodėl: …], pvz.: „Saturnas, kantrybės ir ribų planeta, tuo metu stabdys jūsų veržlumą – panašūs išbandymai grįžta maždaug kas 7 metus.“ Kitur „why“ = "".
+- „why“ – GRIEŽTAI ne daugiau kaip 3 mėnesiuose per metus (patys svarbiausi). Vienas paprastas sakinys iš duomenų [Kodėl: …], VIENA planeta, BŪSIMUOJU laiku, pvz.: „Saturnas, kantrybės ir ribų planeta, tuo metu stabdys jūsų veržlumą – panašūs išbandymai grįžta maždaug kas 7 metus.“ Ciklo faktą imkite iš duomenų, nekartokite to paties fakto dviejuose „why“. Kitur „why“ = "".
 - Temas (T1, T2…) perteikite žmonių kalba: „rūkas“, „kantrybės išbandymas“, „malonūs netikėtumai“.`;
 
 const ASTRO_RULES_EN = `ASTROLOGY IN THE TEXT
 - No aspects, houses, degrees, "transits", "retrograde", "Ascendant". Planet names ONLY in the "why" field.
-- "why" in at most 3 pivotal months a year: one plain sentence from the data [Why: …]. Elsewhere "why" = "".
+- "why" in AT MOST 3 pivotal months a year: one plain sentence from the data [Why: …], ONE planet, future tense, no repeated cycle fact. Elsewhere "why" = "".
 - Turn the themes (T1, T2…) into everyday language.`;
 
 const DATE_RULES_LT = `DATOS
-- Kiekviena data – tik iš duomenų. Mėnesio tekste 1–2 tikslios datos, kiekviena susieta su veiksmu („Apie gegužės 10 d. nesiginčykite…“). Visa kita – laikotarpiais: „pirmoje pusėje“, „antroje dekadoje“, „mėnesio gale“.
+- Kiekviena data – tik iš duomenų. „text“ lauke – NE DAUGIAU KAIP 2 tikslios datos, kiekviena susieta su veiksmu („Apie gegužės 10 d. nesiginčykite…“); „fonas“ lauke – tik laikotarpio pradžia ir pabaiga. Visa kita – laikotarpiais: „pirmoje pusėje“, „antroje dekadoje“, „mėnesio gale“.
+- Švenčių nevardinkite sąrašu. Šventę minėkite tik tada, kai ji tinka patarimui; rimties dienų (Visų šventųjų, Vėlinių) nevadinkite gera ar švente.
+- ĮSPĖJIMAI: jei mėnesiui duota „įspėjimo tema“, naudokite būtent ją ir tik tame mėnesyje; tos pačios temos per metus nekartokite. Vairavimą minėkite ne daugiau kaip kartą per metus, nepilnamečiams – niekada.
 - „Atsargiau“ dienų nereikia kiekvieną mėnesį – tik ten, kur duomenyse pažymėta „atsargiau“.
 - best_day.date – tiksliai ta GERIAUSIA DIENA, kuri nurodyta mėnesiui; jos paskirtis – kaip duomenyse (savaitgalį – poilsiui, šeimai, planams; darbo dieną – darbui, pinigams).
 - Jei data sutampa su švente ar gimtadieniu, įvardykite tai („per Jonines“, „Kūčios bus…“).
@@ -268,7 +270,9 @@ const DATE_RULES_LT = `DATOS
 - Jei tema grįš vėliau metais, ankstesnės jos dalies nevadinkite „paskutine“.`;
 
 const DATE_RULES_EN = `DATES
-- Every date from the data only. 1–2 exact dates per month text, each tied to an action; otherwise "early/mid/late month".
+- Every date from the data only. AT MOST 2 exact dates in "text", each tied to an action; "fonas" only the period start and end; otherwise "early/mid/late month".
+- Do not list holidays; mention one only if it fits the advice. Solemn days are never "good days".
+- WARNINGS: where the data gives a "warning topic", use exactly that one, once a year. Driving at most once a year, never for under-18s.
 - Caution days only where the data marks one. best_day.date must be the BEST DAY given for that month, used as the data says (weekends: rest, family, planning; weekdays: work, money).
 - Name holidays and birthdays when a date falls on one. "Best/hardest" claims only from the data. If a theme returns later, don't call the earlier pass the "last".`;
 
@@ -284,7 +288,7 @@ const STYLE_EXAMPLE_LT = `PAVYZDYS – trys mėnesiai iš patvirtinto skaitinio 
 Mažylio skaitinio mėnuo (tėvams):
 {"month":2,"fonas":"","text":"Vasaris bus palankus ir „kalbus“: Marius greičiausiai daugiau vapės, mėgdžios garsus ir bandys jums kažką papasakoti. Atsakykite jam – dabar kiekvienas pokalbis ypač svarbus. Užgavėnės bus pirmosios, kurias jis jau tikrai pastebės: kaukės, blynai ir triukšmas greičiausiai jį sužavės.","why":"","best_day":{"date":"2027-02-09","text":"Užgavėnėms"}}
 
-Gerų eilučių pavyzdžiai: „Rūkas praeina – kelias lieka.“ · „Pasijusite lengviau, lyg kambaryje būtų atvertas langas.“ · „Pyktis būtų prastas patarėjas.“`;
+SVARBU: pavyzdžiai rodo toną ir sandarą. Jų sakinių, vaizdų ir posakių NEKOPIJUOKITE (ne „Rūkas praeina – kelias lieka“, ne „Pyktis būtų prastas patarėjas“, ne „lyg kambaryje būtų atvertas langas“, ne „nesėskite pavargęs prie vairo“). Rūko vaizdą naudokite tik jei duomenyse yra rūko tema. Posakius („apsišarvuoti kantrybe“, „pinigai mėgsta tylą“) – ne daugiau kaip kartą per skaitinį. Kiekvienam žmogui kurkite savo vaizdus.`;
 
 const STYLE_EXAMPLE_EN = `EXAMPLE – one approved month (another person's dates – use only the given ones):
 {"month":4,"fonas":"","text":"From the second week it will feel as if every decision is waiting for you – at home, at work, even in family conversations. Don't flinch: this is your chance to show what you can really do. Pick one big job, see it through, and hand the rest to others. Mind your back – rushing this month can cost you. By the end of April you'll feel solid ground under your feet.","why":"Saturn, the planet of slow, hard-won maturity, is testing your strength – about once every 29 years.","best_day":{"date":"2027-04-24","text":"the day you feel your own strength"}}`;
@@ -461,7 +465,7 @@ STRUKTŪRA (JSON laukai)
   • text – apie ${W} žodžių (±15 %): kreipinys vardu ir „jūs“, metų tema žmonių kalba, du ryškiausi mėnesiai, DAUGIAUSIA viena data, vienas žaismingas patarimas;
   • motto – iki 6 žodžių.
 Visas tekstas – apie ${peopleWords} žodžių. Nė dviejų skaitinių nepradėkite vienodai ir nekartokite tų pačių vaizdų.
-Planetų nėra. Mažyliui (iki 3 m.) – tik apie žaidimus, atradimus ir šypsenas; jokių pinigų, darbo ar meilės.
+Planetų nėra. Mažyliui (iki 3 m.) – tik apie žaidimus, atradimus ir šypsenas; jokių pinigų, darbo ar meilės. Kūčių stalas be alkoholio – jokių taurių ar tostų; vietoje jų – kūčiukai, plotkelės, žvakės.
 
 ${contentRulesPrompt('lt', { minorNames: minors, group: true })}
 
@@ -503,7 +507,13 @@ ${JSON_ONLY_EN}`;
 // ---------------------------------------------------------------------------
 export function pairConnections({ lang = 'lt', connections, count = connections.length, minorNames = [] }) {
   const lt = lang === 'lt';
-  const facts = connections.map((c) => describePair(c, c.a, c.b, lang)).filter(Boolean);
+  const clip = (d, lo) => (lo ? (d < `${REF_YEAR}-01-01` ? `${REF_YEAR}-01-01` : d) : (d > `${REF_YEAR}-12-31` ? `${REF_YEAR}-12-31` : d));
+  const facts = connections.map((c) => {
+    const T = PAIR_TOPICS[c.topic];
+    if (!T) return null;
+    const range = formatRange(clip(c.start, true), clip(c.end, false), lang);
+    return lt ? `${c.a} ir ${c.b} – ${T.lt}, ${range}. Kryptis: ${T.hintLT}.` : `${c.a} and ${c.b} – ${T.en}, ${range}. Angle: ${T.hintEN}.`;
+  }).filter(Boolean);
 
   const system = lt ? `Jūs rašote trumpus, žaismingus spėjimus, kaip ${REF_YEAR} metais klostysis ryšiai tarp šeimos ar draugų grupės narių. Juos skaitys garsiai prie Kūčių stalo.
 
@@ -559,6 +569,7 @@ export const SUPERLATIVE_METRICS = {
   energy: { lt: () => 'daugiausia energijos ir drąsos', en: () => 'most energy and courage' },
   love: { lt: () => 'daugiausia meilės ženklų', en: () => 'most love signals', adultOnly: true },
   smiles: { lt: () => 'daugiausia šypsenų ir atradimų (mažylis)', en: () => 'most smiles and discoveries (the little one)' },
+  family_warmth: { lt: () => 'daugiausia artimųjų šilumos ir svečių', en: () => 'most warmth from family and visitors' },
 };
 
 function superlativeFact(c, lang, minor) {
@@ -586,7 +597,7 @@ ${LANGUAGE_LT}
 
 UŽDUOTIS
 - Lygiai ${count} titulai – po vieną KIEKVIENAM žmogui, niekas neturi likti be titulo.
-- „title“ – iki 5 žodžių, šmaikštus ir visada teigiamas. Giminę derinkite prie vardo; jei abejojate – nuo giminės nepriklausomas žodis.
+- „title“ – iki 5 žodžių, DAIKTAVARDINĖ frazė (titulas, ne sakinys), pvz., „Metų sėkmės magnetas“, „Šeimos kelionių kapitonė“; šmaikštus ir visada teigiamas. Giminę derinkite prie vardo; jei abejojate – nuo giminės nepriklausomas žodis.
 - „text“ – apie 15 žodžių, BŪSIMUOJU laiku („bus“, „atneš“), remiantis pateiktu faktu; data ar skaičius – tik iš duomenų.
 - Niekada neigiamų ar dviprasmiškų titulų; jokių užuominų apie amžių, svorį ar pinigų trūkumą.
 
@@ -609,4 +620,32 @@ ${JSON_ONLY_EN}`;
   const allowed = new Set();
   for (const c of candidates) [c.date, ...(c.dates || [])].forEach((d) => d && allowed.add(String(d).slice(0, 10)));
   return { system, user, schema: SUPERLATIVES_SCHEMA, allowedDates: [...allowed].sort() };
+}
+
+// ---------------------------------------------------------------------------
+// 6. LT editor pass (second call): fix language + automated findings, same schema
+// ---------------------------------------------------------------------------
+/**
+ * @param {{lang?:string, data:object, findings:object[], schema:object, brief?:string}} args
+ */
+export function editorPass({ lang = 'lt', data, findings = [], schema, brief = '' }) {
+  const list = findings
+    .filter((f) => !['repetition'].includes(f.rule) || findings.length < 40)
+    .slice(0, 60)
+    .map((f) => `- [${f.severity === 'error' ? 'KLAIDA' : 'pastaba'}] ${f.rule}${f.match ? ` „${f.match}“` : ''}: ${f.detail}${f.sentence ? ` — sakinys: „${String(f.sentence).slice(0, 200)}“` : ''}`)
+    .join('\n');
+  const system = `Jūs – patyrusi lietuvių kalbos redaktorė, redaguojanti populiaraus žurnalo horoskopus. Gaunate jau parašytą metų horoskopą (JSON) ir automatinių patikrų pastabas. Jūsų darbas – grąžinti TĄ PATĮ JSON, pataisytą:
+
+1. Ištaisykite VISAS pažymėtas KLAIDAS ir, kur pagrįsta, pastabas (pvz., kartojimus, vertalus, per daug datų, nukopijuotas pavyzdžių eilutes).
+2. Ištaisykite gramatiką: linksnius, giminę ir skaičių (derinkite pagal žmogaus lytį), skaitvardžius, skyrybą (kablelius prieš šalutinius sakinius, brūkšnius su tarpais).
+3. Pašalinkite vertalus ir kanceliarizmus; tekstas turi skambėti natūraliai lietuviškai. Kreipinys – „jūs“, laikas – būsimasis.
+4. Nekeiskite faktų: datų, mėnesių, vardų, amžiaus, laikotarpių, planetų. Neišgalvokite naujų datų. Laukai „date“, „key“, „group“, „month“ lieka nepakeisti.
+5. Nekeiskite struktūros ir apimties daugiau nei reikia (ilgis ±10 %). Nepridėkite naujų temų.
+6. Jei sakinys kartojasi ar per dažnai kartojasi tas pats posakis ar įspėjimas – perrašykite kitaip, išlaikydami prasmę.
+
+${LANGUAGE_LT}
+
+Atsakykite tik pataisytu JSON objektu pagal tą pačią schemą.`;
+  const user = `AUTOMATINIŲ PATIKRŲ PASTABOS:\n${list || '- (nėra)'}\n\nDUOMENŲ SANTRAUKA (faktams tikrinti, nekeisti):\n${String(brief).slice(0, 6000)}\n\nTEKSTAS (JSON):\n${JSON.stringify(data)}`;
+  return { system, user, schema };
 }
