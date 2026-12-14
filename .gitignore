@@ -7,3 +7,4 @@ __pycache__/
 .venv/
 ephe/
 eval/out/*-dry/
+eval/out/*/key.json
