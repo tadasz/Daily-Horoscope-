@@ -5,6 +5,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { formatDate } from '../api/src/i18n/astro-lt.js';
 
 const [dir, ...extra] = process.argv.slice(2);
 const all = [dir, ...extra].flatMap((p) => JSON.parse(fs.readFileSync(p.endsWith('.json') ? p : path.join(p, 'results.json'), 'utf8')).results);
@@ -12,12 +13,12 @@ const get = (k) => all.find((r) => r.key === k && r.ok)?.data;
 const MON = ['Sausis', 'Vasaris', 'Kovas', 'Balandis', 'Gegužė', 'Birželis', 'Liepa', 'Rugpjūtis', 'Rugsėjis', 'Spalis', 'Lapkritis', 'Gruodis'];
 const AREA = { love: 'Meilė ir artimieji', work: 'Darbas ir pinigai', health: 'Sveikata ir savijauta' };
 const GROUP = { work: 'Darbui', heart: 'Širdžiai', self: 'Sau', careful: 'Atsargiau' };
-const d = (iso) => iso;
+const d = (iso) => formatDate(iso, 'lt');
 
 function personal(key, title) {
   const x = get(key);
   if (!x) return [];
-  const L = [`## ${title}`, '', `### ${x.headline}`, '', `**Trumpai:** metų žodis – ${x.glance?.word}; stipriausia – ${x.glance?.strongest}; atsargiau – ${x.glance?.careful}.`, '', `**Jūsų 2027-ieji.** ${x.overview}`, ''];
+  const L = [`## ${title}`, '', `### ${x.headline}`, '', '**Trumpai**', `- Metų žodis: ${x.glance?.word}`, `- Stipriausia sritis: ${x.glance?.strongest}`, `- Atsargiau: ${x.glance?.careful}`, '', `**Jūsų 2027-ieji.** ${String(x.overview).replace(/^Jūsų 2027-ieji\.?\s*/u, '')}`, ''];
   for (const a of x.areas || []) L.push(`**${AREA[a.key] || a.key}.** ${a.text}`, '');
   for (const m of x.months || []) {
     L.push(`**${MON[m.month - 1]}.**${m.fonas ? ` *Ilgesnis fonas:* ${m.fonas}` : ''} ${m.text}${m.why ? ` *Kodėl:* ${m.why}` : ''}`);
