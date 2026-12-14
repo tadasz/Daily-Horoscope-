@@ -262,7 +262,7 @@ const ASTRO_RULES_EN = `ASTROLOGY IN THE TEXT
 const DATE_RULES_LT = `DATOS
 - Kiekviena data – tik iš duomenų. „text“ lauke – NE DAUGIAU KAIP 2 tikslios datos, kiekviena susieta su veiksmu („Apie gegužės 10 d. nesiginčykite…“); „fonas“ lauke – tik laikotarpio pradžia ir pabaiga. Visa kita – laikotarpiais: „pirmoje pusėje“, „antroje dekadoje“, „mėnesio gale“.
 - Švenčių nevardinkite sąrašu. Šventę minėkite tik tada, kai ji tinka patarimui; rimties dienų (Visų šventųjų, Vėlinių) nevadinkite gera ar švente.
-- ĮSPĖJIMAI: jei mėnesiui duota „įspėjimo tema“, naudokite būtent ją ir tik tame mėnesyje; tos pačios temos per metus nekartokite. Vairavimą minėkite ne daugiau kaip kartą per metus, nepilnamečiams – niekada.
+- ĮSPĖJIMAI: jei mėnesiui duota „įspėjimo tema“, naudokite būtent ją ir tik tame mėnesyje, bet perpasakokite savais žodžiais (ne pažodžiui); tos pačios temos per metus nekartokite. Vairavimą minėkite ne daugiau kaip kartą per metus, nepilnamečiams – niekada.
 - „Atsargiau“ dienų nereikia kiekvieną mėnesį – tik ten, kur duomenyse pažymėta „atsargiau“.
 - best_day.date – tiksliai ta GERIAUSIA DIENA, kuri nurodyta mėnesiui; jos paskirtis – kaip duomenyse (savaitgalį – poilsiui, šeimai, planams; darbo dieną – darbui, pinigams).
 - Jei data sutampa su švente ar gimtadieniu, įvardykite tai („per Jonines“, „Kūčios bus…“).
@@ -649,10 +649,10 @@ export function editorPass({ lang = 'lt', data, findings = [], schema, brief = '
 1. Ištaisykite VISAS pažymėtas KLAIDAS ir, kur pagrįsta, pastabas (pvz., kartojimus, vertalus, per daug datų, nukopijuotas pavyzdžių eilutes).
 2. Ištaisykite gramatiką: linksnius, giminę ir skaičių (derinkite pagal žmogaus lytį), skaitvardžius, skyrybą (kablelius prieš šalutinius sakinius, brūkšnius su tarpais).
 3. Pašalinkite vertalus ir kanceliarizmus; tekstas turi skambėti natūraliai lietuviškai. Kreipinys – „jūs“, laikas – būsimasis.
-4. Nekeiskite faktų: datų, mėnesių, vardų, amžiaus, laikotarpių, planetų. Neišgalvokite naujų datų. Laukai „date“, „key“, „group“, „month“ lieka nepakeisti.
+4. Nekeiskite faktų: datų, mėnesių, vardų, amžiaus, laikotarpių, planetų, mėnesių vertinimų („lemtingas“, „įtemptas“, „ramus“) ir teiginių „vienas geriausių / sunkiausių“. Nekeiskite atsargių formuluočių į tvirtas („gali atnešti“ lieka „gali atnešti“, „turėtų“ lieka „turėtų“); natūralios tariamosios formos („nei norėtumėte“) – taisyklingos. Nekeiskite stiliaus ten, kur nėra klaidos: jūsų darbas – klaidos, ne perrašymas. Neišgalvokite naujų datų. Laukai „date“, „key“, „group“, „month“ lieka nepakeisti.
 5. Nekeiskite struktūros ir apimties daugiau nei reikia (ilgis ±10 %). Nepridėkite naujų temų.
 6. Jei sakinys kartojasi ar per dažnai kartojasi tas pats posakis ar įspėjimas – perrašykite kitaip, išlaikydami prasmę.
-7. Pastabos „spelling“ – žodis nežinomas žodynui: jei tikrai klaida, pataisykite; jei taisyklingas – palikite. „tu_form“ ir „motto_person“ – pakeiskite į „jūs“ formas (-site, -kite). „conditional“ – tariamąją nuosaką pakeiskite būsimuoju laiku („seksis“). „idiom_not_assigned“ – posakį išmeskite arba pakeiskite duotuoju (POSAKIS).
+7. Pastabos „spelling“ – žodis nežinomas žodynui: kiekvieną patikrinkite; jei tai klaida ar netaisyklinga forma (pvz., „trečieji“ → „tretieji“), būtinai pataisykite; jei taisyklingas – palikite. Tikrinkite ir kreipinio derinimą: „jūs“ vienam žmogui – „jums pačiam / pačiai“, ne „patiems“. „tu_form“ ir „motto_person“ – pakeiskite į „jūs“ formas (-site, -kite). „conditional“ – tariamąją nuosaką pakeiskite būsimuoju laiku („seksis“). „idiom_not_assigned“ – posakį išmeskite arba pakeiskite duotuoju (POSAKIS).
 
 ${LANGUAGE_LT}
 

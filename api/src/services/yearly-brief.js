@@ -408,7 +408,7 @@ export const IDIOMS_LT = [
   ['žodis – ne žvirblis', 'ne žvirbl\\p{L}*'],
   ['akys bijo, rankos daro', 'akys bijo'],
   ['kas lėtai, tas tikrai', 'kas lėtai,? tas tikrai'],
-  ['laikas – geriausias gydytojas', 'geriausias gydytojas'],
+  ['kas ieško, tas randa', 'kas ieško,? tas rand\\p{L}*'],
   ['ne viskas auksas, kas auksu žiba', 'auksu žib\\p{L}*'],
   ['svečiuose gerai, o namie geriausia', 'namie geriausia'],
   ['geriau vėliau negu niekada', 'geriau vėliau ne(?:gu|i) niekada'],
@@ -652,7 +652,7 @@ export function briefText(b, lang = 'lt') {
     if (m.ends.length) parts.push(`${lt ? 'baigiasi' : 'ends'}: ${m.ends.map(pid).join(', ')}`);
     if (m.best_day) parts.push(`${lt ? 'GERIAUSIA DIENA' : 'BEST DAY'}: ${fmtDay(m.best_day.date, lang)} – ${infant ? (lt ? 'išvykai, svečiams ar naujai patirčiai' : 'an outing, visitors or something new') : USE[m.best_day.use] || m.best_day.use}${m.best_day.year_best ? (lt ? ' (metų geriausia)' : ' (best of the year)') : ''}`);
     if (m.caution_day) parts.push(`${lt ? 'atsargiau' : 'careful'}: ${fmtDay(m.caution_day.date, lang)}${m.caution_day.year_hardest ? (lt ? ' (sunkiausia metų diena)' : ' (hardest day of the year)') : ''}`);
-    if (m.warning) parts.push(`${lt ? 'įspėjimo tema (naudokite šią, ne kitą)' : 'warning topic (use this one)'}: ${m.warning}`);
+    if (m.warning) parts.push(`${lt ? 'įspėjimo tema (naudokite šią, ne kitą; perpasakokite savais žodžiais)' : 'warning topic (use this one)'}: ${m.warning}`);
     if (m.birthday) {
       parts.push(lt
         ? `GIMTADIENIS ${fmtDay(m.birthday.date, lang)}${m.birthday.holiday ? `, per ${m.birthday.holiday}` : ''}: sulauks ${ageGenitiveLT(m.birthday.age)}${m.birthday.age === 1 ? ' – pirmasis gimtadienis' : m.birthday.round ? ' (jubiliejus)' : ''}`

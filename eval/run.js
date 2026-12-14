@@ -205,7 +205,7 @@ export function addBundleChecks(results, jobs, models) {
         .map((r) => ({ key: r.key, data: r.data, input: (() => { const j = jobs.find((x) => x.key === r.key); return j ? `${j.prompt.system}\n${j.prompt.user}` : ''; })() }));
       for (const [key, vs] of bundleOverlap(items)) {
         const r = results.find((x) => x.model === m && x.key === key);
-        if (r) r.violations.push(...vs.map((v) => ({ ...v, detail: `${v.detail} (group ${g.id})` })));
+        if (r) for (const v of vs) if (!r.violations.some((x) => x.rule === v.rule && x.match === v.match)) r.violations.push({ ...v, detail: `${v.detail} (group ${g.id})` });
       }
     }
   }

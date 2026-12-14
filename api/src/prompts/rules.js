@@ -510,7 +510,7 @@ const LT_DICT = fileURLToPath(new URL('../../node_modules/dictionary-lt/index', 
 export const SPELL_ALLOW_LT = ['numerolog', 'užgavėn', 'velyk', 'kūčiuk', 'plotkel', 'jonin', 'vėlin', 'bepasisuk', 'mažyl', 'savijaut',
   'kalėd', 'advent', 'atlaidž', 'išsikvėp', 'perdeg', 'pasitikrin', 'sportuo', 'hobi', 'kūrybišk', 'įsivažiu', 'vapė', 'čiauškė',
   'savivert', 'rengk', 'kišenpinig', 'aštuntuk', 'devintuk', 'septintuk', 'šešetuk', 'penketuk', 'ketvertuk', 'trejetuk', 'dvejetuk', 'vienetuk',
-  'žvares', 'dienel', 'rugsėjum', 'kitkuo', 'špargalk', 'rėdyk', 'nesijaudin', 'nebeatidėl', 'neatidėl', 'nesiginč', 'nesitemp', 'nesigraužk'];
+  'žvares', 'dienel', 'savanoryst', 'užsisklend', 'įsižieb', 'palūkuriuo', 'rugsėjum', 'kitkuo', 'špargalk', 'rėdyk', 'nesijaudin', 'nebeatidėl', 'neatidėl', 'nesiginč', 'nesitemp', 'nesigraužk'];
 let hunspellOk = null;
 export function spellAvailable() {
   if (hunspellOk === null) {
