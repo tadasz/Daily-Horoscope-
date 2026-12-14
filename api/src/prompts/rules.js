@@ -466,7 +466,7 @@ export function checkWhy(text, { lang = 'lt' } = {}) {
 
 /** Possible misspelled member names: a capitalised word whose stem is one edit away from a member's stem. */
 export function nameTypos(text, memberNames = []) {
-  const stem = (w) => w.replace(/(?:iaus|iui|ius|ių|ai|au|as|ą|ui|o|u|e|ė|ės|ei|ę|is|io|į|ys|us|a|os|oje|ėje|i)$/u, '');
+  const stem = (w) => w.replace(/(?:iaus|iau|iui|ius|ių|ai|au|as|ą|ui|o|u|e|ė|ės|ei|ę|is|io|į|ys|us|a|os|oje|ėje|i)$/u, '');
   const lev = (a, b) => {
     const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
     for (let j = 1; j <= b.length; j++) d[0][j] = j;

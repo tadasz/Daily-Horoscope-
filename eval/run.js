@@ -56,6 +56,7 @@ function parseArgs(argv) {
     else if (k === '--concurrency') a.concurrency = +val();
     else if (k === '--effort') a.effort = val() || undefined;
     else if (k === '--only') a.only = val();
+    else if (k === '--keys') a.keys = val();
     else if (k === '--editor') a.editor = true;
     else if (k === '--max-tokens') a.maxTokens = +val();
     else if (k === '--thinking-est') a.thinkingEst = +val();
@@ -77,7 +78,7 @@ export function loadFixtures() {
   return { people, groups: gs, astro };
 }
 
-export function evalJobs({ langs, only }) {
+export function evalJobs({ langs, only, keys }) {
   const { people, groups, astro } = loadFixtures();
   let jobs = buildJobs({
     people, groups, astro, langs,
@@ -86,6 +87,10 @@ export function evalJobs({ langs, only }) {
   if (only) {
     const set = new Set(only.split(','));
     jobs = jobs.filter((j) => set.has(j.kind));
+  }
+  if (keys) {
+    const set = new Set(keys.split(','));
+    jobs = jobs.filter((j) => set.has(j.key));
   }
   return { jobs, astro };
 }

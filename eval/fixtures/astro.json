@@ -5388,6 +5388,648 @@
      }
     ]
    }
+  },
+  "marius": {
+   "chart": {
+    "sun_sign": "Capricorn",
+    "moon_sign": "Sagittarius",
+    "rising_sign": "Taurus",
+    "birth_time_known": false
+   },
+   "transits": {
+    "events": [
+     {
+      "type": "retrograde",
+      "transit_planet": "Mars",
+      "aspect": null,
+      "natal_point": null,
+      "natal_points_touched": [],
+      "start": "2027-01-10",
+      "end": "2027-04-01",
+      "exact": [
+       "2027-01-10",
+       "2027-04-01"
+      ],
+      "natal_house": null,
+      "transit_sign": "Virgo",
+      "end_sign": "Leo",
+      "orb": null,
+      "weight": 5.5
+     },
+     {
+      "type": "retrograde",
+      "transit_planet": "Mercury",
+      "aspect": null,
+      "natal_point": null,
+      "natal_points_touched": [],
+      "start": "2027-02-09",
+      "end": "2027-03-03",
+      "exact": [
+       "2027-02-09",
+       "2027-03-03"
+      ],
+      "natal_house": null,
+      "transit_sign": "Pisces",
+      "end_sign": "Aquarius",
+      "orb": null,
+      "weight": 3.5
+     },
+     {
+      "type": "transit_aspect",
+      "transit_planet": "Saturn",
+      "aspect": "square",
+      "natal_point": "Mercury",
+      "start": "2027-05-04",
+      "end": "2027-06-09",
+      "exact": [
+       "2027-05-21"
+      ],
+      "natal_house": null,
+      "transit_sign": "Aries",
+      "orb": 0.01,
+      "weight": 5.1
+     },
+     {
+      "type": "transit_aspect",
+      "transit_planet": "Saturn",
+      "aspect": "square",
+      "natal_point": "Mars",
+      "start": "2027-05-18",
+      "end": "2027-06-30",
+      "exact": [
+       "2027-06-06"
+      ],
+      "natal_house": null,
+      "transit_sign": "Aries",
+      "orb": 0,
+      "weight": 5.8
+     },
+     {
+      "type": "retrograde",
+      "transit_planet": "Mercury",
+      "aspect": null,
+      "natal_point": null,
+      "natal_points_touched": [],
+      "start": "2027-06-10",
+      "end": "2027-07-04",
+      "exact": [
+       "2027-06-10",
+       "2027-07-04"
+      ],
+      "natal_house": null,
+      "transit_sign": "Cancer",
+      "end_sign": "Gemini",
+      "orb": null,
+      "weight": 3.5
+     },
+     {
+      "type": "transit_aspect",
+      "transit_planet": "Saturn",
+      "aspect": "square",
+      "natal_point": "Sun",
+      "start": "2027-06-03",
+      "end": "2027-10-19",
+      "exact": [
+       "2027-06-27",
+       "2027-09-23"
+      ],
+      "natal_house": null,
+      "transit_sign": "Aries",
+      "orb": 0.02,
+      "weight": 7.9
+     },
+     {
+      "type": "transit_aspect",
+      "transit_planet": "Saturn",
+      "aspect": "square",
+      "natal_point": "Venus",
+      "start": "2027-07-02",
+      "end": "2027-09-17",
+      "exact": [],
+      "natal_house": null,
+      "transit_sign": "Aries",
+      "orb": 0.72,
+      "weight": 3.5
+     },
+     {
+      "type": "eclipse",
+      "eclipse_kind": "lunar",
+      "eclipse_subtype": "penumbral",
+      "transit_planet": "Moon",
+      "aspect": "conjunction",
+      "natal_point": "Sun",
+      "start": "2027-07-04",
+      "end": "2027-08-01",
+      "exact": [
+       "2027-07-18"
+      ],
+      "natal_house": null,
+      "transit_sign": "Capricorn",
+      "orb": 0.31,
+      "weight": 4.8
+     },
+     {
+      "type": "eclipse",
+      "eclipse_kind": "lunar",
+      "eclipse_subtype": "penumbral",
+      "transit_planet": "Moon",
+      "aspect": "conjunction",
+      "natal_point": "Mars",
+      "start": "2027-07-04",
+      "end": "2027-08-01",
+      "exact": [
+       "2027-07-18"
+      ],
+      "natal_house": null,
+      "transit_sign": "Capricorn",
+      "orb": 1.38,
+      "weight": 3.4
+     },
+     {
+      "type": "eclipse",
+      "eclipse_kind": "lunar",
+      "eclipse_subtype": "penumbral",
+      "transit_planet": "Moon",
+      "aspect": "conjunction",
+      "natal_point": "Venus",
+      "start": "2027-07-04",
+      "end": "2027-08-01",
+      "exact": [
+       "2027-07-18"
+      ],
+      "natal_house": null,
+      "transit_sign": "Capricorn",
+      "orb": 2.64,
+      "weight": 2.9
+     },
+     {
+      "type": "ingress",
+      "transit_planet": "Jupiter",
+      "aspect": null,
+      "natal_point": null,
+      "sign": "Virgo",
+      "direction": [
+       "forward"
+      ],
+      "start": "2027-07-26",
+      "end": "2027-07-26",
+      "exact": [
+       "2027-07-26"
+      ],
+      "natal_house": null,
+      "orb": null,
+      "weight": 5
+     },
+     {
+      "type": "retrograde",
+      "transit_planet": "Mercury",
+      "aspect": null,
+      "natal_point": null,
+      "natal_points_touched": [],
+      "start": "2027-10-07",
+      "end": "2027-10-28",
+      "exact": [
+       "2027-10-07",
+       "2027-10-28"
+      ],
+      "natal_house": null,
+      "transit_sign": "Scorpio",
+      "end_sign": "Libra",
+      "orb": null,
+      "weight": 3.5
+     },
+     {
+      "type": "transit_aspect",
+      "transit_planet": "Saturn",
+      "aspect": "square",
+      "natal_point": "Mars",
+      "start": "2027-09-19",
+      "end": "2027-11-10",
+      "exact": [
+       "2027-10-16"
+      ],
+      "natal_house": null,
+      "transit_sign": "Aries",
+      "orb": 0.03,
+      "weight": 5.8
+     },
+     {
+      "type": "transit_aspect",
+      "transit_planet": "Saturn",
+      "aspect": "square",
+      "natal_point": "Mercury",
+      "start": "2027-10-11",
+      "end": "2028-02-29",
+      "exact": [
+       "2027-11-06",
+       "2028-02-08"
+      ],
+      "natal_house": null,
+      "transit_sign": "Aries",
+      "orb": 0,
+      "weight": 5.1
+     },
+     {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "trine",
+      "natal_point": "Mercury",
+      "start": "2027-11-05",
+      "end": "2027-12-01",
+      "exact": [
+       "2027-11-17"
+      ],
+      "natal_house": null,
+      "transit_sign": "Virgo",
+      "orb": 0.05,
+      "weight": 3.2
+     },
+     {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "trine",
+      "natal_point": "Mars",
+      "start": "2027-11-15",
+      "end": "2027-12-18",
+      "exact": [
+       "2027-11-29"
+      ],
+      "natal_house": null,
+      "transit_sign": "Virgo",
+      "orb": 0.05,
+      "weight": 3.6
+     },
+     {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "trine",
+      "natal_point": "Sun",
+      "start": "2027-11-27",
+      "end": "2028-02-27",
+      "exact": [
+       "2027-12-15",
+       "2028-02-09"
+      ],
+      "natal_house": null,
+      "transit_sign": "Virgo",
+      "orb": 0,
+      "weight": 4.5
+     },
+     {
+      "type": "transit_aspect",
+      "transit_planet": "Jupiter",
+      "aspect": "trine",
+      "natal_point": "Venus",
+      "start": "2027-12-19",
+      "end": "2028-02-04",
+      "exact": [],
+      "natal_house": null,
+      "transit_sign": "Virgo",
+      "orb": 1.09,
+      "weight": 2.2
+     }
+    ],
+    "eclipses": [
+     {
+      "kind": "solar",
+      "subtype": "annular",
+      "date": "2027-02-06",
+      "sign": "Aquarius",
+      "degree": 17.63
+     },
+     {
+      "kind": "lunar",
+      "subtype": "penumbral",
+      "date": "2027-02-21",
+      "sign": "Virgo",
+      "degree": 1.98
+     },
+     {
+      "kind": "lunar",
+      "subtype": "penumbral",
+      "date": "2027-07-18",
+      "sign": "Capricorn",
+      "degree": 25.96
+     },
+     {
+      "kind": "solar",
+      "subtype": "total",
+      "date": "2027-08-02",
+      "sign": "Leo",
+      "degree": 9.92
+     },
+     {
+      "kind": "lunar",
+      "subtype": "penumbral",
+      "date": "2027-08-17",
+      "sign": "Aquarius",
+      "degree": 24.07
+     }
+    ]
+   },
+   "day_scores": {
+    "best_month": 12,
+    "worst_month": 8,
+    "year_score": -8,
+    "superlatives": {
+     "best_day": "2027-01-03",
+     "hardest_day": "2027-08-22",
+     "best_love_day": "2027-01-03",
+     "best_work_day": "2027-01-03",
+     "best_money_day": "2027-01-03",
+     "best_health_day": "2027-01-03"
+    },
+    "months": [
+     {
+      "month": 1,
+      "mean_score": 1.89,
+      "lucky_days": [
+       "2027-01-03",
+       "2027-01-13",
+       "2027-01-18",
+       "2027-01-30"
+      ],
+      "difficult_days": [
+       "2027-01-01",
+       "2027-01-15",
+       "2027-01-22",
+       "2027-01-28"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "money",
+      "area_means": {
+       "love": 1.68,
+       "work": 1.58,
+       "money": 1.86,
+       "health": 1.56
+      }
+     },
+     {
+      "month": 2,
+      "mean_score": 1.43,
+      "lucky_days": [
+       "2027-02-09",
+       "2027-02-14",
+       "2027-02-22",
+       "2027-02-27"
+      ],
+      "difficult_days": [
+       "2027-02-02",
+       "2027-02-12",
+       "2027-02-16",
+       "2027-02-18"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "money",
+      "area_means": {
+       "love": 1.51,
+       "work": 1.33,
+       "money": 1.75,
+       "health": 1.39
+      }
+     },
+     {
+      "month": 3,
+      "mean_score": 1.92,
+      "lucky_days": [
+       "2027-03-09",
+       "2027-03-13",
+       "2027-03-22",
+       "2027-03-26"
+      ],
+      "difficult_days": [
+       "2027-03-01",
+       "2027-03-11",
+       "2027-03-24",
+       "2027-03-29"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "health",
+      "area_means": {
+       "love": 1.03,
+       "work": 1.86,
+       "money": 1.27,
+       "health": 1.91
+      }
+     },
+     {
+      "month": 4,
+      "mean_score": -0.27,
+      "lucky_days": [
+       "2027-04-05",
+       "2027-04-09",
+       "2027-04-18",
+       "2027-04-22"
+      ],
+      "difficult_days": [
+       "2027-04-07",
+       "2027-04-14",
+       "2027-04-20",
+       "2027-04-25"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "love",
+      "area_means": {
+       "love": 2.18,
+       "work": -1.14,
+       "money": -0.21,
+       "health": 0.37
+      }
+     },
+     {
+      "month": 5,
+      "mean_score": -0.38,
+      "lucky_days": [
+       "2027-05-02",
+       "2027-05-07",
+       "2027-05-15",
+       "2027-05-20"
+      ],
+      "difficult_days": [
+       "2027-05-05",
+       "2027-05-11",
+       "2027-05-17",
+       "2027-05-22"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "health",
+      "area_means": {
+       "love": 0.51,
+       "work": -0.9,
+       "money": 0.29,
+       "health": 1.43
+      }
+     },
+     {
+      "month": 6,
+      "mean_score": -1.39,
+      "lucky_days": [
+       "2027-06-03",
+       "2027-06-06",
+       "2027-06-16",
+       "2027-06-26"
+      ],
+      "difficult_days": [
+       "2027-06-01",
+       "2027-06-14",
+       "2027-06-19",
+       "2027-06-28"
+      ],
+      "verdict": "fateful",
+      "strongest_area": "money",
+      "area_means": {
+       "love": 1.63,
+       "work": -2.37,
+       "money": 2.55,
+       "health": -1.97
+      }
+     },
+     {
+      "month": 7,
+      "mean_score": 0.23,
+      "lucky_days": [
+       "2027-07-01",
+       "2027-07-09",
+       "2027-07-13",
+       "2027-07-28"
+      ],
+      "difficult_days": [
+       "2027-07-11",
+       "2027-07-16",
+       "2027-07-22",
+       "2027-07-26"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "health",
+      "area_means": {
+       "love": 0.41,
+       "work": -0.47,
+       "money": 0.04,
+       "health": 0.54
+      }
+     },
+     {
+      "month": 8,
+      "mean_score": -3.33,
+      "lucky_days": [
+       "2027-08-05",
+       "2027-08-10",
+       "2027-08-19",
+       "2027-08-24"
+      ],
+      "difficult_days": [
+       "2027-08-07",
+       "2027-08-22",
+       "2027-08-26",
+       "2027-08-28"
+      ],
+      "verdict": "tense",
+      "strongest_area": "love",
+      "area_means": {
+       "love": -1.68,
+       "work": -4.15,
+       "money": -4.25,
+       "health": -1.75
+      }
+     },
+     {
+      "month": 9,
+      "mean_score": 0.52,
+      "lucky_days": [
+       "2027-09-06",
+       "2027-09-16",
+       "2027-09-20",
+       "2027-09-29"
+      ],
+      "difficult_days": [
+       "2027-09-04",
+       "2027-09-18",
+       "2027-09-23",
+       "2027-09-25"
+      ],
+      "verdict": "fateful",
+      "strongest_area": "money",
+      "area_means": {
+       "love": 2.34,
+       "work": -0.37,
+       "money": 3.19,
+       "health": -0.02
+      }
+     },
+     {
+      "month": 10,
+      "mean_score": -0.96,
+      "lucky_days": [
+       "2027-10-08",
+       "2027-10-13",
+       "2027-10-26",
+       "2027-10-31"
+      ],
+      "difficult_days": [
+       "2027-10-01",
+       "2027-10-16",
+       "2027-10-19",
+       "2027-10-22"
+      ],
+      "verdict": "tense",
+      "strongest_area": "money",
+      "area_means": {
+       "love": 1.24,
+       "work": -1.8,
+       "money": 1.87,
+       "health": -1
+      }
+     },
+     {
+      "month": 11,
+      "mean_score": 1.19,
+      "lucky_days": [
+       "2027-11-09",
+       "2027-11-14",
+       "2027-11-19",
+       "2027-11-27"
+      ],
+      "difficult_days": [
+       "2027-11-02",
+       "2027-11-06",
+       "2027-11-12",
+       "2027-11-25"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "money",
+      "area_means": {
+       "love": 0.68,
+       "work": 0.92,
+       "money": 4.08,
+       "health": 2.45
+      }
+     },
+     {
+      "month": 12,
+      "mean_score": 2.27,
+      "lucky_days": [
+       "2027-12-07",
+       "2027-12-11",
+       "2027-12-17",
+       "2027-12-24"
+      ],
+      "difficult_days": [
+       "2027-12-09",
+       "2027-12-22",
+       "2027-12-26",
+       "2027-12-28"
+      ],
+      "verdict": "favorable",
+      "strongest_area": "money",
+      "area_means": {
+       "love": 2.16,
+       "work": 2.01,
+       "money": 3.68,
+       "health": 2.85
+      }
+     }
+    ]
+   }
   }
  },
  "pairs": {
