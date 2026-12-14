@@ -1,145 +1,248 @@
-# What popular English yearly horoscopes do, and a template for GATO 2027
+# English yearly horoscopes: what the popular ones do, and what that means for GATO 2027 (v2)
 
-## Read this first: what I could and couldn't access
+**How v2 differs from v1.** v1 was written with no page access, so it relied on search snippets and estimates marked (K). For v2 I downloaded **17 full pages** with curl and measured them with a script. The script counts words per section, exact dates (e.g. "May 16" or "the 5th"), month names, astrology terms (planets, houses, aspects, retrogrades, eclipses and so on; sign names are not counted), hedge words (can, could, may, might) and the word "will".
+- Every (K) estimate is now replaced by a measured figure or removed.
+- Sections marked **[NEW]** or **[CHANGED]** differ from v1.
+- Section 8, the comparison with our gold example, is new.
+- Quotes are kept short.
 
-This session's network only allowed web search. It blocked direct page fetches. Every horoscope site I tried was rejected: cafeastrology.com, astrologyzone.com, horoscope.com, astrostyle.com, chani.com, vogue.com, elle.com, theguardian.com, dailymail.co.uk, plus archive.org and web.archive.org. **So I could not read any full yearly reading end to end.**
+The measuring scripts are in `/tmp/claude-0/s/221583315968/scratchpad/tools/` and the extracted texts are in `/tmp/claude-0/s/221583315968/scratchpad/txt/`.
 
-What the report is built on:
-- **(S) Search evidence.** Short verbatim fragments and summaries that came back from about 15 searches, covering Cafe Astrology (Leo and Taurus 2023), AstroTwins/Astrostyle (Leo 2023, Scorpio 2024), Susan Miller/Astrology Zone (monthly pages and 2020/2027 material), CHANI (the 2023 Taurus pages and the app's yearly-product structure), Horoscope.com (2023 Leo career page, 2024 Scorpio), StyleCaster 2024 and Tarot.com 2023. I label these (S).
-- **(K) Background knowledge.** Where a structural claim comes from my general familiarity with these long-running formats and was not re-checked this session, I label it (K). Word counts marked (K) are estimates.
+## 0. What was read
 
-To read the full texts, allow these hosts in the session's network settings and the analysis can be re-run against them: cafeastrology.com, astrostyle.com, astrologyzone.com, horoscope.com, chani.com and web.archive.org.
-
----
-
-## 1. Structure
-
-| Source | Yearly structure | Approx. length per sign | Month-by-month? |
+| # | Source (popularity) | Pages read in full | Signs |
 |---|---|---|---|
-| **Cafe Astrology** (yearly "summary" plus a separate "preview" and a separate love page) (S) | Overview of the year's themes, then sections by life area (career/money, love, personal growth). Separate pages for the 2023 Love Horoscope and the Preview. Many months mentioned inline ("especially in April, June, August, and October...") (S). Separate monthly pages, each led by one theme sentence (S). | Yearly summary about 1,500–2,500 words; love page about 800–1,200 (K) | Not inside the yearly page; done as 12 separate monthly pages, each opening with a one-line focus ("Partnerships are in sharp focus this month, dear Leo") (S) |
-| **AstroTwins / Astrostyle** (S) | Headline title with a theme ("2023 Leo Horoscope: It's All A Journey"; "Scorpio 2024 Horoscope: Love, Money and Top 5 Themes for the Year"). A "Lucky / Challenged" box (Leo 2023: lucky = career, travel; challenged = emotional growth, relationship dynamics) (S). Then "Top 5 themes" with imperative subheads ("Join forces") (S). Then love, money, career and health sections, and lists of lucky dates for love and for money (S). | About 3,000–5,000 words (K) | Not in the free web version; the paid planner (300+ pages) has it (S) |
-| **Susan Miller / Astrology Zone** (S+K) | Very long monthly forecasts ("3,000+ word forecasts", S). Yearly outlook is given in a press/E!/NBC version (short, one paragraph per sign, one big headline such as "Aries is all about spectacular career growth", S) and in a 13-month calendar with "key astrological dates" (S). The monthly page ends with a list of dates to note, day by day (K). | Monthly: 3,000+; yearly press piece: 100–200 per sign | Yes, as monthly instalments |
-| **CHANI** (S) | Tailored to **rising sign**. "Your year at a glance", **month-by-month readings** (moved from quarterly summaries to monthly for 2026), "tailored horoscopes for the main areas of your life" (4 areas), "4 main themes of the year" each with a meditation, journal prompt and ritual, plus a "key dates" list (S). | Not known | Yes (since 2026) |
-| **Horoscope.com** (S) | Yearly page split into tabs: overview / love / career / money / health (URL `?type=career`) (S). | About 400–700 per tab (K) | No |
-| **Magazines (StyleCaster, E!/NBC with Susan Miller, Well+Good, Apartment Therapy)** (S) | One article covering all 12 signs: 1–3 paragraphs each, a punchy headline per sign, often one big transit with one date ("Mars ... enters your 10th house ... on January 4") (S). | 150–400 per sign | No |
+| 1 | **Cafe Astrology** (Annie Heese; one of the most-visited free astrology sites) | 2023 Leo yearly, 2023 Taurus yearly, 2023 Leo preview, 2023 Leo love guide, Leo monthly Feb + Jul 2023 | Leo, Taurus |
+| 2 | **The AstroTwins / Astrostyle** (best-selling yearly books; ELLE's former astrologers) | 2023 Leo, 2023 Taurus, 2024 Leo, 2024 Scorpio | Leo, Taurus, Scorpio |
+| 3 | **YourTango** (Kate Rose; a large, month-by-month yearly format) | Complete 2024 Leo, month by month | Leo |
+| 4 | **CHANI / Chani Nicholas** (the top astrology app) | Taurus season 2023 (all 12 sign-plus-rising entries), 2022 Astrology of the Year Ahead | Leo, all signs |
+| 5 | **TODAY.com** (Lisa Stardust, astrologer for Teen Vogue and Oprah Magazine) | Horoscopes 2023, all signs | all |
+| 6 | **Horoscope.com** | Leo 2023 yearly (overview and money/career tabs) | Leo |
+| 7 | **Romper** (2023 Leo) and **LoveToKnow** (2024 Leo) | full | Leo |
+| – | GaneshaSpeaks, AstroSage (large mainly Indian audiences) | checked only as a contrast | Leo |
 
-**Patterns**
-- **The intro** is always a single big idea or headline before any detail: "It's All A Journey"; "Progress in the outer world and a special focus on expanding your mind and experiences are themes in 2023" (Cafe Astrology, S); "Aries is all about spectacular career growth" (Susan Miller via Well+Good, S).
-- **Month entries** (Cafe Astrology monthly, Susan Miller, CHANI): the opening sentence names the month's life area ("Increasingly, your home and family life come into sharp focus as October progresses", S). That is followed by 1–3 sentences of advice: what to push and what to hold back. The best ones give a mood and an action, not a list of planets.
-- **The trend in the market is toward month-by-month plus life areas.** CHANI changed its yearly product from quarterly to month-by-month and from one general reading to four life-area readings (S). That is strong evidence that readers want both views.
-- **Closings** (K): a motto, affirmation or ritual (CHANI's themes come with journal prompts and rituals, S), or a forward look to next year (Susan Miller's December 2020 Aries: "in 2020, what you knew ... mattered the most ... in 2021, it will shift to who you know", S).
-
-## 2. Dates
-
-- **Magazine and summary formats:** one to three dates per sign per year, almost always the start of a big multi-month transit. Examples: "on May 16, worldly Jupiter ascends into Taurus for a year" and "Serious Saturn plunges into Pisces on March 7" (AstroTwins, S).
-- **Cafe Astrology yearly:** prefers months and seasons to exact days: "until mid-May", "from May forward", "especially in April, June, August, and October" (S). This is the clearest model for us: months and approximate phases, not days.
-- **Lucky-dates lists, kept separate from the prose:** AstroTwins puts them in a box: "lucky dates for love: May 18, September 17, October 15"; "for money: February 22, June 4, October 8" (S). That is **3 dates per category per year**, outside the body text.
-- **Susan Miller monthly:** many dates (often 5–10 a month) in a list at the end, plus inline (K). Her readers expect this, but it is the "date-heavy" style our readers find tiring.
-- **CHANI:** "key dates for 2027 and 2028" as a separate list (S).
-
-**Takeaway:** the popular yearly readings keep the prose almost free of dates. Durations are written as phases ("until mid-May", "for three years"), and exact days go in a separate box.
-
-## 3. Jargon
-
-- **The standard device is an adjective plus planet plus a plain-English gloss of the house:** "Serious Saturn", "worldly Jupiter", "expansive Jupiter", "conservative Saturn", "Structured Saturn" (AstroTwins, S). The house is always translated: "your eighth house of soulful sexuality and permanent bonding"; "the ivory tower of your ninth house"; "your investment zone" (S).
-- **Cafe Astrology** translates houses into life areas: "your partnership sector" (S), and usually names the planet once and then talks only about the life area.
-- **Horoscope.com** does the same: "Saturn transits your fifth house of drama and the quest for attention" (S).
-- **CHANI** names a transit and moves straight to its human meaning: "Jupiter in Taurus will urge you to consider the ways your public facing world can also be a space of replenishment for you" (S).
-- **Magazines** use at most one or two planet names per sign.
-- **Rule seen across sources:** every technical term is immediately followed by what it means for the reader's life, in the same sentence. Aspects (trines, squares), degrees and house numbers without a gloss almost never appear in popular yearly texts. The exception is Susan Miller's long monthlies, which are dense, and which even fans say need effort to read (K).
-- **The best practice turns the astrology into advice.** "With conservative Saturn in your investment zone for three years, pay down what you owe and park your funds in safer bets" (AstroTwins, S): one planet, one plain zone, one duration, one concrete action.
-
-## 4. Themes, balance, hedging, personal feel
-
-- **Life areas:** love/relationships and career/money dominate everywhere. Horoscope.com's tabs are love, career, money and health. CHANI uses 4 main life areas. AstroTwins covers love and money, plus health tied to a house (S). Home/family and personal growth/spirituality appear as secondary themes. Health is the thinnest area and is usually framed as wellbeing or energy.
-- **Balance:** typically each sign gets 1–2 "headline" areas for the year (Leo 2023: career and expanding horizons) and lighter coverage of the others. Each sign is *not* given equal weight in every area. This gives the year a shape.
-- **Hedging:** "can", "could", "may", "is favoured", "it's not the best time to ... but it's an excellent period for ..." (Cafe Astrology July, S). Challenges are framed as invitations or review periods ("an important time for reviewing matters of the heart", S), never as doom. Every warning is paired with a constructive alternative.
-- **Personal feel:** direct address ("dear Leo", "dear Aries"; S). Second person throughout. Readings tied to the rising sign (CHANI) or to houses imply "your chart". Concrete life scenes ("train with a master or enroll in a degree program"; "a prestigious new role in your career", AstroTwins, S).
-
-## 5. Hooks
-
-- **A year title or one big theme:** "It's All A Journey" (AstroTwins); "Join forces" (subhead); "spectacular career growth" (Susan Miller); Susan Miller's "what will 2020 be like, in one word" format, republished widely (anabelmagazine, S).
-- **A Lucky / Challenged box** (AstroTwins, S). It is easy to screenshot and share.
-- **Lucky dates for love and money** (AstroTwins, S).
-- **"Top 5 themes"** as a list (AstroTwins, S). **"4 main themes"** with a meditation or ritual (CHANI, S).
-- **Rarity framing:** "this only comes every 12 years, so they must take advantage" (Susan Miller, via Fashion Week Daily, S). Durations ("for three years", "for a year") make it feel significant.
-- **Celebrity tie-ins** ("Predictions for Famous Leos Like Meghan Markle", AOL/Us Weekly, S). This is a share hook in press coverage.
-- **A forward look** to the next year in the last month (Susan Miller December 2020, S).
-
-## 6. Example excerpts
-
-Good practice (verbatim as returned by search):
-1. "Partnerships are in sharp focus this month, dear Leo, and can be supportive and spirited." (Cafe Astrology, Leo Feb 2023, https://cafeastrology.com/leo-monthly-horoscope-february-2023/) *This is a one-line month opener: life area, warmth, direct address, and no planet.*
-2. "In truth, it's not the best time to push forward aggressively with new ventures, but it's an excellent period for developing new plans and strategies." (Cafe Astrology, Leo July 2023, https://cafeastrology.com/leo-monthly-horoscope-july-2023/) *It hedges a caution and pairs it with a positive action.*
-3. "With conservative Saturn in your investment zone for three years, pay down what you owe and park your funds in safer bets." (AstroTwins, https://astrostyle.com/2023-leo-horoscope-and-astrology-forecast/) *It glosses the jargon and gives concrete advice.*
-4. "Until mid-May, love opportunities are strongest while pursuing higher education, sharing ideas, publishing, promoting, or otherwise reaching out beyond your usual routine." (Cafe Astrology, Leo 2023 Love, https://cafeastrology.com/2023-leo-love-horoscope.html) *It uses a phase instead of a date, and gives concrete scenes.*
-5. "Excellent energy is with you for new sources of, or increased, income from your own efforts, especially from mid-month forward." (Cafe Astrology, Leo Sept 2023, https://cafeastrology.com/leo-monthly-horoscope-september-2023/)
-6. "This Taurus season will highlight just how much your foundation and public-facing life nourish each other." (CHANI, https://chaninicholas.com/horoscopes-for-the-sun-in-taurus-2023/) *It has emotional resonance and contains no jargon.*
-7. "You will love December because it has so many supportive planets that are perfect for you, dear Aries." (Susan Miller, https://www.astrologyzone.com/forecasts/aries-horoscope-for-december-2020/view-all/) *A warm hook in the first line.*
-8. "Progress in the outer world and a special focus on expanding your mind and experiences are themes in 2023." (Cafe Astrology, https://cafeastrology.com/2023-leo-horoscope-summary.html) *The year's thesis in one sentence.*
-
-Weak practices to avoid:
-- **Stacked jargon with no payoff.** Example: "Mars, Saturn, Jupiter, and Pluto aligning in Capricorn will elevate Aries' career to new heights" (a Susan Miller March 2020 summary on Scribd, S). Four planets are named before the reader learns anything.
-- **Tying a house to body parts or medical claims.** Example: "Structured Saturn moves into your eighth house, which rules reproductive organs" (AstroTwins, S). Avoid health and medical specifics.
-- **Daily-precision date lists inside prose.** This is the Susan Miller monthly style (K). It tires readers who are not astrology fans and goes stale quickly.
-- **Generic content-farm yearly pages** (many non-Western-brand sites in the results, e.g. boldsky, astroswamig). They give flat category-by-category boilerplate with no year thesis, and they contradict each other.
-
-## 7. Recommended template for the GATO 2027 personal yearly reading
-
-**Total budget:** about 2,200–2,800 words (personal email/web), or about 1,200 if there is also a "short" version.
-
-1. **Title and year in one line** (about 15 words). A 2–4 word year title plus a one-sentence thesis. Example: "2027: The Year You Build Your Own Door. Work stops being something that happens to you."
-2. **Your year at a glance** (about 120 words, as a box):
-   - "Your word for 2027"
-   - The strongest areas (2) and the area to watch (1), in the style of the Lucky/Challenged box
-   - The 3 best months, named only
-   - The motto
-3. **The big story** (about 250–300 words). The 2–3 major transits of the year for this person, each written to the formula *[adjective + planet] + [life area in plain words] + [duration as a phase] + [what to do]*. At most one planet name per paragraph. No degrees and no aspect names.
-4. **Life areas** (4 × about 150 words): Love & relationships · Work & money · Home & family · Wellbeing & growth. Each has a phase-based timeline ("until spring…", "from late summer…"), one concrete scene and one action. Give the person's 1–2 headline areas more weight; do not split evenly.
-5. **Month by month** (12 × 70–100 words, about 1,000 words):
-   - `**January — [3–5 word headline]**` (e.g. "January: Quiet Planning Pays")
-   - Sentence 1: the month's focus area and mood (no planet).
-   - Sentences 2–3: what to push and what to hold back, with a concrete example. Pair every caution with a constructive alternative.
-   - Optional sentence 4: one astrological "why", glossed in plain words.
-   - Optional final line: `Best days: 12, 24` (0–2 days). This is the only place day-level dates appear.
-6. **Key dates box** (6–10 dates for the whole year, as a list, each with 5–8 words of meaning). Optionally split into "for love" and "for money" (3 each, AstroTwins-style).
-7. **Closing** (about 80–120 words): a farewell line that looks toward 2028, the motto repeated, and one reflection or journal question (CHANI-style).
-
-**Date budget:** no more than 10–14 exact dates per year in total. Use 0–2 per month entry, only in the "Best days" line. Write phases ("early spring", "mid-May to autumn") in the prose. No exact time stamps.
-
-**Jargon budget:** no more than 1 astrological term per 100 words, and each is glossed in the same sentence ("Saturn, the planet of slow, solid progress, …"). Banned in the main text: aspect names (trine, square, sextile, opposition), degrees, house numbers without a meaning ("your 10th house" → "your career and public image"), and node or asteroid jargon. Retrogrades only as "a review period".
-
-**Tone rules:**
-- Second person and warm.
-- Every challenge has an action.
-- Use "can / may / a good time to", never "will definitely".
-- No medical, financial or legal certainties.
-- Concrete everyday scenes beat abstractions.
-- Every month gets a different headline verb, so months don't read the same.
-- Name the sign/person once at the top and in the closing, not in every paragraph.
-
-**Group/family version:** shared year title; a "your household's strongest months" line; a one-line role for each member ("Mia: the year's planner"). The month-by-month section has one shared entry plus one line per member. One shared key-dates box.
-
-**Lithuanian note:** the plain-language gloss pattern ("planeta + gyvenimo sritis + laikotarpis + veiksmas") carries over directly. The adjective-plus-planet device ("rimtasis Saturnas", "dosnusis Jupiteris") is a good way to localise it.
+**Could not access**
+- **Susan Miller / Astrology Zone.** The site itself blocks scripted access (HTTP 403 from Cloudflare). web.archive.org dropped the connection on every try. So the claims about her format are still second-hand: the search snippets in v1, plus the fact that her monthly forecasts run 3,000+ words.
+- **CHANI's actual yearly reading.** It sits behind the app paywall. Its structure is taken from CHANI's own app-store and help-page descriptions: a year at a glance, month-by-month entries since 2026, 4 life areas, 4 themes with rituals, and key dates.
+- **Elle.** The old URL returned 404.
+- **FreeWill Astrology.** The page was a stub.
+- **The Cut, Allure, Vogue, The Guardian, Daily Mail, Russell Grant, Jonathan Cainer.** I did not retry these. Search showed no free yearly reading from them.
 
 ---
 
-## Sources (found via search; page fetches were blocked)
-- Cafe Astrology 2023 Leo yearly: https://cafeastrology.com/2023-leo-horoscope-summary.html
-- Cafe Astrology 2023 Leo love: https://cafeastrology.com/2023-leo-love-horoscope.html
-- Cafe Astrology 2023 Leo preview: https://cafeastrology.com/2023-leo-horoscope-overview.html
-- Cafe Astrology Leo monthly 2023 (Feb, Mar, Apr, Jun, Jul, Aug, Sep, Oct, Nov): e.g. https://cafeastrology.com/leo-monthly-horoscope-july-2023/
-- Cafe Astrology 2023 Taurus yearly / love / overview: https://cafeastrology.com/2023-taurus-horoscope-summary.html , https://cafeastrology.com/2023-taurus-love-horoscope.html , https://cafeastrology.com/2023-horoscopes-overview.html
-- AstroTwins 2023 Leo: https://astrostyle.com/2023-leo-horoscope-and-astrology-forecast/
-- AstroTwins Scorpio 2024: https://astrostyle.com/scorpio-2024-horoscope-astrology-forecast/
-- Susan Miller, Aries Dec 2020: https://www.astrologyzone.com/forecasts/aries-horoscope-for-december-2020/view-all/
-- Susan Miller, Monthly News Dec 2026 / 2027 calendar: https://www.astrologyzone.com/monthly-news-from-susan-miller-december-2026/ , https://www.astrologyzone.com/product/calendar-2027/
-- Susan Miller 2020 (press): https://www.wellandgood.com/2020-horoscopes/ , https://fashionweekdaily.com/2020-horoscope-susan-miller/ , https://www.anabelmagazine.com/eng/susan-miller-si-do-te-jete-2020-a-me-pak-fjale-per-secilen-shenje
-- Susan Miller 2023 (NBC/E!): https://nbcdfw.com/entertainment/entertainment-news/astrologer-susan-miller-shares-whats-in-store-for-the-zodiacs-in-2023/3159942
-- CHANI: https://chaninicholas.com/horoscopes-for-the-sun-in-taurus-2023/ , https://www.chani.com/today/current-sky/horoscopes-for-jupiter-in-taurus-2023-2024 , https://www.chani.com/blogs/2022-astrology-of-the-year-ahead , https://apps.apple.com/us/app/chani-your-astrology-guide/id1532791252
-- Horoscope.com: https://www.horoscope.com/us/horoscopes/yearly/2023-horoscope-leo.aspx?type=career , https://www.horoscope.com/us/horoscopes/yearly/2024-horoscope-scorpio.aspx
-- Tarot.com 2023 Taurus: https://www.tarot.com/horoscopes/2023/taurus
-- StyleCaster 2024: https://stylecaster.com/lists/2024-horoscope/
-- AOL/Us Weekly (Susan Miller, famous Leos): https://www.aol.com/entertainment/astrologer-susan-miller-makes-2024-205125157.html
+## 1. Structure [CHANGED: measured]
 
-**Not found or not accessible:** the full texts of every source above (fetches were blocked by the network allowlist); web.archive.org; The Cut yearly (only daily/weekly material came up); Allure/Aliza Kelly yearly; Vogue yearly (only scraped clones came up); Elle; The Guardian; Daily Mail; Russell Grant yearly (only aggregator pages came up); the Jonathan Cainer archive (not searched further after the blocks).
+| Source | Skeleton | Measured length | Month by month? |
+|---|---|---|---|
+| **Cafe Astrology yearly** (Leo 2023) | A "Leo (All)" summary (**272 w**), then "Key Events" by transit (**1,103 w**), a chart of easy and hard planets with a one-word glossary ("Saturn=Restriction, Structure…"), an outer-planet overview (311 w), then **three decan sections** (birthdays split into thirds, about 1,870–2,550 w each) | **8,928 w** on the page; a reader reads about 3,000–3,500 (summary, key events and their own decan) | No. The monthly pages are separate. |
+| Cafe Astrology yearly (Taurus 2023) | Same skeleton; summary 320 w | 2,367 w (the decans are on sub-pages) | No |
+| **Cafe Astrology monthly** (Leo Feb 2023) | A month overview (**518 w**, 7 paragraphs), then three decan sections (about 1,370–1,800 w each) | 5,753 w | n/a |
+| **AstroTwins** 2023 (Leo, Taurus) | A teaser (about 205 w) with a hook question, a **"lucky with / challenged with"** pair, key dates (Sun, New Moon, Full Moon in the sign, about 20–40 w each), **4 life-area sections with headline sentences** (love, money/career, health, family: **110–162 w each**), then a "by the planets" section (6 transits, 26–82 w each) | **1,315–1,330 w** | No |
+| AstroTwins 2024 (Leo, Scorpio) | Overview with a 2-word title ("Rise up!", "Join forces"), **Top 5 themes** (about 490 w, each with an imperative headline), love (125–142 w), money & career (106–117 w), planets in your sign (176–244 w) | 1,238–1,293 w | No (the paid planner has it) |
+| **YourTango** Leo 2024 | Title, one-line deck, intro (122 w), highlights (300 w, the big 2–3 transits), then **12 month sections of 147–235 w (mean 179 w)**. Each month opens with **"Best Day: Saturday, January 27"** | **2,622 w** | **Yes** |
+| **CHANI** (seasonal; also models the yearly tone) | Per-sign entries for "Sign & Sign Rising", **203–278 w** each, about 4 short paragraphs ending in a small practice ("Start small and witness what happens") | 245 w (Leo) | n/a |
+| **TODAY / Lisa Stardust** | Intro (117 w), then **one shared "key astrological dates" block (496 w)**, then **12 sign entries of 73–141 w with essentially no dates or jargon** | 1,736 w for all signs | No |
+| Horoscope.com yearly | Tabs (overview, love, money & career, …), about 280–300 w each | about 300 w per tab | No |
+| Romper | Hook deck ("Be prepared for a wild ride, you little lion."), intro (235 w), Love / Finances / Family / Career at 147–250 w, quoting named astrologers | 1,031 w | No |
+| LoveToKnow | Intro, then **"Major Takeaways": 3 one-sentence bullets**, then Love / Family / Work / Finance at 87–142 w | 833 w | No |
+
+**Patterns (measured)**
+- **Full-text yearly readings for one sign are 800–2,600 words.** The outlier is Cafe Astrology, which runs to 9k because it stacks decans.
+- **The only true month-by-month yearly reading among the free sources is YourTango, at about 180 w per month.** Cafe Astrology does months as separate monthly pages (a 518 w overview). CHANI moved its paid yearly reading to month by month for 2026. Susan Miller does months as long monthlies (not verified this time).
+- **Life-area sections run 87–250 w each** in every source that has them.
+- **Every strong source opens with a one-line thesis or hook before any astrology.** Examples:
+  - Cafe Astrology: "Progress in the outer world and a special focus on expanding your mind and experiences are themes in 2023, dear Leo."
+  - AstroTwins: "Give me shelter…or give me freedom?"
+  - AstroTwins 2024: "From the boardroom to the bedroom, Leo, it's all about who you know in 2024."
+  - YourTango deck: "Every experience in the 2024 Leo horoscope holds a valuable lesson."
+- **Month entries.**
+  - YourTango: Best Day line → the month's dominant energy and the life area it hits → what to do, with a concrete scene ("book that last-minute trip") → sometimes a link forward ("which will come back in September").
+  - Cafe Astrology monthly: a one-sentence life-area headline ("Partnerships are in sharp focus this month, dear Leo") → mood → mid-month shift → dates written as "on the 5th" or "from the 18th".
+- **Closings are weak almost everywhere.** Most pages end in a product plug: the AstroTwins planner, "Want more 2023 predictions?", the CHANI candle. Nobody closes with a written ending, so a real closing is an easy way for us to stand out.
+
+## 2. Dates [CHANGED: measured]
+
+| Reading | Words | Exact dates | Dates per 100 w | Where the dates go |
+|---|---|---|---|---|
+| Cafe Astrology Leo summary | 272 | **0** | 0 | phases only: "from May forward" |
+| Cafe Astrology Leo yearly (whole) | 8,928 | 24 | 0.3 | inside the transit paragraphs |
+| Cafe Astrology monthly overview (Feb) | 518 | 5 | 1.0 | inline, written as "on the 5th", "from the 18th" |
+| AstroTwins Leo/Taurus 2023 | ~1,320 | **31 / 35** | 2.4–2.7 | inline in every section, plus a key-dates box with clock times ("5:38 AM ET") |
+| AstroTwins 2024 Leo/Scorpio | ~1,260 | 27 / 22 | 1.8–2.1 | inline, plus lucky dates (3 for love, 3 for money) |
+| YourTango Leo 2024 | 2,622 | 13 | 0.5 | **exactly 1 per month ("Best Day"), on its own line**; the body uses month names |
+| CHANI Leo entry | 245 | 2 | 0.8 | only the two lunar events of the season |
+| TODAY all signs | 1,736 | ~26 in the key-dates block, ~0 in the sign entries | — | **all pooled in one shared key-dates block** |
+| Horoscope.com overview | 307 | 0 | 0 | phases: "early March" |
+| Romper / LoveToKnow | 1,031 / 833 | 8 / 5 | 0.6–0.8 | inline; LoveToKnow puts the eclipse dates in the intro |
+| **GATO gold EN** | 1,340 | **20** (16 in the months + 4 key days) | 1.5 | 1–2 per month inline, each tied to an action |
+
+**Takeaway**
+- The most readable sources keep the prose at **0–1 exact dates per 100 words** and put days on a separate line or in a block: YourTango's "Best Day", TODAY's shared block, the AstroTwins' lucky dates.
+- The AstroTwins have the most dates (2.5 per 100 w) and the most jargon, and read as the most "astro-insider".
+- Our gold (1.5 per 100 w) sits between these. The difference is that every date carries an action, which none of the market sources does consistently. That is good.
+
+## 3. Jargon [CHANGED: measured]
+
+Astrology terms per 100 words (planets, house/sector, aspects, retrograde, eclipse, node, decan and so on; sign names excluded):
+
+| Reading | Terms / 100 w |
+|---|---|
+| Cafe Astrology yearly summary | **0.0** |
+| TODAY sign entries | 0.2 |
+| LoveToKnow | 0.4 |
+| Horoscope.com overview | 1.0 |
+| Romper | 1.4 |
+| Cafe Astrology monthly overview | 1.7 |
+| CHANI | 2.0 |
+| YourTango | 2.2 |
+| Cafe Astrology yearly (whole) | 2.2 |
+| AstroTwins | 3.1–4.3 |
+| TODAY key-dates block | 5.8 |
+| **GATO gold EN** | **0.0** |
+
+**How the jargon is handled**
+1. **The summary or top layer is jargon-free in the best sources.** Cafe Astrology's 272-word summary has no planet names at all. The planets appear only in the "Key Events" and decan layers below it. The same goes for TODAY's sign entries, while its key-dates block holds the technical material. **The pattern is plain prose on top and the sky underneath.**
+2. **The AstroTwins use an epithet plus a gloss.** "Serious Saturn", "worldly Jupiter", "fate-fueling North Node", "the ivory tower of your ninth house", "your investment zone".
+3. **YourTango glosses on first mention**: "Uranus, the planet of shock and awe". It still leaks unexplained terms: "asteroid Pallas", "the Nodes of Fate".
+4. **Cafe Astrology gives a one-word glossary chart**: "Jupiter= Luck, Confidence, Expansion…".
+5. **CHANI names one or two events per entry** (an eclipse, a New Moon) and spends the rest on lived experience ("don your comfiest socks under your business shoes").
+
+**Measured:** no popular source has *zero* astrology across the whole reading. Even the most plain-spoken ones (TODAY, Cafe Astrology's summary) have a technical layer next to the prose. Readers seem to want the prose plain, with the "why" one click away.
+
+## 4. Themes, balance, hedging, personal feel [CHANGED: measured hedging]
+
+- **Life areas (from the section headings):**
+  - AstroTwins 2023: love, money, health, family.
+  - AstroTwins 2024: love, money & career.
+  - Romper: love, finances, family, career.
+  - LoveToKnow: love, family, work, finance.
+  - Horoscope.com: overview, love, money & career.
+  - CHANI's paid yearly reading: 4 life areas.
+
+  Love and money/career are in every source; family/home in most; health in about half. Personal growth comes up as a theme, not a section.
+- **Balance:** areas are weighted unevenly on purpose. The AstroTwins' "lucky with: career, travel / challenged with: emotional growth, relationship dynamics" gives each sign one strong area and one weak area.
+- **Hedging:**
+  - Cafe Astrology uses can/could/may/might at **2.5–4.0 per 100 words** and "will" at 0–0.4.
+  - The AstroTwins and YourTango hedge less (0.7–1.9 per 100 w) and use "will" more (0.2–1.1).
+  - The GATO gold is at 1.0 hedges and 0.9 "will" per 100 w, which puts it on the confident side.
+  - Cafe Astrology pairs cautions with an alternative: "it's not the best time to push forward aggressively with new ventures, but it's an excellent period for developing new plans" (Leo, July 2023).
+- **Personal feel:**
+  - Direct address ("dear Leo", "you little lion", "you curious cat").
+  - Concrete scenes from everyday life (AstroTwins: "start a podcast, draft a few chapters of your memoir"; CHANI: "savor stillness during your lunch break").
+  - The past-year bridge (Romper: "2022 wasn't too shabby for you").
+  - Forward links between months (YourTango: "which will come back in September").
+
+## 5. Hooks [CHANGED: verified]
+
+These come from the full texts:
+- **A hook question as the first line:** "Give me shelter…or give me freedom?" (AstroTwins).
+- **A two-word year title:** "Rise up!", "Join forces" (AstroTwins 2024).
+- **The "Lucky with / Challenged with" pair** (AstroTwins 2023).
+- **"Top 5 themes" with imperative headlines:** "Smash through the (glass) ceiling", "Assemble your soul squad" (AstroTwins 2024).
+- **Headline sentences as section titles:** "Leo needs 'good mood foods' to keep humming along" (AstroTwins).
+- **One "Best Day" for each month** (YourTango). YourTango also runs a spin-off, "The Luckiest Day Of Each Month In 2024 For Leo".
+- **Rarity and duration framing:**
+  - "Your most auspicious professional period in over a decade" (AstroTwins).
+  - "four rare months" of Venus (AstroTwins).
+  - "for the first time since mid-2013" (AstroTwins).
+- **Quotable lines, e.g. "the world is ready for you, and you're ready for the world"** (TODAY/Stardust, Leo).
+- **"Major takeaways" in 3 bullets for the time-poor** (LoveToKnow).
+- **A small practice at the end of an entry:** "Start small and witness what happens." (CHANI)
+
+## 6. Example excerpts [CHANGED: all checked against the full text]
+
+Good practice:
+1. "Progress in the outer world and a special focus on expanding your mind and experiences are themes in 2023, dear Leo." Cafe Astrology, 2023 Leo yearly: https://cafeastrology.com/2023-leo-horoscope-summary.html. *A one-line thesis with no jargon.*
+2. "With conservative Saturn in your investment zone for three years, pay down what you owe and park your funds in safer bets." AstroTwins, 2023 Leo: https://astrostyle.com/2023-leo-horoscope-and-astrology-forecast/. *An epithet plus a gloss, a duration and a concrete action.*
+3. "Partnerships are in sharp focus this month, dear Leo, and can be supportive and spirited." Cafe Astrology, Leo Feb 2023: https://cafeastrology.com/leo-monthly-horoscope-february-2023/. *The month opener.*
+4. "Best Day: Saturday, January 27" (the line format repeated in every month). YourTango, 2024 Leo: https://www.yourtango.com/node/369010. *A date line kept separate from the prose.*
+5. "Whether you choose to don your comfiest socks under your business shoes or savor stillness during your lunch break, this season is your reminder to exhale." CHANI: https://chaninicholas.com/horoscopes-for-the-sun-in-taurus-2023/. *A concrete everyday scene.*
+6. "It's 2023 — the world is ready for you, and you're ready for the world." TODAY / Lisa Stardust: https://www.today.com/today/amp/rcna60942. *A shareable closing line.*
+7. "Leo will be lucky with: Career, travel / Leo will be challenged with: Emotional growth, relationship dynamics." AstroTwins 2023 Leo. *An at-a-glance box.*
+8. "If you're short on time but need the top insights, we've got a few major takeaways for you." LoveToKnow: https://www.lovetoknow.com/life/astrology/leo-horoscope-2024. *A summary layer for the time-poor.*
+
+Weak practices (measured or seen):
+- **Unexplained term stacks.** "Jupiter conjuncts the True North Node in early June" and "Jupiter forms a sextile with Saturn in June" (Cafe Astrology Key Events). Each is followed by generic "we" text that is not about the reader.
+- **Collective "we" instead of "you".** Cafe Astrology's Key Events mostly describes "we", then adds a "For Leo, …" line.
+- **Clock times in key dates:** "at 5:38 AM ET" (AstroTwins). This means nothing to a reader in Lithuania.
+- **Unglossed minor bodies:** "asteroid Pallas, ruler of wisdom and intuition, shifting into Sagittarius" (YourTango).
+- **Medicalised house claims:** "your eighth house, which rules reproductive organs… get hormone levels tested" (AstroTwins).
+- **Ending on a sales plug**, which most sources do.
+
+## 7. Recommended template for GATO 2027 [CHANGED: budgets re-based on the measurements]
+
+| Block | Words | Content |
+|---|---|---|
+| Title | ≤15 | A personal thesis headline (the gold already does this well) |
+| **Hook and "Your 2027"** | 120–150 | Line 1 is a hook (question or image). Then a season-by-season arc. One rarity line ("a new nine-year cycle", "once in 29 years"). |
+| **At a glance** | 120–150 | Your word for 2027 · strongest area / area to watch · 3 best months · 3 life areas × 2–3 sentences |
+| **Month by month** | 12 × 70–100 (about 1,000) | A **unique 2–4 word headline** with a tone tag. The gist in italics. 3–4 sentences built on: focus → concrete scene → what to push / what to ease off, with every caution paired with an alternative. Optionally **one plain-language "why" clause** in pivotal months only. Then a **"Best day:"** line with 1 date (2 at most). |
+| **Key days** | 6–8 lines | Group them (work/money, love/family, rest) in the AstroTwins style, 5–8 words each |
+| **Closing** | 80–120 | A bridge to 2028, one reflection question (the CHANI practice), the motto last |
+| Appendix (code) | — | The full day table, and optionally a "sky layer" for fans (the Cafe Astrology / TODAY pattern) |
+
+**Budgets**
+- **Total:** 1,500–1,800 w. That is just above the gold's 1,340 and well below YourTango's 2,622.
+- **Dates:** 12–16 exact dates in the prose (at most 1–2 per month, kept to the Best-day line), and phrases like "mid-March" or "from late July" elsewhere.
+- **Jargon:** 0 in the main prose. At most 4–5 optional "why" clauses a year, written in plain words: "the slow planet of responsibility" rather than "Saturn conjunct natal Mars".
+- **Hedging:** aim for about 2 hedges per 100 w (can/could/may) and ≤0.5 "will" per 100 w, but keep 1–2 confident punchlines per month.
+
+## 8. [NEW] Gold example (EN) compared with the best sources
+
+**What the gold already does better than the market**
+- It has zero jargon in the prose, which matches the jargon-free top layers of Cafe Astrology's summary and TODAY's sign entries.
+- **Every date carries an action.** No market source does this consistently.
+- It is genuinely month by month at 56–80 w per month (measured). That is tighter than YourTango (147–235 w) but fine for email.
+- The headline thesis ("this year you don't adjust to others – they adjust to you") is as strong as the best AstroTwins titles.
+- It has concrete scenes ("a book instead of the news", "gather everyone around one table") and topics that suit her age.
+
+**What is missing or reads flat (measured on the EN text)**
+
+1. **The month labels repeat.** The months are tagged "kind" ×6, "demanding" ×4 and "pivotal" ×2. "A kind month" is also unidiomatic English, a calque. The italic gists already do the work.
+   - *Rewrite:* lead with the gist as the headline and add a small tag. For example: **"April — Take the wheel"** · *Turning point*. Use tags such as *Easy going / Testing / Turning point*.
+2. **There is no "why" layer at all.** Every popular source carries some astrology, even if only in a second layer. Without it, the reading can feel like generic life coaching, and readers lose the "this is about *my* chart" signal. Rarity is also the market's strongest hook, and the gold leaves it out.
+   - *Rewrite:* add one italic plain-language clause in the 4–5 pivotal months only. For example, April: *"Why now: the planet of slow, hard-won progress is testing your drive – a checkpoint that comes round about once every 29 years."* (Saturn's return to natal Mars takes about 29 years.) For October: *"…the luckiest planet passes over your emotional centre, about once in 12 years."*
+3. **Too many "don't"s and "will"s.**
+   - It has 12 "don't" in 1,340 words, 3 "without guilt" and 8 "good for / good day".
+   - It hedges at 1.0 per 100 w, against 2.5–4.0 for Cafe Astrology.
+   - Negatives pile up in January, June, August and October.
+   - *Rewrite (January):* "Don't argue over small things: on January 12, hold your tongue even if you're right." → "On January 12, let a small argument go – being right can wait a week." *(July):* "Recognition arrives at work" → "Recognition can arrive at work – praise, an offer, or the opening you've been waiting for."
+   - Vary the date verbs: "is your day for…", "save … for", "mark … for".
+4. **The opening is a summary, not a hook.** "Your 2027" starts with "The year starts slowly…".
+   - *Rewrite:* open with a hook line in the AstroTwins/Romper style. For example: "Who's driving this year? For once – you." Then the arc. Add the rarity fact here: "A new nine-year cycle begins, so what you start now has a long life." That sentence already exists; move it up front.
+5. **The at-a-glance box has no scannable layer.** It is three paragraphs.
+   - *Add* the LoveToKnow/AstroTwins devices above the paragraphs:
+     - **Your word for 2027:** Steering.
+     - **Strongest:** work & recognition.
+     - **Watch:** your energy in spring and in December.
+     - **Best months:** July, October, May.
+6. **The ending is flat.** The reading ends on a data block ("Numbers and motto"), and there is no farewell or look ahead. Every market source is weak here too, which makes it an easy win.
+   - *Rewrite:* add a closing of about 90 words.
+     - A bridge: "By December you'll know which roles are truly yours – take that into 2028."
+     - One question to keep: "What would you start if you knew it would last nine years?"
+     - Then the motto as the last line.
+7. **Key days duplicate the month entries and have no categories.**
+   - *Rewrite:* group them as **For work** (Jul 21, Apr 24) · **For home & heart** (Oct 8, Sep 18) · **For you** (Feb 18, May 25), each with 5–8 words. This is the AstroTwins lucky-dates-for-love-and-money pattern.
+8. **Some months read alike.** June, August and September share the same shape: calm → don't overdo it → good day for X.
+   - *Fix:* give each month one distinct concrete scene and one forward link. YourTango does this ("which will come back in September"). For example, in June: "keep a note of the offers – one of them matters in July".
+9. **Smaller points.**
+   - "Your birthday month" in March is a nice personal touch. Do the same for the anniversary of the Personal Year cycle.
+   - The EN title uses "Gintarė" with the diacritic, which is correct; keep it consistently.
+   - The dash style mixes "–" and ":" for the same job; pick one.
+
+## Sources (all read in full unless noted)
+- Cafe Astrology: https://cafeastrology.com/2023-leo-horoscope-summary.html · https://cafeastrology.com/2023-taurus-horoscope-summary.html · https://cafeastrology.com/2023-leo-horoscope-overview.html · https://cafeastrology.com/2023-leo-love-horoscope.html · https://cafeastrology.com/leo-monthly-horoscope-february-2023/ · https://cafeastrology.com/leo-monthly-horoscope-july-2023/
+- AstroTwins: https://astrostyle.com/2023-leo-horoscope-and-astrology-forecast/ · https://astrostyle.com/2023-taurus-horoscope-and-astrology-forecast/ · https://astrostyle.com/leo-2024-horoscope-astrology-forecast/ · https://astrostyle.com/scorpio-2024-horoscope-astrology-forecast/
+- YourTango (Kate Rose): https://www.yourtango.com/node/369010
+- CHANI: https://chaninicholas.com/horoscopes-for-the-sun-in-taurus-2023/ · https://www.chani.com/blogs/2022-astrology-of-the-year-ahead · structure of the paid yearly reading from https://apps.apple.com/us/app/chani-your-astrology-guide/id1532791252 (not the reading itself)
+- TODAY (Lisa Stardust): https://www.today.com/today/amp/rcna60942
+- Horoscope.com: https://www.horoscope.com/us/horoscopes/yearly/2023-horoscope-leo.aspx (overview and the `?type=career` tab)
+- Romper: https://www.romper.com/life/leo-2023-horoscope · LoveToKnow: https://www.lovetoknow.com/life/astrology/leo-horoscope-2024
+- Contrast only: https://www.ganeshaspeaks.com/horoscopes/yearly-horoscope/leo/ · https://www.astrosage.com/2023/leo-horoscope-2023.asp · https://www.tatlerasia.com/lifestyle/wellbeing/2024-horoscope
+- Not accessible:
+  - astrologyzone.com (blocked by the site, 403)
+  - web.archive.org (the connection dropped on every attempt)
+  - Elle (404)
+  - freewillastrology.com (stub page)
+  - astrolis.com (the page rendered no text)
+  - the CHANI paid yearly reading (paywall)

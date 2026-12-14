@@ -1,271 +1,378 @@
-# How popular Lithuanian yearly horoscopes are written: research for GATO 2027
+# How popular Lithuanian yearly horoscopes are written: research for GATO 2027 (v2, measured)
 
-## 0. Method and access limits (read first)
+**v2, 2026-12-14.** In v1 the sites were blocked, so it was built from search snippets. This version is based on full texts downloaded and measured with a script.
 
-- **Direct page fetching was blocked in this session.** The network policy refused palmiroshoroskopai.lt, tv3.lt, lrytas.lt, delfi.lt, 15min.lt and web.archive.org (HTTP 403 from the proxy, or DNS failure). I could not open any page in full or use the Wayback Machine.
-- **What I used instead.** The web-search tool, which returns verbatim fragments from the indexed pages. Every Lithuanian quote below is taken from those fragments. Word counts and structure are **estimates** built from several fragments per article. I did not count words on full pages.
-- **To verify against full texts,** allow `palmiroshoroskopai.lt`, `www.tv3.lt`, `www.dzukijostv.lt`, `www.15min.lt` and `web.archive.org` in the environment network settings, then re-run.
-- **Main finding on sourcing.** Palmira's yearly sign readings for 2025 and 2026 are free on her own site, palmiroshoroskopai.lt, with one article per sign. Older free yearly pieces also exist:
-  - the 2018 yearly (lrytas.lt, 31 Dec 2017, republished on dzukijostv.lt);
-  - 2020 forecasts (15min.lt, ve.lt, kauno.diena.lt);
-  - "2021 metai visiems zodiako ženklams trumpai", with lucky and unlucky days;
-  - 2017 (moteris.lt).
-- **2027.** Her site advertises a "2027 astrologinis kalendorius", but I found no 2027 sign texts indexed yet.
+Markers used below:
+- **[CHANGED]**: corrects a v1 claim.
+- **[NEW]**: was not in v1.
+- Unmarked: confirmed against the full texts.
 
-Sources compared:
-- **A. Palmira Kelertienė.** Yearly sign readings for 2026 (Avinas, Liūtas, Ožiaragis, Vandenis), 2025 (Liūtas, Ožiaragis) and 2018 (all signs), plus her 2020/2021 short forecasts.
-- **B. Vaiva Budraitytė** (tv3.lt, respublika.lt, moteris.lt). "Didysis 2026 metų horoskopas", one article per sign.
-- **C. horoskopai.lt.** "Metų horoskopas 2026", per sign, organised by life area.
-- **D. Lolita Žukienė** (lolitazukiene.eu, a Delfi contributor). 2025/2026 sign tendencies.
-- **E. Counter-example: patarimai.lt** "2021 metų horoskopas: astrologė Palmira…". It reads as a machine translation of an English Western-astrology column and is useful as a pattern to avoid.
+**Main corrections to v1:**
+- Palmira's yearly sign readings are **much shorter** than v1 estimated: **259–416 words**, not 600–900. Her month entries average about **25 words**, not 30–70.
+- Her **format changes from year to year**:
+  - 2026: month by month;
+  - 2025: an intro, then three life-area blocks;
+  - 2018: a narrative per sign;
+  - 2020: TV quotes.
+- She does **not** always end on a positive note.
+- I tested our gold example against these measurements. Section 9 lists concrete fixes.
 
 ---
 
-## 1. Structure
+## 0. Corpus
 
-### Palmira (A): the model to copy
+All texts below were read in full. Counts come from a script: whitespace word count, regex for dates, and a fixed list of astro terms. Shop and promo lines are excluded.
 
-- **Headline formula:** `2026 METŲ PALMIROS HOROSKOPAS [ŽENKLUI]: [one emotional hook]`. Examples:
-  - "SAUGOKITĖS LEMTINGŲ KLAIDŲ" (Avinas)
-  - "ITIN PALANKI PLANETŲ KOMBINACIJA PAVERS JUS ZODIAKO KARALIAIS" (Liūtas)
-  - "ĮTAMPA IR RŪPESČIAI, BET SU ROMANTIKOS PAŽADU" (Ožiaragis)
-  - "GALIMYBIŲ PAKAKS" (Vandenis)
+| # | Reading | Source | Words | Exact dates | Astro terms | Avg sentence (words) | Structure |
+|---|---|---|---|---|---|---|---|
+| 1 | Palmira 2026 **Liūtas** | palmiroshoroskopai.lt | 280 | 0 | 1 ("planetų padėtis") | 11.7 | Month by month |
+| 2 | Palmira 2026 **Avinas** | palmiroshoroskopai.lt | 259 | 0 | 1 (Saturnas) | 12.3 | Month by month (no April; Oct+Nov merged) |
+| 3 | Palmira 2026 **Ožiaragis** | palmiroshoroskopai.lt | 330 | 0 | 2 (Lilit, užtemimai) | 12.2 | Month by month |
+| 4 | Palmira 2026 **Vandenis** | palmiroshoroskopai.lt | 329 | 0 | 2 (Saulės užtemimas, užtemimai) | 11.8 | Month by month |
+| 5 | Palmira 2025 **Liūtas** | palmiroshoroskopai.lt | 344 | 4 date expressions (3 ranges + 1 single) | 4 (Jupiteris, Baltasis Mėnulis ×2, karminis) | 10.4 | Intro + DARBAS / SVEIKATA / SANTYKIAI |
+| 6 | Palmira 2025 **Ožiaragis** | palmiroshoroskopai.lt | 582 | 1 range (birželio 10–23 d.) | 0 | 10.2 | Intro + DARBAS / SVEIKATA / SANTYKIAI |
+| 7 | Palmira 2018 **Avinas** | lrytas.lt via dzukijostv.lt | 265 | 0 | 0 | 13.2 | Narrative + lists of hard and good periods |
+| 8 | Palmira 2018 **Liūtas** | same | 291 | 1 | 2 | 13.2 | Narrative |
+| 9 | Palmira 2018 **Ožiaragis** | same | 267 | 0 | 1 (Saturnas) | 13.3 | Narrative |
+| 10 | Palmira 2018 **Vandenis** | same | 416 | 1 | 6 (Juodasis Mėnulis ×3, užtemimų, karminis ×2) | 16.6 | Narrative |
+| 11 | Palmira 2018 general intro | same | 67 | 0 | 0 | 11.2 | Year verdict |
+| 12 | Palmira 2020, all 12 signs (TV-show quotes) | 15min.lt | 1,029 total (about 86 per sign) | 1 | 1 | 16.0 | One-liner hook headline + quote |
+| 13 | Palmira 2021 "trumpai" + best and worst days | palmiroshoroskopai.lt | 693 | Day lists | – | – | Universal good/bad days + 2–4 sentences per sign |
+| 14 | **Vaiva Budraitytė** 2026 Avinas | tv3.lt | 209 (body) | 0 | 0 | 13.0 | Interview Q&A: darbai → meilė → sveikata |
+| 15 | **Vaiva Budraitytė** 2026 Avinas | respublika.lt | 157 | 0 | 0 | 19.0 | Darbas. / Meilė. / Sveikata. blocks |
+| 16 | **Lolita Žukienė** 2026 Avinas | lolitazukiene.eu | 234 | 6 | 9 | 18.0 | Chronological transit list |
+| 17 | **Lolita Žukienė** 2026 Jautis | lolitazukiene.eu | 232 | 8 | 15 | 21.1 | Chronological transit list |
 
-  The hook is a verdict on the whole year, not an astro event.
-- **Opening (1–3 sentences):** names the year's character and how it starts. Examples:
+**Could not access, even with the network open:**
+- horoskopai.lt (Cloudflare "Just a moment…" challenge);
+- kauno.diena.lt (also a challenge page);
+- web.archive.org (not needed, since the 2018 and 2020 texts were live).
+
+Palmira's 2019 and 2022 yearly texts were not found, and her 2027 sign texts are not published yet.
+
+---
+
+## 1. Structure (measured)
+
+### Palmira's 2026 format: the closest model for a month-by-month product
+
+**[CHANGED]** v1 said "600–900 words, 30–70 words per month". The measurements are below.
+
+- **Total:** 259–330 words per sign. That is 12 months in about 300 words.
+- **No headings inside the text.** It is plain paragraphs, and each opens with a month form: "Vasarį…", "Kovas…", "Birželis – …", "Gruodį…". The verdict is in the first clause, not in a label.
+- **Words per month** (assigning each sentence to the month it mentions):
+
+| Sign | Sau | Vas | Kov | Bal | Geg | Bir | Lie | Rgp | Rgs | Spa | Lap | Gru |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Liūtas | 22 | 33 | 28 | 27 | 5* | 24 | 26 | 24 | 29 | 8 | 17 | 31 |
+| Avinas | 27 | 25 | 18 | **0** | 33 | 23 | 7 | 39 | 15 | 18 | 13 | 37 |
+| Ožiaragis | 13 | 25 | 21 | 26 | 32 | 33 | 22 | 31 | 32 | 16 | 41 | 34 |
+| Vandenis | 22 | 28 | 29 | 32 | 19 | 33 | 29 | 19 | 40 | 32 | 25 | 21 |
+
+  \* May is only a tail clause inside April: "Palankus bus ir gegužės vidurys."
+
+- **What the table shows:**
+  - The range is 0–41 words per month, the median about 26 and the mean about 25. Each month has 1–3 sentences.
+  - **Months are uneven on purpose.** A quiet month gets one sentence, sometimes half of one. Palmira merges months ("Spalis ir lapkritis džiugins partneriais") or skips one entirely (Avinas 2026 has no April).
+  - The pivotal or dangerous months (Rugpjūtis, Rugsėjis, Gruodis) get the most words.
+- **Opening:** a single sentence that names how the year starts. Examples:
+  - "2026-ieji Avinams prasidės pavojingai."
   - "2026-ųjų pradžioje Liūtams vertėtų pristabdyti tempą."
-  - "2026-ieji Ožiaragiams prasidės reikšmingai. Sausis – gimtadienio mėnuo, nuo kurio labai priklausys visų metų eiga ir sėkmė."
-- **Body:** chronological, month by month (sausis → gruodis). It is written as prose paragraphs that open with the month name. The months are not shown as a table or list with sub-headings per life area. Some months get one sentence, and pivotal months get three or four.
-- **Month entries:**
-  - Usually 2–4 sentences (about 30–70 words).
-  - They often split the month into halves or thirds: "pradžioje / viduryje / pabaigoje", "pirmoji pusė / antroje mėnesio pusėje", "antra / trečia dekada".
-  - Each month carries one dominant mood: a verdict (palankus / nevienareikšmis / įtemptas), one or two concrete domains, and one piece of advice.
-- **Total length:** roughly 600–900 words per sign (estimate).
-- **Closing:** the final month is a pay-off line, for example December making Leo "tikrais Zodiako karaliais". There is no generic sign-off.
-- **2018 variant** (lrytas → dzukijostv, "bus nukirsta, kas nereikalinga"):
-  - A general intro about the year: 2018 is a year of losses, everything unnecessary gets cut, 2019 will be happier.
-  - Per sign about 200–400 words. This is less strictly monthly: it names "windows" (e.g. mid-May, end of June, end of July, first half of September, second half of October) and looks ahead to next year ("Atsipalaiduoti jums pavyks nebent tik 2019 m. sausį…").
-- **Short variant** ("2021 metai visiems zodiako ženklams trumpai"): 2–3 sentence verdict per sign plus, for each month, a list of palankios / nepalankios dienos.
 
-### Budraitytė (B)
+  There is no separate overview paragraph.
+- **[CHANGED] Ending:** the last line is not always positive.
+  - Liūtas ends on a pay-off ("Gruodį tapsite tikrais Zodiako karaliais").
+  - Avinas ends on a warning ("padidėja nelaimingų atsitikimų, avarijų ir traumų tikimybė").
+  - Vandenis ends mixed ("planų griūtį… Vis dėlto tikra laimės oaze… taps antroji dekada").
 
-- **Headline:** clickbait with a number, e.g. "ragina pasiruošti 1 dalykui", "įspėja dėl vieno", "prašykite didesnės algos".
-- **Organisation:** by **life area**, not by month: darbas/karjera → pinigai → meilė (poroje / vieniši) → sveikata. Timing comes in as named good and hard months:
-  - "Birželio, liepos ir rugpjūčio mėnesiai žada būti itin palankūs karjerai. Sudėtingesni darbų mėnesiai bus sausis ir rugsėjis."
-- **Opening:** often an Eastern-calendar frame: "Ruoškitės sutikti Raudonojo ugninio arklio metus! Pagal Rytų kalendorių jie žada judėjimą, aistrą, stiprybę".
-- **Length:** about 350–550 words per sign.
+### [NEW] Palmira's 2025 format: life-area blocks
 
-### horoskopai.lt (C) and Žukienė (D)
+- **Intro (about 70–80 words):** the year's verdict and arc ("Naudingų postūmių metai.").
+- **Then three labelled blocks, each written in date order:**
+  - **DARBAS (VEIKLA, KARJERA)**, which is the longest block;
+  - **SVEIKATA**;
+  - **SANTYKIAI (MEILĖ)**.
+- Total 344–582 words. Every block runs through the months again, so each month is mentioned up to three times.
+- **Health is far more concrete here than in 2026:**
+  - body parts: "žarnyno veiklai", "inkstams, kasai", "jautresnis skrandis";
+  - activities: "pasivaikščiojimai prie vandens ar miške", "užsiėmimai sporto salėse", "plaukiojimas".
 
-- **C** is organised by life area (karjera, finansai, santykiai, sveikata) and has a one-word year theme ("kryptingumas"). Its tone is close to a magazine.
-- **D** is organised by transits with dates (Saturn's return, Sun in sign, eclipses). It is the most technical.
+### Palmira's 2018 format: a narrative
 
-**Takeaway for structure.** The most-read Lithuanian format (Palmira) is a short headline verdict, a two-sentence opening, then 12 compact chronological month paragraphs that each open with the month name, then a pay-off ending. Life areas are woven into each month rather than split into sections.
+- **General intro:** 67 words. It sets the year's verdict: "Tai metai, paženklinti praradimų – bus nukirsta viskas, kas mūsų gyvenime nereikalinga".
+- **Per sign:** 265–416 words.
+  - The sign's date range comes first: "Avinas (03 21–04 20)".
+  - Then a narrative paragraph and **lists of periods**: "Sudėtingiausi laikotarpiai bus sausio pirma pusė, kovo antra, rugsėjo pirma pusės, spalis…".
+  - Most signs end by looking ahead to 2019.
 
----
+### Budraitytė (tv3.lt and respublika.lt)
 
-## 2. Dates
+- **tv3:** an interview with Q&A headings ("Astrologe Vaiva, kas 2026-aisiais laukia Avino ženklo atstovų darbuose?" / "O kas Avinų laukia meilėje?" / "O kaip dėl sveikatos?"). Body 209 words.
+- **Respublika:** compact blocks "Darbas. / Meilė. / Sveikata." and a closing tag "Sunkesni mėnesiai – sausis, rugsėjis." 157 words.
+- Neither version has month-by-month entries, exact dates or astro terms.
 
-- **Palmira 2026:** very few exact dates. She works in month parts and decades:
-  - "Sausio pradžioje", "antroje mėnesio pusėje", "nuo antros balandžio dekados", "trečią mėnesio dekadą", "Gegužės pradžioje", "mėnesio pabaiga".
-  - Estimate: 0–3 exact dates per sign-year. The only precise ones are major ingresses, e.g. Saturn into Aries 14 Feb, and she often states even that as "Nuo vasario".
-- **Palmira 2025 Liūtas:** a few date ranges for windows:
-  - "didesni postūmiai prasidės nuo balandžio 18 d. iki birželio 10 d."
-  - "Rugpjūčio 26 d. – rugsėjo 17 d. – palankus laikas finansiniams reikalams ir investicijoms"
+### Žukienė (lolitazukiene.eu)
 
-  Estimate: 3–6 date ranges per year, always attached to a concrete action.
-- **Palmira 2018 / 2020:** dates appear only for a turning point: "ypač po sausio 27 d., kai Juodasis mėnulis pagaliau išeis iš jų ženklo".
-- **Lucky and unlucky days** are a separate product ("palankios / nepalankios dienos"). She frames them modestly: favourable days are "not absolutely perfect, but positive compared with other days of the year".
-- **Budraitytė:** essentially zero day-level dates. She uses months only.
-- **Žukienė:** the most dates (transit days such as "vasario 14-ą", "nuo kovo 23-iosios"). This is the least mass-market voice.
+- About 230 words per sign. The text is a chronological list of planetary ingresses, each with its date and effect.
+- It ends with a **formula wish**: "Ugningų jausmų Jums 2026-aisiais!", "Gilių jausmų jums 2026-aisiais!", "Gerų permainų jums 2026-ais!".
 
-**Date budget recommendation.** Use month parts and decades by default. Give at most 1 exact date or range per month, at most 6–8 in the whole year, and only when it is tied to a concrete action ("geriausia sutartis pasirašyti…").
+**Takeaway [CHANGED].** No popular Lithuanian yearly reading runs past 600 words per sign. The leading voice packs a whole year into about 300 words. A month is a sentence or two, and its length follows how much is happening.
+
+Our product can be longer, because it is personal and paid. But it should keep two things:
+- **uneven month lengths**;
+- **verdict-first sentences without sub-labels.**
 
 ---
 
-## 3. Jargon
+## 2. Dates (measured)
 
-Palmira uses astrology terms, but rarely, and each one is immediately turned into a human effect. One planet in a month entry is typical, and many months have none.
+- **Palmira 2026: 0 exact dates** in all four readings. All timing is done with month parts:
+  - "Sausio pradžioje ir viduryje", "antroje mėnesio pusėje", "nuo antros balandžio dekados", "trečią mėnesio dekadą";
+  - "Gegužės pirmąją pusę", "Nuo birželio vidurio", "Mėnesiui baigiantis", "Metams baigiantis".
+  - **Decades ("dekada") are her signature:** 7 uses across the four 2026 readings (1,159 words in total).
+- **Palmira 2025:**
+  - Liūtas has 4 date expressions, e.g. "nuo balandžio 18 d. iki birželio 10 d.", "Rugpjūčio 26 d. – rugsėjo 17 d. – palankus laikas finansiniams reikalams ir investicijoms".
+  - Ožiaragis has 1: "Didesnė traumų tikimybė birželio 10-23d."
+  - Every date marks a **window** tied to an action or a risk, never a single "lucky day".
+- **Palmira 2018:** 0–1 exact dates per sign, e.g. "Nuo rugpjūčio 5 d. … Baltasis Mėnulis apsistos jūsų ženkle". She makes heavy use of **period lists** instead, e.g. "sausis, vasaris, kovas, gegužės pradžia, birželis, liepos pabaiga…".
+- **Palmira 2021 "Geriausios ir blogiausios metų dienos" [NEW]:**
+  - These are **the same days for all signs**. Each month lists "Blogos dienos" and then "Geros dienos", and bad days outnumber good days (e.g. Lapkritis: 15 bad, 4 good).
+  - She states the logic openly: "blogų datų galima rasti daugiau nei gerų".
+  - She adds practical don'ts for bad days, e.g. "neinvestuoti pinigų, nesituokti, nesiaiškinti santykių…".
+  - She hedges the good days: "Išskirtos palankios dienos tikrai nėra absoliučiai tobulos…".
+- **Budraitytė:** 0 dates. She names whole months only.
+- **Žukienė:** 6–8 dates per sign, all of them planetary ingress days.
 
-Real phrasings found:
-
-| Concept | Palmira / LT media phrasing | Note |
-|---|---|---|
-| Saturn ingress | "Nuo vasario jūsų ženkle ilgam įsitvirtinęs Saturnas vers susimąstyti ir keisti požiūrį." | Planet followed at once by a human verb ("vers susimąstyti") |
-| Retrograde | "Merkurijus pajudės atatupstas"; "juda atatupstos, taip pristabdydamos įvykių eigą"; "retrogradinis judėjimas" | **"atatupstas"** is the native folk word. Media also use "atbulaeigis Merkurijus" (15min) and "retrogradinis Merkurijus" |
-| Ruler | "jūsų šeimininkas Merkurijus" | Warm and possessive; avoid "valdovas" |
-| Lunar phases | "jauno mėnulio dėka" (tv3), "priešpilnio savaitė", "pilnatis", "delčia" | Native moon words |
-| Black Moon / Lilith | "Juodasis mėnulis išeis iš jų ženklo" | Globa-school term, typical of Palmira |
-| White Moon (Selena) | "netenkate Baltojo Mėnulio globos" (2018 Dvyniai, paraphrased in the source) | "globa" = protection |
-| Eclipse | "užtemimas", "užtemimų koridorius" | |
-| Jupiter | "Jupiteriui įžengus į Liūto ženklą" (other LT sources) | "įžengti į ženklą" = to ingress |
-| Planet combo | "itin palanki planetų kombinacija / padėtis" | Generic and reader-friendly |
-| Return of Saturn | "Saturnas sugrįžęs į Avino ženklą" (Žukienė) | |
-| Generic | "žvaigždės", "Fortūna", "Fortūnos numylėtiniai", "likimas bus labai palankus" | Plain-language substitutes |
-
-Plain-language alternatives to prefer:
-- "laikas sulėtinti tempą" instead of "retrograde"
-- "lūžio taškas" or "posūkis" instead of "eclipse"
-- "sėkmės banga" or "palankus vėjas" instead of "Jupiter transit"
-- "metai, kai teks augti" instead of "Saturn".
-
-**Pattern to avoid** (patarimai.lt, translated): "Saturn / Pluto in Capricorn", "Saturn and Pluto squares", "cardinal signs", "Saturn opposition to the Sun". Aspect names and English-structured strings of jargon mark a text as translated.
+**Budget:** use 0–6 exact dates per year in the prose, as windows tied to actions. Put day lists only in a separate block, never inside the monthly prose. This matches what the market does.
 
 ---
 
-## 4. Language and tone
+## 3. Jargon (measured)
 
-- **Register:** always **jūs** (plural/formal), addressing the sign group: "Liūtams vertėtų…", "Avinams svarbiausia…". Readers are spoken of as a collective ("jūsų ženkle"). Never use tu in yearly horoscopes. (Panele.lt, a teen title, uses tu, e.g. "tavo likimo prognozė", but that is a niche.)
-- **Sentences:** short and declarative, typically 10–18 words. Common devices:
-  - dash-led summaries: "Sausis – gimtadienio mėnuo", "Geriausia – stebėti ir laukti."
-  - pairs and triplets: "švelniau, apdairiau, kantriau"; "kantrybės, tolerancijos, dėkingumo ir atsakomybės"
-- **Modality** carries the hedging and advice. Lithuanian conditional and impersonal forms do this, not "astrologers say":
-  - "vertėtų", "nevertėtų", "derėtų", "nederėtų", "reikėtų vengti"
-  - "galimos…", "tikėtini…", "gali padovanoti…"
-- **Native feel comes from:**
-  - impersonal and passive constructions ("daug kas strigs, reikalai vilkinsis")
-  - future tense with "teks", "ims" + infinitive ("teks mokytis kantrybės", "ims spręstis")
-  - folk and figurative imagery ("lyg kas ims ir nuo jūsų pečių nuris milžinišką … krūvį")
-  - adverb clusters
-  - verdicts at the start of the sentence ("Kovas pareikalaus ištvermės")
-  - topic-first word order (month as subject).
+- **Palmira 2026:** 1–2 astro terms per reading (the mean is 1.5 over 4 readings).
+  - The terms used: "Saturnas", "užtemimai", "Saulės užtemimas jūsų ženkle", "Lilit įžengus į jūsų ženklą", "Itin palanki planetų padėtis".
+  - Each one carries its human effect in the same sentence: "Užtemimai privers rimtai susimąstyti apie santuoką", "…tam didelės įtakos turės Saulės užtemimas jūsų ženkle. Kuo mažiau planų… tuo ramiau jis praeis."
+- **Palmira 2025:** 0–4 terms. **Palmira 2018:** 0–6 terms. The Black Moon and White Moon (Globa-school concepts) are her personal brand, and she glosses them in plain language:
+  - "Baltasis Mėnulis (gerasis karminis atpildas, angelų apsauga)";
+  - "Juodasis Mėnulis (siejamas su bloga karma)";
+  - "Jupiteris, tradiciškai astrologų vadinamas 'Didžiąja Laime'".
+- **Budraitytė:** 0 terms. The Eastern-calendar animal sits only in the general intro.
+- **Žukienė:** 9–15 terms per sign. Hers is the niche, technical voice.
+- **Retrograde wording** (from Palmira's weekly columns; there is no retrograde in her yearlies): "Merkurijus pajudės atatupstas", "juda atatupstos, taip pristabdydamos įvykių eigą".
+- **Not found in any yearly reading:** aspect names (kvadratas, trinas, opozicija), houses, degrees. The only exception is Žukienė's "jums opoziciniu Skorpiono ženklu", which refers to the opposite sign, not to an aspect.
 
-### 22 natural phrases and constructions worth emulating (verbatim or attested patterns)
+**Rule:** use 1–3 astro anchors per year, each glossed or followed by its effect. Zero terms (as in our gold example) is acceptable, but it loses a little authority. A single "Saturnas pavasarį išbandys jūsų atsakomybę" is on-genre.
 
-1. "[Mėnuo] pareikalaus ištvermės" (Kovas pareikalaus ištvermės)
+---
+
+## 4. Language and tone (verified)
+
+- **Register:** **jūs** in 17 of 17 readings, including Palmira's spoken TV quotes ("Patarčiau labai susitelkti…", "Drąsiai įsimylėkite").
+- **Tense [NEW]:** Palmira writes almost everything in the **future tense**: bus, ims, teks, galite sulaukti, atneš, taps. She uses present tense only for timeless verdict lines ("Sausis – gimtadienio mėnuo").
+- **Sentence length:** Palmira averages 10–13 words per sentence in 2025/2026 and 13–17 in 2018. Budraitytė averages 13–19, Žukienė 18–21.
+- **Verdict-first openers** (hand check of the four 2026 readings): most month paragraphs open with the pattern "[Mėnuo] + bus / taps / atneš / pareikalaus / žada / – noun phrase". Examples:
+  - "Rugpjūtis bus nelengvas."
+  - "Birželis – netikėtumų mėnuo"
+  - "Lapkritis – pats metas imtis to, ką ilgai atidėliojote"
+- **Real warnings are frequent.** Hand-coded across the four 2026 readings, **about half of the months (24–28 of 48) contain a warning**. A keyword count finds 42 warning words in 1,159 words. The wording is concrete:
+  - "galimos netikėtos kliūtys, traumos, avarijos";
+  - "slapto priešų keršto, pavojingų intrigų";
+  - "nenumatytos išlaidos";
+  - "bandančių pasisavinti jūsų nuopelnus";
+  - "planų griūtį ir nemalonių staigmenų".
+- **Imagery** is sparse but vivid:
+  - "savotiškame savo gyvenimo filmo 'stop kadre'";
+  - "inkubacinis laikotarpis";
+  - "Būsite tarsi karaliai, kurie nekaraliauja";
+  - "tikra laimės oaze";
+  - "nenukirstumėte šakos, ant kurios sėdite" (2018);
+  - "viltis ne kvailių, o išminčių motina" (2018, a twist on a proverb).
+
+### 25 phrases and constructions worth copying
+
+All are verbatim from the texts read in full.
+
+1. "[Mėnuo] pareikalaus ištvermės"
 2. "vertėtų pristabdyti tempą"
-3. "geriau atsiriboti nuo sunkių darbų ir svarbių sprendimų"
-4. "už tai atsigriebsite antroje mėnesio pusėje"
-5. "kai situacija taps palankesnė"
-6. "verta turėti atsarginį planą ir nepasikliauti vien tik sėkme"
-7. "Reikalai ims judėti"
-8. "pripažinimas ateis nuo antros [mėnesio] dekados"
-9. "daug kas strigs, reikalai vilkinsis"
-10. "tai nebus tinkamas metas ką nors keisti, žadėti ar juo labiau imtis naujų iniciatyvų"
-11. "Geriausia – stebėti ir laukti."
-12. "svarbu elgtis švelniau, apdairiau, kantriau"
-13. "mėnesio pabaiga gali padovanoti laimingas, romantiškas pažintis"
-14. "būsite linkę į avantiūras – tiek meilėje, tiek veikloje"
-15. "nepasiduoti pirmam įspūdžiui"
-16. "Trauksite aplinkinių dėmesį"
-17. "būtinas ypatingas atsargumas"
-18. "teks mokytis kantrybės"
-19. "nevertėtų apsikrauti darbais"
-20. "atsiras realių šansų"
-21. "palankus metas [verslo plėtrai / finansiniams reikalams]"
-22. "Sunkūs … metai jau už nugaros"
-23. "lyg kas ims ir nuo jūsų pečių nuris … naštą"
-24. "nevienareikšmiški [mėnesiai]"
-25. "Fortūnos numylėtiniai" (for hooks and headlines)
+3. "už tai atsigriebsite antroje mėnesio pusėje"
+4. "Reikalai ims judėti"
+5. "nuo antros [mėnesio] dekados"
+6. "daug kas strigs, reikalai vilkinsis"
+7. "Geriausia – stebėti ir laukti."
+8. "elgtis švelniau, apdairiau, kantriau"
+9. "mėnesio pabaiga gali padovanoti…"
+10. "nepasiduoti pirmam įspūdžiui"
+11. "Kovas – dvilypis laikotarpis. Viena vertus…, kita vertus…"
+12. "budrumo prarasti nevalia"
+13. "Liepą neskubinkite įvykių."
+14. "Šiam laikui verta turėti atsarginį planą"
+15. "teisybės ieškoti bus beprasmiška"
+16. "Kuo mažiau planų… tuo ramiau jis praeis."
+17. "Spalis tiesioginių pelnų neatneš, tačiau padės rasti raktus į būsimą naudą."
+18. "Likimas gali netikėtai suvesti su žmogumi, kurį kadaise mylėjote."
+19. "Lapkritis – pats metas imtis to, ką ilgai atidėliojote"
+20. "Sulauksite gerojo atpildo"
+21. "Nuo birželio vidurio situacija ims gerėti."
+22. "Metams baigiantis svarbu atsiriboti nuo darbų ir rūpesčių"
+23. "Gruodis – vidinio susikaupimo metas prieš gimtadienį."
+24. "Jei susitelksite tik į svarbiausius uždavinius, mėnesio pabaigoje pergalė bus jūsų."
+25. "Balansas tarp aktyvumo ir poilsio bus raktas į gerą savijautą" (Budraitytė)
 
-### Patterns to avoid (signs of translation or AI)
+### Patterns to avoid
 
-- English word order with a prepositional opener: "Su Jupiteriu jūsų X namuose…". Lead with the month or the effect instead.
-- "Šis tranzitas kviečia jus…", "Visata nori…", "energija palaiko…": calques of "invites you" and "the universe wants".
-- Overuse of "jūsų" (possessives where Lithuanian drops them) and of "tai" as a dummy subject.
-- Aspect jargon (kvadratas, opozicija, trinas, namai) and degree numbers.
-- Dates in every sentence. Exact times ("7 val. 51 min.") belong only in weekly columns.
-- Abstract wellness vocabulary ("savirealizacija", "manifestuoti", "transformacinė kelionė"). Palmira uses concrete life nouns: darbo partneriai, sutuoktinis, būstas, darbo pasiūlymas, avarijos, traumos.
-- Generic positivity in every month. Lithuanian readers expect real warnings (see Palmira's 2017 "labai sunkūs metai").
-
----
-
-## 5. Themes, life areas and balance
-
-- **Work, career and money dominate** (about 40–50% of text): darbo pasiūlymai, sutartys, verslo plėtra, papildomas uždarbis, viršininkai and partners, plus finances and investments and credit/taxes (Palmira's monthly items mention insurance, credit and tax matters).
-- **Love and family** (about 25–30%):
-  - spouse tension, romance, new acquaintances, weddings and children
-  - Budraitytė splits this into "poroje gyvenantiems" and "vienišiems"
-- **Home, travel and study** recur: būstas, kelionės, studijos užsienyje.
-- **Health** (about 10%):
-  - concrete and practical, never medical claims, e.g. "skirti dėmesio nugarai ir jos raumenims", overexertion, rest
-  - Palmira includes accident risk ("traumos, avarijos") in tough months
-- **Money handling:** framed as timing ("palankus laikas investicijoms") or caution ("venkite rizikingų investicijų"). There are no specific sums.
-- **Hedging:**
-  - modal verbs (gali, galimos, tikėtina, vertėtų)
-  - relativising ("nors didžioji metų dalis bus palanki, tačiau…")
-  - favourable days are "not perfect, just relatively better"
-  - balancing hard months against reward months; she never ends a sign on a negative.
+This list is unchanged from v1. One new item has been added (the last bullet), found while editing the gold example.
+- English-style openers ("Su Jupiteriu jūsų X namuose…").
+- "visata", "energija kviečia", "manifestuoti", "transformacinė kelionė".
+- Aspect and house jargon; clock times.
+- Generic positivity in every month.
+- **[NEW]** The **"ne X, o Y" contrast tic** and present-tense narration of future events. Both are typical of LLM text translated in the head from English.
 
 ---
 
-## 6. Hooks
+## 5. Themes and balance (measured on the 2026 readings)
 
-- **Headline verdicts per sign:** "Zodiako karaliais", "Saugokitės lemtingų klaidų", "Galimybių pakaks", "romantikos pažadu".
-- **Year epithet:** "bus nukirsta, kas nereikalinga" (2018); "Šie metai tebuvo repeticija…" (15min); the year as Ugninis arklys (Budraitytė).
-- **Rankings:** who is "Fortūnos numylėtinis" this year (Ožiaragiai first in 2020) and who are "meilės karaliai" (Mergelės, 2020). These rankings drive media pickup.
-- **Lists of palankios / nepalankios dienos** per month (Palmira 2021).
-- **Turning-point promises:** "ypač po sausio 27 d.…", "Situacija pagerės nuo birželio vidurio."
-- **One-thing hooks:** "pasiruošti 1 dalykui", "prašykite didesnės algos".
-- **Lucky colours and numbers:** I found **none** in Palmira's or Budraitytė's yearly texts. Lithuanian mass yearly horoscopes rely on timing (good and bad months or days), not on talismans.
+Approximate share of month entries that mention each life area (hand-coded). A month can mention more than one.
 
----
+| Life area | Share of months |
+|---|---|
+| Work, career and business | about 60% |
+| Love, spouse and partners | about 35% |
+| Money | about 15% |
+| Health and accidents | about 15% |
+| Home, family and travel | about 20% |
 
-## 7. Verbatim excerpts (short)
-
-1. "Sausio pradžioje geriau atsiriboti nuo sunkių darbų ir svarbių veiklos sprendimų – už tai atsigriebsite antroje mėnesio pusėje, kai situacija taps palankesnė." Palmira, 2026 Liūtas. https://palmiroshoroskopai.lt/2026-metu-palmiros-horoskopas-liutui-itin-palanki-planetu-kombinacija-pavers-jus-zodiako-karaliais/
-2. "Kovas pareikalaus ištvermės – teks susidurti su iššūkiais, tai bus emociškai įtemptas ir ne itin palankus laikotarpis." Palmira, 2026 Liūtas (same URL).
-3. "Nuo vasario jūsų ženkle ilgam įsitvirtinęs Saturnas vers susimąstyti ir keisti požiūrį. Tai laikas, kai teks mokytis kantrybės, tolerancijos, dėkingumo ir atsakomybės už savo veiksmus." Palmira, 2026 Avinas. https://palmiroshoroskopai.lt/2026-metu-palmiros-horoskopas-avinui-saugokites-lemtingu-klaidu/
-4. "Balandį daug kas strigs, reikalai vilkinsis, todėl tai nebus tinkamas metas ką nors keisti, žadėti ar juo labiau imtis naujų iniciatyvų. Geriausia – stebėti ir laukti." Palmira, 2026 Ožiaragis. https://palmiroshoroskopai.lt/2026-metu-palmiros-horoskopas-oziaragiui-pakaks-rupesciu-ir-itampos-taciau-netruks-ir-romantikos/
-5. "Daugiausia sėkmės tikėtina trečią mėnesio dekadą, o mėnesio pabaiga gali padovanoti laimingas, romantiškas pažintis." Palmira, 2026 Ožiaragis (same URL).
-6. "Vasaris, kovas bus apgaulingi – atrodys, jog viską galite, tačiau tai bus pavojinga iliuzija bei pražūtinga pagunda." Palmira, 2018 yearly. https://www.dzukijostv.lt/gyvenimas/horoskopai/n/1263-palmiros-horoskopas-2018-iesiems-bus-nukirsta-kas-nereikalinga
-7. "Birželio, liepos ir rugpjūčio mėnesiai žada būti itin palankūs karjerai. Sudėtingesni darbų mėnesiai bus sausis ir rugsėjis." Vaiva Budraitytė, 2026 Avinas, tv3.lt. https://www.tv3.lt/naujiena/gyvenimas/didysis-2026-metu-horoskopas-avinams-vaiva-budraityte-ragina-pasiruosti-1-dalykui-n1477021
-8. "Tai puikus laikas keisti darbo vietą, imtis naujo projekto ar pradėti savo veiklą." horoskopai.lt, Metų horoskopas 2026 (Avinas). https://www.horoskopai.lt/metu-horoskopas/
+- **Money in 2026** is a by-product of work ("pelningesnio darbo ar papildomo uždarbio", "veiklos finansavimo paieškai"). It is never a sum.
+- **Health in 2026** means rest, accidents and recovery ("susitelkti į sveikatos stiprinimą ir jėgų atkūrimą").
+- **In 2025** health got its own block, with organs and activities.
+- **Hedging** is done with verb forms: gali, galimos, tikėtina, vertėtų, nederėtų. Palmira never uses "galbūt" (0 uses in the 1,159 words of 2026 text).
 
 ---
 
-## 8. Recommended template for the GATO Lithuanian personal yearly reading (2027)
+## 6. Hooks (verified)
 
-### Overall shape (about 1,100–1,400 words)
+- **Headline verdicts:** "…PAVERS JUS ZODIAKO KARALIAIS", "SAUGOKITĖS LEMTINGŲ KLAIDŲ", "GALIMYBIŲ PAKAKS".
+- **The 2020 TV format.** A 3–5 word hook per sign, used as a subheading:
+  - "Avinams – kontrastinis dušas"
+  - "Dvyniai – ties praraja užmerktomis akimis"
+  - "Galas Liūtų karaliavimui"
+  - "Ožiaragiai – sėkmės kūdikiai"
+  - "Vandenių sėkmės raktas – poilsis"
 
-1. **Antraštė (headline):** `[Vardas], jūsų 2027-ieji: [one verdict hook]`, e.g. "metai, kai pagaliau atsigriebsite". No planet names in the headline.
-2. **Įžanga (about 80–120 words):** the year's character in 2–3 sentences, plus "kaip prasidės" and "kada bus lengviausia". Name at most one big astro driver, and translate it immediately into a human effect.
-3. **Trys metų akcentai (about 60–90 words):** three one-line bullets, e.g. **Darbas ir pinigai / Meilė ir namai / Savijauta**. Each is a verdict plus its best months.
-4. **Mėnuo po mėnesio (12 × 60–80 words, about 850 words):** see the month format below.
-5. **Geriausi ir sunkiausi metų laikotarpiai (about 50 words):** 2–3 "palankūs langai" and 2 "atsargumo laikotarpiai", with month parts only.
-6. **Pabaiga (about 40–60 words):** a forward-looking pay-off with no generic blessing. Echo the headline, e.g. "Gruodį jau aiškiai matysite, kad…". An optional one-line "metų šūkis" (motto) is fine, but skip lucky colours and numbers (not part of the native genre).
+  These are excellent models for a one-line year headline.
+- **Rankings:** "Fortūnos numylėtinių sąraše Ožiaragiai bus pirmieji" (2020).
+- **Universal good and bad day lists** (2021).
+- **Formula wishes:** "Ugningų jausmų Jums 2026-aisiais!" (Žukienė).
+- **Memorable concrete advice:** "Vandeniams galiu palinkėti įsigyti gerą pagalvę." (2020).
+- **No lucky colours or numbers** appear in any of the 17 readings (confirmed).
 
-### Month entry format
+---
 
-- **Opening:** the month name and a one-word or short-phrase verdict, separated by a dash: "Kovas – permainų mėnuo." / "Balandį reikalai ims judėti."
-- **Body:**
-  - Split the month into parts ("pradžioje… viduryje… pabaigoje", or "pirmoji pusė / antroji pusė", or "antra dekada").
-  - Cover 1–2 life areas, with concrete nouns (darbo pasiūlymas, sutartis, sutuoktinis, vaikai, būstas, kelionė, nugara/miegas).
-  - Give one clear piece of advice with vertėtų / nevertėtų / verta / geriausia – … .
-- **Optional:** at most one exact date or range, only when it is tied to an action.
-- **Astro mentions:** at most one per month, in folk wording (atatupstas Merkurijus, pilnatis, užtemimas, "jūsų ženkle įsitvirtinęs Saturnas"), and followed by its effect in the same sentence. Aim for at least 6 months of the 12 with no astro term at all.
-- **Variation:** 2–4 sentences. Give pivotal months 4 sentences and quiet months 2.
+## 7. Short verbatim excerpts
 
-### Budgets
+1. "Liepą neskubinkite įvykių. Gali pasirodyti, kad atsidūrėte savotiškame savo gyvenimo filmo „stop kadre“." Palmira, 2026 Liūtas. https://palmiroshoroskopai.lt/2026-metu-palmiros-horoskopas-liutui-itin-palanki-planetu-kombinacija-pavers-jus-zodiako-karaliais/
+2. "2026-ieji Avinams prasidės pavojingai." Palmira, 2026 Avinas. https://palmiroshoroskopai.lt/2026-metu-palmiros-horoskopas-avinui-saugokites-lemtingu-klaidu/
+3. "Balandį daug kas strigs, reikalai vilkinsis… Geriausia – stebėti ir laukti." Palmira, 2026 Ožiaragis. https://palmiroshoroskopai.lt/2026-metu-palmiros-horoskopas-oziaragiui-pakaks-rupesciu-ir-itampos-taciau-netruks-ir-romantikos/
+4. "Spalis tiesioginių pelnų neatneš, tačiau padės rasti raktus į būsimą naudą." Palmira, 2026 Vandenis. https://palmiroshoroskopai.lt/2026-metu-palmiros-horoskopas-vandeniui-galimybiu-pakaks/
+5. "Rugpjūčio 26 d. – rugsėjo 17 d. – palankus laikas finansiniams reikalams ir investicijoms." Palmira, 2025 Liūtas. https://palmiroshoroskopai.lt/liutas-2025-metu-horoskopas/
+6. "Tad būkite atidūs, kad siekdami savo tikslų nenukirstumėte šakos, ant kurios sėdite." Palmira, 2018 Jautis. https://www.dzukijostv.lt/gyvenimas/horoskopai/n/1263-palmiros-horoskopas-2018-iesiems-bus-nukirsta-kas-nereikalinga
+7. "Vandeniams galiu palinkėti įsigyti gerą pagalvę." Palmira, 2020 (15min). https://www.15min.lt/gyvenimas/naujiena/horoskopai/astrologes-palmiros-kelertienes-prognozes-2020-iesiems-ka-lydes-romantika-ir-sekme-1100-1252598
+8. "Sudėtingesni darbų mėnesiai bus sausis ir rugsėjis – tuomet verta neskubėti ir nesiveržti per jėgą." Budraitytė, 2026 Avinas, tv3.lt. https://www.tv3.lt/naujiena/gyvenimas/didysis-2026-metu-horoskopas-avinams-vaiva-budraityte-ragina-pasiruosti-1-dalykui-n1477021
 
-- **Exact dates:** at most 6–8 per year, at most 1 per month. Month parts and decades are preferred.
-- **Astro terms:** at most 8–10 in the whole reading, with no aspects (kvadratas, opozicija, trinas), no houses, no degrees and no clock times.
-- **Tone mix:** roughly 60% encouraging, 30% cautionary and 10% neutral. Include 2–3 genuinely harder months, and always say what the reward is and when it comes.
+---
 
-### Language rules
+## 8. Recommended template [CHANGED: tightened with the measurements]
 
-- Use "jūs" consistently. A personal reading may use the first name once in the intro and once at the end, not in every month.
-- The subject is the month or the situation, not "planets invite you". Prefer impersonal and future forms: "teks", "ims", "gali padovanoti", "galimi", "tikėtina".
-- Hedging goes into the modals (vertėtų, gali, tikėtina), not into disclaimers.
-- Use short sentences; dash-summaries are welcome ("Geriausia – palaukti.").
-- Use triplets of adverbs or nouns at most twice per reading, to avoid sounding mannered.
-- Do not use: "visata", "energija kviečia", "transformacinė kelionė", "manifestuoti", "savirealizacija", or English-calqued openers ("Su … jūsų … namuose").
-- Health: practical only (poilsis, miegas, nugara, peršalimas, persitempimas). Money: timing and caution, with no amounts.
-- **Group/family version:** keep the same month format but address "jūsų šeimai" or "jums visiems". Name each member at most once per month, in a single clause ("Vaikams – ramesnis metas mokykloje").
+- **Total length:** about 700–1,000 words in Lithuanian. That is 2–3 times Palmira's length, which suits a personal paid product. Our gold example (1,022 words) sits at the top of this range.
+- **Headline:** `Gintare, …` plus a 4–8 word verdict in the style of the 2020 TV hooks.
+- **Opening:** 40–80 words. The first sentence says how the year starts ("2027-ieji jums prasidės…"), then gives the year's arc in future tense.
+- **Optional "Metų kryptys":** 3 short paragraphs (darbas ir pinigai / meilė ir artimieji / sveikata). Health should name concrete activities or body areas, in the 2025 style.
+- **Month by month:**
+  - **No sub-labels.** Each paragraph opens with a bold month name, followed by a verdict-first sentence ("**Kovas** bus dvilypis…").
+  - **Length varies between 15 and 70 words**, and the variation is required. Use 2–4 short months (one sentence) and 3–4 long ones (the pivotal months).
+  - Prefer timing within the month: pradžioje / viduryje / pabaigoje / pirmą pusę / antrą dekadą.
+- **Dates in the prose:** at most 6 per year, each a window or a day tied to an action. The full lists of good and careful days go in a separate code-generated block, the same days for everyone or personal ones, with Palmira's "Blogos dienos" don'ts framing.
+- **Astro anchors:** 0–3 per year, each glossed in the same sentence.
+- **Warnings:** about 35–50% of months contain a real caution (conflict, unexpected costs, tiredness or overexertion, paperwork), and each comes with what to do about it.
+- **Ending:** 1–2 sentences that look ahead to 2028 or close on a formula wish ("Ramybės ir drąsos jums 2027-aisiais!"). Skip lucky numbers, or move them to the appendix.
 
-### Sample month entry (original text in the target style, about 70 words)
+---
 
-> **Gegužė** – mėnuo, kai reikalai pagaliau ims judėti. Pirmąją pusę verta skirti seniems darbams užbaigti: kas buvo atidėta pavasarį, dabar susitvarkys lengviau, nei tikitės. Antroje mėnesio pusėje gali atsirasti pasiūlymas, kuris iš pradžių atrodys per drąsus – nepulkite jo atmesti, tik pasitarkite su artimais žmonėmis. Namuose daugiau šilumos, o savaitgaliais nevertėtų apsikrauti darbais: gegužė duota ir poilsiui.
+## 9. [NEW] Native-editor review of `eval/gold/personal-gintare-2027.md` (LT part)
 
-A second, harder-month example to show the cautionary tone (about 60 words):
+### Measured against the market
 
-> **Rugsėjis** pareikalaus kantrybės. Mėnesio pradžioje daug kas vilkinsis, o atatupstas Merkurijus gali sujaukti planus ir dokumentus, todėl svarbias sutartis geriau pasirašyti po rugsėjo 20-osios. Su artimaisiais elkitės švelniau – smulkmena gali išaugti į ginčą. Užtat paskutinė dekada atneš palengvėjimą ir progą atsigriebti.
+| Metric | Gold example (LT) | Palmira 2026 | Verdict |
+|---|---|---|---|
+| Words, excluding the appendix | 1,022 | 259–330 | OK for a personal product, but at the upper limit |
+| Words per month | 44–62 (mean 53). The header claims "60–85" | 0–41 (mean 25) | **Too uniform.** The header's word range is also wrong |
+| Sentences per month | 5–7 | 1–3 | Too many short sentences, which makes the text choppy |
+| Headings per month | 2 (verdict label + italic tagline) + prose | 0 | Redundant: verdict, tagline and first sentence often say the same thing |
+| Exact dates in the prose | **16** in months + 4 repeated in "Svarbiausios dienos" = 20 | **0** | **Too many.** Palmira's signature timing (dekada, pusė) is missing entirely |
+| Astro terms | 0 | 1–2 | Acceptable; one glossed anchor would add authority |
+| Register | tu | jūs (17/17 readings) | See note 1 below |
+| Tense | Mostly present ("Metai prasideda", "Gruodis spaudžia", "kasdienybė įgauna") | Future | Switch to future |
+| Months with a real warning | About 4 of 12, all mild (arguments, paperwork, overspending) | About half of months; some severe (accidents, intrigue, losses) | Too soft. Five "palankus" months in a row (May–September) reads as generic |
+| Lucky numbers | Present | Not in the genre | Move to the appendix or drop |
+| Closing | Ends on December, then a list of days and numbers | A pay-off or warning sentence; wishes (Žukienė) | Add a closing line |
+
+### Structural gaps (prioritised)
+
+1. **Cut the dates from 16 to at most 6, and replace the rest with Palmira-style timing.** For example, "sausio 12 d. geriau patylėk" becomes "Sausio viduryje geriau patylėkite".
+2. **Drop the label and tagline per month.** Fold the verdict into the first sentence: "**Sausis** bus įtemptas, bet ne dėl naujų planų – grįš seni reikalai." Or keep one element only, either the italic tagline or the verdict word, not both.
+3. **Make month lengths uneven.** Quiet months (vasaris, rugsėjis) can be 15–25 words. Pivotal months (balandis, liepa, spalis) can be 60–80.
+4. **Use future tense throughout.**
+5. **Add 1–2 genuinely hard moments with concrete stakes.** Examples: an unexpected expense or repair in a given half-month; overexertion and the back in April; a family conflict at the end of November. Lithuanian readers trust a reading that dares to warn.
+6. **Make health concrete,** as Palmira does in 2025. Instead of "saugokis persitempti", write "pavasarį saugokite nugarą ir sąnarius; vasarą jums tiks ilgi pasivaikščiojimai prie vandens".
+7. **Add a closing line,** e.g. "2028-uosius pasitiksite tvirčiau stovėdama ant kojų, nei bet kada per pastaruosius kelerius metus." Or use a formula wish.
+8. **Lucky numbers:** not part of the genre, so move them to the appendix. The "Asmeniniai metai: 1" line is fine, but say "Pagal numerologiją…" so it does not read as an unexplained "Skaičiai sako".
+9. **Fix the header spec.** It says 60–85 words per month, but the text is 44–62 words.
+
+**Note 1, tu or jūs.**
+- All 17 market readings use jūs, including Palmira speaking to a TV audience.
+- For a personal reading addressed to a 58-year-old woman, "jūs" is the respectful default in Lithuanian, and "tu" from a brand can feel overly familiar. With a first name in the vocative, jūs is still natural: "Gintare, 2027-ieji jums…".
+- I recommend **jūs** for readers aged 35 and over, and making "tu" an opt-in or age-based setting.
+- Either way, gendered agreement is needed (atidi / atidus, pavargusi / pavargęs) and is already handled.
+
+### Wording fixes (bad → better)
+
+| # | Current (gold) | Problem | Better |
+|---|---|---|---|
+| 1 | "šiemet ne tu prisitaikai – šiemet derinamasi prie tavęs" | "derinamasi" is a bureaucratic impersonal reflexive; present tense; "šiemet" repeated | "šiais metais ne jūs taikysitės prie kitų – kiti taikysis prie jūsų" |
+| 2 | "Metai prasideda lėtai, bet ši ramybė apgaulinga." | Present tense | "2027-ieji jums prasidės lėtai, tačiau ši ramybė bus apgaulinga." |
+| 3 | "teks paimti vairą" / motto "Paimk vairą – ir neatsiprašinėk." | Calque of "take the wheel" and "don't apologise" | "teks paimti reikalus į savo rankas" / "Vairas – jūsų rankose. Nesiteisinkite." |
+| 4 | "Skaičiai sako tą patį: tau prasideda naujas devynerių metų ratas" | Calque of "the numbers agree"; unexplained | "Pagal numerologiją 2027-ieji jums – naujo devynerių metų ciklo pradžia" |
+| 5 | "tai, ką šiemet pradėsi, turės ilgą tęsinį" | Unidiomatic | "tai, ko imsitės šiemet, duos vaisių ilgus metus" |
+| 6 | "pasakyti tai, ką seniai norėjai" | Missing infinitive | "pasakyti tai, ką seniai norėjote pasakyti" / "išsakyti tai, kas seniai slėgė" |
+| 7 | "kursi naujus, sveikesnius įpročius, ir jie išsilaikys" | Calque of "build habits" | "įsitvirtins nauji, sveikesni įpročiai – ir šįkart jie išliks" |
+| 8 | "*Ne lenktynės, o tvarkymasis.*" | "tvarkymasis" is awkward; "ne X, o Y" tic | "*Metas ne skubėti, o susitvarkyti.*" Better still, drop the tagline (gap 2) |
+| 9 | "ne X, o Y" five times (sausis ×2, vasaris, balandis, "Metų kryptys") | LLM rhetorical tic | Keep at most one per reading |
+| 10 | "Pailsėk be kaltės jausmo" + "atsisakyk likusio be kaltės jausmo" | Calque of "guilt-free", and repeated | "Ilsėkitės ir nesigraužkite dėl to" / "ramia sąžine atsisakykite kitko" |
+| 11 | "svarbius parašus geriau atidėk iki kovo" | Odd collocation | "svarbių dokumentų geriau nepasirašinėkite iki kovo" |
+| 12 | "*Pinigai mėgsta ramią galvą.*" | Near-miss of a real proverb | "*Pinigai mėgsta tylą.*" (the established Lithuanian saying) |
+| 13 | "Darbuose dar strigs" | Missing subject | "Darbe reikalai dar strigs" |
+| 14 | "Gegužės 25 d. tinka pradėti naują įprotį" | Calque of "start a habit"; unnecessary date | "Gegužės pabaigoje imkitės to, ką seniai sau žadėjote" |
+| 15 | "*Darbas, kuris pagaliau matomas.*" | Calque of "work that is finally seen" | "*Jūsų darbą pagaliau pastebės.*" |
+| 16 | "palauk bent savaitę, ypač apie liepos 14 d." | Muddled logic (wait a week, especially around a date) | "Liepos viduryje didelių pirkinių nedarykite ir pinigų neskolinkite – palaukite bent savaitę." |
+| 17 | "kasdienybė įgauna naują ritmą" | Present tense; calque of "takes on a new rhythm" | "kasdienybė įgis naują ritmą" or "gyvenimas įsivažiuos į naują vėžę" |
+| 18 | "Gruodis spaudžia" | Present tense, abrupt | "Gruodis bus spaudžiantis: darbai, šventės, kitų lūkesčiai." |
+| 19 | "Neleisk, kad metų pabaiga virstų lenktynėmis" | "lenktynės" repeated from January | "Neleiskite, kad metų pabaiga virstų skubėjimu" |
+| 20 | "**Spalis – lemtingas mėnuo**" for the warmest family month | "lemtingas" sounds ominous in Lithuanian (Palmira uses it for danger: "lemtingų klaidų") | "**Spalis** – šilčiausias metų mėnuo" |
+| 21 | Verdict labels "palankus / įtemptas / lemtingas" | Fine as data, but repetitive as visible labels | Fold them into the sentence: "Gegužė bus palanki…", "Lapkritis pareikalaus…" |
+| 22 | "Liepa – ryškiausias tavo metų mėnuo" | Fine | Keep. This is the one place where a verdict label is worth it |
+
+**Lines to keep** (natively good): "užbaigti, kas pradėta, sutaisyti, kas klibėjo"; "Vasara už tai atlygins"; "paruoš dirvą vasarai"; "geriau patylėk, net jei tiesa tavo pusėje"; "lyg nusimesi sunkią kuprinę"; "Tai, ką balandį nešei viena, ims duoti vaisių"; "kritikos neimk per daug į širdį"; "pakviesti visus prie vieno stalo"; "Prieš šventes pasilik bent vieną vakarą tik sau". The last one would be even better in jūs form.
+
+### Example rewrite of one month in Palmira's style
+
+Original text, jūs form, 0 dates. **Sausis**, 33 words:
+
+> **Sausis** bus ne naujų planų, o senų reikalų metas – grįš tai, ką buvote atidėjusi. Pirmoje pusėje nesiginčykite dėl smulkmenų, net jei tiesa jūsų pusėje. Mėnesio pabaiga tiks nuoširdžiam pokalbiui su artimu žmogumi.
 
 ---
 
 ## Sources
 
-Found via search, and quoted from the indexed fragments. Full pages could not be opened in this session.
+All read in full in v2 unless noted.
 
 **Palmira Kelertienė**
 - 2026 Liūtas: https://palmiroshoroskopai.lt/2026-metu-palmiros-horoskopas-liutui-itin-palanki-planetu-kombinacija-pavers-jus-zodiako-karaliais/
@@ -273,42 +380,22 @@ Found via search, and quoted from the indexed fragments. Full pages could not be
 - 2026 Ožiaragis: https://palmiroshoroskopai.lt/2026-metu-palmiros-horoskopas-oziaragiui-pakaks-rupesciu-ir-itampos-taciau-netruks-ir-romantikos/
 - 2026 Vandenis: https://palmiroshoroskopai.lt/2026-metu-palmiros-horoskopas-vandeniui-galimybiu-pakaks/
 - 2025 Liūtas: https://palmiroshoroskopai.lt/liutas-2025-metu-horoskopas/
-- 2025 Ožiaragis: http://palmiroshoroskopai.lt/oziaragis-2025-metu-horoskopas/
-- Saturn transit piece: https://palmiroshoroskopai.lt/saturno-tranzitas-i-avino-zenkla-prognoze-visiems-zodiako-zenklams/
-- Weekly "astrologiniai prieskoniai" (retrograde wording): https://palmiroshoroskopai.lt/palmiros-astrologiniai-prieskoniai-32-savaite-3/
-- 2021 short version with lucky days: https://palmiroshoroskopai.lt/2021-metai-visiems-zodiako-zenklams-trumpai/
-- 2018 yearly, originally lrytas.lt 2017-12-31: https://www.dzukijostv.lt/gyvenimas/horoskopai/n/1263-palmiros-horoskopas-2018-iesiems-bus-nukirsta-kas-nereikalinga
+- 2025 Ožiaragis: https://palmiroshoroskopai.lt/oziaragis-2025-metu-horoskopas/
+- 2018, all signs (originally lrytas.lt, 2017-12-31): https://www.dzukijostv.lt/gyvenimas/horoskopai/n/1263-palmiros-horoskopas-2018-iesiems-bus-nukirsta-kas-nereikalinga
 - 2020: https://www.15min.lt/gyvenimas/naujiena/horoskopai/astrologes-palmiros-kelertienes-prognozes-2020-iesiems-ka-lydes-romantika-ir-sekme-1100-1252598
-- 2020 (Kauno diena): https://kauno.diena.lt/naujienos/ivairenybes/horoskopai/astrologes-p-kelertienes-prognozes-2020-iesiems-kas-bus-fortunos-numyletiniai-945831
-- 2020 (tv3 tag page): https://www.tv3.lt/gaires/palmira-kelertiene
-- 2017: https://www.moteris.lt/lt/psichologija/g-33194-palmira-kelertiene-2017-ieji-labai-sunkus-metai-bet-kai-kam-sekme-sypsosis
-- 2026 general summary (secondary): https://aplinkpasauli.com/2025/10/02/didysis-palmira-kelertienes-2026-metu-horoskopas-kokius-isbandymus-ir-galimybes-zada-zodiako-zenklams/
-- Biography (Palanga library profile): https://finonamai.lt/informacija/astrologiniai-bustai-palmyra/
+- 2021 short version with best and worst days: https://palmiroshoroskopai.lt/2021-metai-visiems-zodiako-zenklams-trumpai/
 
 **Vaiva Budraitytė**
-- 2026 Avinas: https://www.tv3.lt/naujiena/gyvenimas/didysis-2026-metu-horoskopas-avinams-vaiva-budraityte-ragina-pasiruosti-1-dalykui-n1477021
-- 2026 all signs: https://www.tv3.lt/naujiena/gyvenimas/didysis-vaivos-budraitytes-2026-metu-horoskopas-suzinokite-ka-zada-jusu-zenklui-n1477368
-- 2026 (Respublika.lt): https://www.respublika.lt/lt/naujienos/pramogos/horoskopai/astrologes-vaivos-budraitytes-2026-metu-horoskopas/
-
-**horoskopai.lt**
-- https://www.horoskopai.lt/metu-horoskopas/
+- 2026 Avinas (tv3.lt): https://www.tv3.lt/naujiena/gyvenimas/didysis-2026-metu-horoskopas-avinams-vaiva-budraityte-ragina-pasiruosti-1-dalykui-n1477021
+- 2026 all signs (Respublika.lt): https://www.respublika.lt/lt/naujienos/pramogos/horoskopai/astrologes-vaivos-budraitytes-2026-metu-horoskopas/
 
 **Lolita Žukienė**
-- https://lolitazukiene.eu/metu-horoskopas/ko-gali-tiketis-2026-metais-kiekvieno-zodiako-zenklo-atstovai-meiles-ir-finansu-srityse/
-- https://lolitazukiene.eu/metu-horoskopas/2025-m-horoskopas-astrologines-tendencijos-visiems-zodiako-zenklams/
+- 2026 all signs: https://lolitazukiene.eu/metu-horoskopas/ko-gali-tiketis-2026-metais-kiekvieno-zodiako-zenklo-atstovai-meiles-ir-finansu-srityse/
 
-**Counter-example (translated style)**
-- https://patarimai.lt/horoskopai/2021-metu-horoskopas-astrologe-palmira-atskleidzia-ko-kiekvienas-zvaigzdes-zenklas-gali-tiketis-siais-metais-655
+**Not accessible** (Cloudflare challenge):
+- https://www.horoskopai.lt/metu-horoskopas/
+- https://kauno.diena.lt/naujienos/ivairenybes/horoskopai/astrologes-p-kelertienes-prognozes-2020-iesiems-kas-bus-fortunos-numyletiniai-945831
 
-**Retrograde wording (media)**
-- https://www.15min.lt/gyvenimas/naujiena/ji/kitu-kampu/demesio-atbulaeigis-merkurijus-kokias-sritis-jis-gali-paveikti-1786-2560708
+**v1-only snippet sources, not re-read:** patarimai.lt 2021 (the translated-style counter-example), moteris.lt 2017, the aplinkpasauli.com summary.
 
-**Not accessible**
-
-Blocked by the network policy: all direct fetches, including palmiroshoroskopai.lt, tv3.lt, lrytas.lt, delfi.lt, 15min.lt and web.archive.org.
-
-Not found:
-- the original lrytas.lt 2018 article URL
-- a Delfi-hosted yearly horoscope (Delfi's astrologer Lolita Žukienė was used via her own site instead)
-- Palmira's 2019 and 2022 yearly texts
-- any 2027 sign texts
+**Method.** Raw downloads, extracted texts and the measuring scripts are in `/tmp/claude-0/s/221583315968/scratchpad/dl/` and `/tmp/claude-0/s/221583315968/scratchpad/scripts/` (`stats.py`, `permonth.py`). Per-month counts assign each sentence to the first month it names. Sentences that name no month carry over to the previous one.
