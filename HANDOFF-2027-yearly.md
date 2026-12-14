@@ -2,7 +2,15 @@
 
 Read this first in a new session. It covers what we learned, what was built, where things stand and what comes next. Branch: `claude/determined-heisenberg-1o4hke`.
 
-## 1. Where we are (2026-12-14)
+## 1. Where we are (end of 2026-12-14)
+
+**Latest (read this first):**
+- **Chosen writer: model Y** (from the v3 blind test) **+ an LT editor pass** (second call, same model, fixes language and the check findings). Run with `--editor`. About $0.45 and 160 s per LT personal page.
+- **Newest run: `eval/out/RUN6/`** (Y + editor, after native review 2 fixes; 28 pieces incl. the baby reading). See its `editor-diff.md` and `native-review.md` (the clean reader-format document for a human reviewer).
+- **Reviews of the Y + editor output:** `eval/research/advisor-review-5.md` and `eval/research/native-review-2.md` (native editor: month texts 7.5/10, close to Palmira level; 20 new rules, most now implemented).
+- **Next step is integration** (§5): move what the eval pipeline does into the real API/email path.
+
+**Earlier history:**
 
 - **Format** of the personal reading is approved by the founder. See §2 and the rulebook `eval/gold/lt-style-notes.md`.
 - **Pipeline** was rebuilt three times from reviews:
@@ -39,10 +47,8 @@ Read this first in a new session. It covers what we learned, what was built, whe
    - An approximate time allows the Moon sign only when code confirms it does not change within that window. The rising sign needs an exact time.
    - Documented in PLAN-2027 §4. **Not built yet.**
 8. **Holidays** must be correct per country (Joninės is 24 June). Hence the reviewable holiday table (§5).
-9. **Undecided:**
-   - label names: the editor suggests renaming "Ilgesnis fonas" (calque) and "Šūkis" (sounds political); the founder kept them so far;
-   - email format: the whole reading, a teaser plus web link, or a monthly email;
-   - whether to show an optional technical astrology list.
+9. **Decided later:** the email carries the **full** reading; a technical astrology appendix is wanted, possibly **paid**; "jūs" also for teenagers (the native editor suggested "tu" under 18 – not adopted); a real human native-speaker reviewer will read `native-review.md` (founder is finding one).
+10. **Still open:** the labels. "Ilgesnis fonas" should be renamed (proposed: *Ilgesnė banga*, *Šiuo laikotarpiu*, *Kas tęsiasi*, *Metų srovė*); the motto label leans to **"Metų devizas"** or "Metų moto". Ask the founder.
 
 **Decided 2026-12-14 (evening):**
 - Sayings pool approved, with "visur gerai, bet namie geriausia" (not "svečiuose…") and "ne dievai puodus lipdo" replacing "akys bijo, rankos daro" (unfamiliar to the founder).
@@ -112,19 +118,27 @@ node eval/editor-diff.js eval/out/<run>        # what the editor pass changed �
 npm run eval:holidays                          # regenerate the holiday table
 ```
 
-## 5. Next steps
+## 5. Next steps: integration (for the next agent)
 
-**Done on 2026-12-14 (after the first handoff):** the advisor's changes 1–4.
-1. Checker false positives fixed (hobby "aistra", "you will love", "nuomonės išsiskirs", superlative claims in any case, fonas dates per period, template text in repetition/bundle checks).
-2. LT grammar checks: Hunspell-lt spelling (needs `apt-get install hunspell`; the dictionary comes from the `dictionary-lt` npm package; skipped silently without the binary), tu-form verbs (confirmed by their jūs form), conditional "-tųsi", motto person, near-identical mottos. Gender agreement is NOT checked yet.
-3. Idioms: `IDIOMS_LT` pool in `yearly-brief.js`; one per reading, different within each group; others flagged `idiom_not_assigned`.
-4. Input clean-up: no "best work day" for 65+/teens/children, no "tęsiasi" + "GRĮŽTA" together, family/pair windows clipped to the year, no "d..", rotating title examples.
+Everything below is built and tested in the **eval** path (`eval/run.js` → `api/src/services/yearly.js`). The job now is to make the **product** path use it.
 
-**Still to do:**
-- Change 5: model Y alone with `--editor`, then `eval/editor-diff.js` and an advisor review of what the editor changed (in progress or done – see the newest `eval/out/` run and `eval/research/`).
-- Native-speaker review of about 10 full Y + editor readings (a teen, someone over 65, an EN reader, a group) per PLAN §11.
-- Gender agreement check; grow `SPELL_ALLOW_LT` from real runs.
-- Signup with optional birth place and exact / approximate / unknown time (§2.7); production model in `config` (role `yearly_writer`); the editor pass in the API path (fall back to the draft if the editor call fails).
+1. **Production writer.** Role `yearly_writer` is read in `api/src/llm.js:25` from env `MODEL_YEARLY_WRITER` (default: the general model). Set it to model Y (the model is in `eval/out/2026-12-14T15-16-55/key.json`; ask the founder before opening it if blind rating is still pending), effort medium, max_tokens 32000, streaming (already in `llm.js`).
+2. **Editor pass in the API path.** `runJob(job, { editor: true })` already does draft → checks → editor → checks, and keeps the draft if the editor fails. Make the API (`runYearly` in `services/yearly.js`, and the route that calls it) pass `editor: true` for LT. Store draft and final.
+3. **Blocking rules.** Readings with `error` findings must not be emailed: retry once (draft again), then hold for a human. Warnings go to the editor pass only.
+4. **Email rendering.** The email is the full reading. Render like `eval/review-doc.js` does (dates via `formatDate`, "Trumpai" as a list, area labels from `AREAS_BY_BAND` by age, no ISO dates). Append the code-generated appendix (`appendix()` in `yearly-brief.js`) – the founder wants the technical part possibly behind a paywall.
+5. **Labels.** Replace "Ilgesnis fonas" and "Šūkis" once the founder picks names (§2.10) – they are in the prompts (`prompts/yearly.js`), the schema descriptions and the renderer.
+6. **Signup form** (PLAN-2027 §4): optional birth place, birth time as exact / Naktį (0–6 val.) / Ryte (6–12 val.) / Po pietų (12–18 val.) / Vakare (18–24 val.) / Nežinau; group type **family vs friends** (the code currently guesses from the group id/name – `groupJobs` in `services/yearly.js`; make it an explicit field); country for members abroad.
+7. **Approximate birth time → Moon sign** only when it does not change within the window (astro service). Not built.
+8. **Human native review** of `native-review.md` from the newest run, then fold the findings into `eval/gold/lt-style-notes.md` and the checks, as before.
+
+**Known gaps (quality):**
+- Repetition across pieces one person reads (someone in two groups gets near-identical sentences in both tables): the checker sees personal + family month, but not group tables across groups. Fix: run `bundleOverlap` per person over everything they receive, and feed earlier pieces' phrases to the later prompts.
+- Superlative titles can contradict the personal reading (e.g. "lagaminų karalius" for someone with no travel theme). Fix: derive titles from the person's strongest brief theme.
+- Gender agreement is not checked automatically.
+- Hunspell-lt misses newer words; grow `SPELL_ALLOW_LT` in `prompts/rules.js`. Tilde has a commercial LT spelling + grammar API if this becomes a problem.
+- English readings are not edited (editor pass is LT only).
+
+**Commands:** see §4. Before any live run: `node --test api/tests/yearly.test.js`, `node eval/run.js --dry-run`, check `APIKEY`, tell the founder the cost (`node eval/run.js --models <m> --lang lt,en` prints an estimate; the editor adds about 70% to LT pieces).
 
 ## 6. Founder's family examples and model keys (committed on request)
 
