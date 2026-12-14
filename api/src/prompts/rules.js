@@ -115,7 +115,7 @@ export const LOVE_LT = [
   `meil(?:ė|ės|ei|ę|e|ėje|ių|ėms)`, `myl${L}`, `įsimyl${L}`, `romant${L}`, `flirt${L}`, `pasimatym${L}`,
   `bučin${L}`, `bučiuo${L}`, `bučk${L}`, `aistr${L}`, `simpatij${L}`, `trauk(?:a|os|ą|ai|oje)`,
   `širdies reikal${L}`, `antr(?:oji|osios|ąja|ajai|ąją) pus${L}`, `vaikin${L}`, `sužadėt${L}`,
-  `vestuv${L}`, `santuok${L}`, `jaunik${L}`, `nuotak${L}`, `seks${L}`, `erot${L}`, `intym${L}`,
+  `vestuv${L}`, `santuok${L}`, `jaunik${L}`, `nuotak${L}`, `seks(?:as|o|ui|ą|u|e|ual${L})`, `erot${L}`, `intym${L}`,
   `gerbėj${L}`, `porel${L}`, `širdies draug${L}`,
 ];
 
