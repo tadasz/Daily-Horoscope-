@@ -12,7 +12,7 @@ Read this first in a new session. It covers what we learned, what was built, whe
 - **Latest blind test, v3** (`eval/out/2026-12-14T15-16-55/`, two models shown as Y/Z):
   - **Y:** production-ready with about 5 minutes of LT editing per reading. About 120 s and $0.28 per LT page.
   - **Z:** fallback only. It breaks the "why" and date budgets and has more grammar errors.
-  - The run command used `--models claude-opus-5-5,claude-sonnet-5-5`. Which one is Y is in that run's `key.json`, which is local only and not committed, so the blind rating still works.
+  - The run command used `--models claude-opus-5-5,claude-sonnet-5-5`. Which one is Y is in that run's `key.json` (committed; open only after blind rating).
 - Earlier runs:
   - `eval/out/2026-12-14T06-47-23/`: old prompts, 3 models.
   - `eval/out/2026-12-14T14-19-00/`: rebuilt prompts, 3 models. Model X (Haiku) is not usable for long LT readings: at effort "medium" it spends all 16k tokens on thinking, and 2 of 8 readings failed even at "low".
@@ -131,7 +131,14 @@ Also still to build:
 - the production model choice in `config` (role `yearly_writer`);
 - the editor pass in the API path.
 
-## 6. Things that are not in the repo (privacy)
+## 6. Founder's family examples and model keys (committed on request)
 
-- The founder's own family readings were used as the main gold example and are kept out of git on purpose: the approved full-year reading, January and February for three people, and their astro data. They lived in the session scratchpad and are lost when the container ends. To recreate them, rerun `buildBrief` with the family's birth dates, which the founder will give again. The approved structure and the rules they produced are fully captured in the rulebook and the prompt examples.
-- The `key.json` files of each run, which map the anonymous labels to models, are not committed (`.gitignore`). They are lost with the container unless downloaded. The founder never confirmed whether to commit them.
+- **`eval/gold/family/`** holds the founder's own family readings, the strongest gold examples. The founder asked for them to be committed (2026-12-14).
+  - `tadas-2027-full.md`: the approved full-year personal reading, v2 after the native-editor and advisor reviews.
+  - `family-2027-jan-feb.md`: January and February for Tadas, Rasa and Marius (a baby, addressed to the parents), plus the family piece, v2.
+  - `v1-family-*.md`: the earlier drafts.
+  - `family-astro.json`: the computed astro data. It contains personal birth data.
+  - `review-native-lt.md` and `advisor-review-2.md`: the reviews of these readings.
+
+  Do not copy these into prompts verbatim; use them as the reference standard.
+- **`eval/out/*/key.json`** (committed with `git add -f`; still ignored for future runs) maps the anonymous labels to models for each run. Committing them means anyone reading the repo can de-blind the review pages, so open them only after the blind rating.
