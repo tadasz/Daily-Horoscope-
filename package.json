@@ -10,7 +10,8 @@
     "eval": "node eval/run.js",
     "eval:dry": "node eval/run.js --dry-run",
     "eval:report": "node eval/report.js",
-    "eval:astro": "node eval/fixtures/build-astro.js"
+    "eval:astro": "node eval/fixtures/build-astro.js",
+    "eval:holidays": "node eval/holidays-table.js 2026 2027 2028"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.1"

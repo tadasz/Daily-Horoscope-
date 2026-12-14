@@ -173,3 +173,17 @@ test('why lines and name typos', () => {
   assert.deepEqual(checkWhy('Saturnas, kantrybės ir ribų planeta, tuo metu stabdys jūsų veržlumą.'), []);
   assert.deepEqual(nameTypos('Mieli, Mantai! Matui, Metai, Mamai, Onai.', ['Matas', 'Ona']), ['Mantai']);
 });
+
+test('holidays match the independent reference (python-holidays snapshot) for 2026–2028', () => {
+  const ref = fx('holidays-reference.json');
+  for (const year of ref._years) {
+    for (const c of ['LT', 'GB', 'IE']) {
+      const ours = holidays(year, c);
+      const refC = Object.entries(ref[c]).filter(([d]) => d.startsWith(String(year)));
+      // every official day we claim must be in the reference on the same date
+      for (const h of ours.filter((x) => x.official)) assert.ok(ref[c][h.date], `${c} ${year}: ${h.lt} ${h.date} not in reference`);
+      // for LT we use every public holiday as a hook
+      if (c === 'LT') for (const [d, n] of refC) assert.ok(ours.some((h) => h.date === d), `LT ${year}: missing ${n} ${d}`);
+    }
+  }
+});

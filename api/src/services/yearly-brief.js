@@ -64,6 +64,11 @@ function nthSunday(year, month, n) {
 }
 
 const SOLEMN = new Set(['Visų šventųjų diena', 'Vėlinės']);
+// Official public holidays (LT Labour Code art. 123); the rest are cultural hooks (Užgavėnės, Valentino diena…).
+const OFFICIAL_LT = new Set(['Naujieji metai', 'Vasario 16-oji', 'Kovo 11-oji', 'Velykos', 'Antroji Velykų diena', 'Gegužės 1-oji',
+  'Motinos diena', 'Tėvo diena', 'Joninės', 'Valstybės diena', 'Žolinė', 'Visų šventųjų diena', 'Vėlinės', 'Kūčios', 'Kalėdos',
+  'Antroji Kalėdų diena']);
+const OFFICIAL_UKIE = new Set(['New Year’s Day', 'St Patrick’s Day', 'Christmas Day', 'Boxing Day', 'St Stephen’s Day']);
 
 /** Calendar hooks for the year (fixed and movable) for a country: 'LT' (default), 'GB', 'IE'. */
 export function holidays(year, country = 'LT') {
@@ -83,7 +88,8 @@ export function holidays(year, country = 'LT') {
       [iso(year, 12, 26), country === 'IE' ? 'Šv. Stepono diena' : 'Antroji Kalėdų diena', country === 'IE' ? 'Šv. Stepono dieną' : 'antrąją Kalėdų dieną', country === 'IE' ? 'St Stephen’s Day' : 'Boxing Day'],
       [iso(year, 12, 31), 'Senųjų metų vakaras', 'Senųjų metų vakarą', 'New Year’s Eve'],
     ];
-    return list.map(([date, lt, ltPer, en]) => ({ date, lt, ltPer, en, solemn: false })).sort((a, b) => a.date.localeCompare(b.date));
+    return list.map(([date, lt, ltPer, en]) => ({ date, lt, ltPer, en, solemn: false, official: OFFICIAL_UKIE.has(en) }))
+      .sort((a, b) => a.date.localeCompare(b.date));
   }
   const list = [
     // [date, LT name, LT form after "per …", EN]
@@ -93,6 +99,8 @@ export function holidays(year, country = 'LT') {
     [iso(year, 2, 16), 'Vasario 16-oji', 'Vasario 16-ąją', 'Lithuanian State Day (Feb 16)'],
     [iso(year, 3, 11), 'Kovo 11-oji', 'Kovo 11-ąją', 'Independence Restoration Day (Mar 11)'],
     [e, 'Velykos', 'Velykas', 'Easter'],
+    [addDays(e, 1), 'Antroji Velykų diena', 'antrąją Velykų dieną', 'Easter Monday'],
+    [iso(year, 5, 1), 'Gegužės 1-oji', 'Gegužės 1-ąją', 'Labour Day (May 1)'],
     [firstSunday(year, 5), 'Motinos diena', 'Motinos dieną', 'Mother’s Day (LT)'],
     [firstSunday(year, 6), 'Tėvo diena', 'Tėvo dieną', 'Father’s Day (LT)'],
     [iso(year, 6, 24), 'Joninės', 'Jonines', 'Midsummer (Joninės)'],
@@ -102,9 +110,11 @@ export function holidays(year, country = 'LT') {
     [iso(year, 11, 2), 'Vėlinės', 'Vėlines', 'All Souls’ Day'],
     [iso(year, 12, 24), 'Kūčios', 'Kūčias', 'Christmas Eve (Kūčios)'],
     [iso(year, 12, 25), 'Kalėdos', 'Kalėdas', 'Christmas'],
+    [iso(year, 12, 26), 'Antroji Kalėdų diena', 'antrąją Kalėdų dieną', 'Second Day of Christmas'],
     [iso(year, 12, 31), 'Senųjų metų vakaras', 'Senųjų metų vakarą', 'New Year’s Eve'],
   ];
-  return list.map(([date, lt, ltPer, en]) => ({ date, lt, ltPer, en, solemn: SOLEMN.has(lt) })).sort((a, b) => a.date.localeCompare(b.date));
+  return list.map(([date, lt, ltPer, en]) => ({ date, lt, ltPer, en, solemn: SOLEMN.has(lt), official: OFFICIAL_LT.has(lt) }))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 // ---------------------------------------------------------------------------
