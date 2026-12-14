@@ -250,7 +250,7 @@ export function familyMonthFacts(members, briefs, astro, month, { lang = 'lt', y
   const L = [];
   const dates = new Set();
   const mName = lt ? MONTHS_LT_NOM[month - 1] : MONTHS_EN_[month - 1];
-  L.push(lt ? `ŠEIMA: ${members.map((m) => m.name).join(', ')}. Mėnuo: ${mName}.` : `FAMILY: ${members.map((m) => m.name).join(', ')}. Month: ${mName}.`);
+  L.push(lt ? `NARIAI: ${members.map((m) => m.name).join(', ')}. Mėnuo: ${mName}.` : `MEMBERS: ${members.map((m) => m.name).join(', ')}. Month: ${mName}.`);
 
   L.push(lt ? '\nNARIAI ŠĮ MĖNESĮ:' : '\nMEMBERS THIS MONTH:');
   const scores = [];
@@ -364,8 +364,16 @@ export function groupJobs(group, astro, { lang = 'lt', year = YEAR, familyMonths
   const minors = members.filter((m) => isUnder18(m.birth_date)).map((m) => m.name);
   const briefs = members.map((m) => buildBrief(m, astro.people[m.id], { year }));
   const jobs = [];
+  const kind = group.kind || (/šeim|seim|family/i.test(`${group.id} ${group.name || ''}`) ? 'family' : 'friends');
+  const abroad = members.filter((m, i) => briefs[i].country !== 'LT').map((m) => m.name);
+  const frame = (lang === 'lt'
+    ? (kind === 'friends' ? 'GRUPĖS TIPAS: DRAUGAI, ne šeima. Niekur nevadinkite jų šeima („šeimos…“, „jūsų šeimai“); kreipkitės „mieli draugai“.' : 'GRUPĖS TIPAS: ŠEIMA.')
+      + (abroad.length ? ` ${abroad.join(', ')} gyvena užsienyje: nevaizduokite jų kasdien prie bendro stalo (vietoj to – skambučiai, apsilankymai), valiuta – ne eurai, lietuviškos šventės – tik Kūčios ir Velykos.` : '')
+    : (kind === 'friends' ? 'GROUP TYPE: FRIENDS, not a family. Never call them a family.' : 'GROUP TYPE: FAMILY.')
+      + (abroad.length ? ` ${abroad.join(', ')} live abroad: no daily co-presence; calls and visits instead.` : '')) + '\n\n';
+  const framed = (p) => ({ ...p, user: frame + p.user });
 
-  const gt = groupTable({ lang, members: briefs, groupName: group.name || null, year });
+  const gt = framed(groupTable({ lang, members: briefs, groupName: group.name || null, year }));
   jobs.push({
     key: `group_table:${group.id}:${lang}`, kind: 'group_table', lang, subject: group.name || group.id, prompt: gt, input: briefs,
     check: { lang, ageUnder18: false, memberNames: names, allowedDates: gt.allowedDates, minors },
@@ -375,7 +383,7 @@ export function groupJobs(group, astro, { lang = 'lt', year = YEAR, familyMonths
   if (len.connections > 0) {
     const conns = selectConnections(members, astro, { count: len.connections, year });
     if (conns.length) {
-      const pc = pairConnections({ lang, connections: conns, count: Math.min(len.connections, conns.length), minorNames: minors });
+      const pc = framed(pairConnections({ lang, connections: conns, count: Math.min(len.connections, conns.length), minorNames: minors }));
       jobs.push({
         key: `pair_connections:${group.id}:${lang}`, kind: 'pair_connections', lang, subject: group.name || group.id, prompt: pc, input: conns,
         check: { lang, ageUnder18: false, memberNames: names, allowedDates: pc.allowedDates, minors },
@@ -386,7 +394,7 @@ export function groupJobs(group, astro, { lang = 'lt', year = YEAR, familyMonths
 
   if (members.length > 1) {
     const cands = superlativeCandidates(members, astro, { count: len.superlatives, year });
-    const sp = superlatives({ lang, candidates: cands, count: cands.length, minorNames: minors });
+    const sp = framed(superlatives({ lang, candidates: cands, count: cands.length, minorNames: minors }));
     jobs.push({
       key: `superlatives:${group.id}:${lang}`, kind: 'superlatives', lang, subject: group.name || group.id, prompt: sp, input: cands,
       check: { lang, ageUnder18: false, memberNames: names, allowedDates: sp.allowedDates, minors },
@@ -397,7 +405,7 @@ export function groupJobs(group, astro, { lang = 'lt', year = YEAR, familyMonths
   if (members.length > 1) {
     for (const month of familyMonths) {
       const facts = familyMonthFacts(members, briefs, astro, month, { lang, year });
-      const fm = familyMonth({ lang, month, facts, year });
+      const fm = framed(familyMonth({ lang, month, facts, year }));
       jobs.push({
         key: `family_month:${group.id}:${month}:${lang}`, kind: 'family_month', lang, subject: `${group.name || group.id} – ${month}`, prompt: fm, input: facts,
         check: { lang, ageUnder18: false, memberNames: names, allowedDates: fm.allowedDates, minors,
@@ -426,6 +434,7 @@ const CONFLICT_LT = [`trint\\p{L}*`, `ginč\\p{L}*`, `konflikt\\p{L}*`, `nesutar
  */
 export function checkOutput(job, data) {
   const c = job.check;
+  const friends = job.prompt?.user?.startsWith('GRUPĖS TIPAS: DRAUGAI');
   // public holidays are always allowed dates (e.g. Joninės on June 24)
   const allowedDates = c.allowedDates ? [...c.allowedDates, ...holidays(YEAR).map((h) => h.date)] : c.allowedDates;
   const v = checkContent(data, { lang: c.lang, ageUnder18: c.ageUnder18, memberNames: c.memberNames, allowedDates });
@@ -567,6 +576,7 @@ export function checkOutput(job, data) {
     }
     if (job.kind === 'pair_connections' && arr.filter((x) => x.topic === 'conflict').length > 1) err('structure', 'more than one conflict pair');
   }
+  if (friends) for (const m of new Set(collectText(data).match(/(?<![\p{L}])šeim\p{L}*/giu) || [])) v.push({ rule: 'group_frame', severity: 'error', match: m, detail: 'a friends group called a family' });
   return v;
 }
 

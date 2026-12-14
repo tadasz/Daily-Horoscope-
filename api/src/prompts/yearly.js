@@ -288,6 +288,9 @@ const STYLE_EXAMPLE_LT = `PAVYZDYS – trys mėnesiai iš patvirtinto skaitinio 
 Mažylio skaitinio mėnuo (tėvams):
 {"month":2,"fonas":"","text":"Vasaris bus palankus ir „kalbus“: Marius greičiausiai daugiau vapės, mėgdžios garsus ir bandys jums kažką papasakoti. Atsakykite jam – dabar kiekvienas pokalbis ypač svarbus. Užgavėnės bus pirmosios, kurias jis jau tikrai pastebės: kaukės, blynai ir triukšmas greičiausiai jį sužavės.","why":"","best_day":{"date":"2027-02-09","text":"Užgavėnėms"}}
 
+VAIZDŲ IR FRAZIŲ BIUDŽETAS (per skaitinį): „ramus ir lygus“, „pareikalaus ištvermės“, „vienas geriausių / šviesiausių metų mėnesių“, „seniai atidėliojote“ – ne daugiau kaip kartą; „leiskite sau“ – ne daugiau kaip du kartus; „tvirt-“ – ne daugiau kaip 4 kartus. Vaizdus (sąsiuvinis, durys, egzaminas, sėja, pamatai ir statyba, ankšti batai) – ne daugiau kaip vieną per skaitinį. Tik viena diena gali būti „geriausia metų diena“. Ciklų trukmę rašykite žodžiais („kas septynerius metus“).
+MAŽYLIUI: jokių datuotų ligų ar nelaimių prognozių (tik sezoniškai: „rudenį saugokite nuo peršalimo“); jokių aukščiausiojo laipsnio („irzliausia metų diena“); vanduo, žvakės, ugnis – visada „tik būdami šalia“ / „saugiu atstumu“.
+
 SVARBU: pavyzdžiai rodo toną ir sandarą. Jų sakinių, vaizdų ir posakių NEKOPIJUOKITE (ne „Rūkas praeina – kelias lieka“, ne „Pyktis būtų prastas patarėjas“, ne „lyg kambaryje būtų atvertas langas“, ne „nesėskite pavargęs prie vairo“). Rūko vaizdą naudokite tik jei duomenyse yra rūko tema. Kitų patarlių ir posakių nei duotasis neįterpkite. Kiekvienam žmogui kurkite savo vaizdus.`;
 
 const STYLE_EXAMPLE_EN = `EXAMPLE – one approved month (another person's dates – use only the given ones):
@@ -316,17 +319,17 @@ export function personalPage({ lang = 'lt', brief, year = REF_YEAR }) {
 ${LANGUAGE_LT}
 
 STRUKTŪRA (JSON laukai)
-1. headline – prasideda kreipiniu „${voc},“; pažadas arba posūkis, iki 14 žodžių, be planetų.
+1. headline – ${infant ? 'apie mažylį trečiuoju asmeniu, skirta tėvams (ne kreipinys į vaiką)' : `prasideda kreipiniu „${voc},“`}; pažadas arba posūkis, iki 14 žodžių, be planetų.
 2. glance – „word“: metų žodis (1–2 žodžiai); „strongest“: stipriausia sritis; „careful“: kada atsargiau (mėnesiai, ne datos).
-3. overview – „Jūsų ${year}-ieji“, 90–130 žodžių: pradėkite klausimu ar vaizdu, tada metų eiga pagal metų laikus${infant ? '' : ' ir viena eilutė „Pagal numerologiją…“'}.
+3. overview – 90–130 žodžių (antraštės „Jūsų ${year}-ieji“ nekartokite – ją prideda maketas): pradžią rinkitės pagal duomenų eilutę PRADŽIA, tada metų eiga pagal metų laikus${infant ? '' : ' ir viena eilutė „Pagal numerologiją…“'}.
 4. areas – lygiai 3 įrašai šia tvarka: ${areaList}. Po 40–60 žodžių: geriausias ir sunkiausias tos srities laikotarpis.
 5. months – 12 įrašų, sausis–gruodis:
-   • fonas – tik jei duomenyse „ilgesnis fonas prasideda“: 1–2 sakiniai, ką atneša šis ilgesnis laikotarpis ir kada jis baigsis. Kitaip "".
+   • fonas – tik jei duomenyse „ilgesnis fonas prasideda“: 1–2 sakiniai, iki 35 žodžių, VIENAS laikotarpis (svarbiausias), ne daugiau kaip 2 datos; ką atneša ir kada baigsis. Sugrįžimą minėkite tą mėnesį, kai jis sugrįžta. Kitaip "".
    • text – mėnuo, pradedamas mėnesio pavadinimu ir vertinimu sakinyje („Sausis bus…“). Ilgis NETOLYGUS: ramūs mėnesiai 25–40 žodžių, svarbūs 60–85.
    • why – žr. ASTROLOGIJA; dažniausiai "".
    • best_day – {date, text}: duomenų GERIAUSIA DIENA ir kam ji tinka.
 6. key_days – 6–8 svarbiausios metų dienos, sugrupuotos: work (darbui), heart (širdžiai${infant ? ' ir artimiesiems' : ''}), self (sau), careful (atsargiau). Tik datos iš duomenų.
-7. closing – „Į ${year + 1}-uosius“: 50–80 žodžių, tiltas į kitus metus ir vienas klausimas apmąstyti.
+7. closing – 50–80 žodžių, tiltas į kitus metus ir vienas klausimas apmąstyti; pradžią rinkitės pagal duomenų eilutę PABAIGA.
 8. motto – metų šūkis, iki 6 žodžių.
 Visas tekstas – apie 1000–1300 žodžių. Kiekvienas mėnuo savitas: skirtingos pradžios, vaizdai ir patarimai.${minor ? `\n\nAMŽIUS: ${infant ? 'skaitinys mažylio TĖVAMS. Apie vaiką – trečiuoju asmeniu („Marius bus…“), į tėvus – „jūs“. Tik nuotaika, miegas, žaidimai, atradimai, dienos ritmas. Jokių pinigų, darbo, meilės, numerologijos ir planetų; jokių spėjimų apie pirmus žodžius ar žingsnius; „pirmas / pirmoji“ – tik jei pažymėta duomenyse. „ramesnės / irzlesnės dienos“ – ne „sunkios“. why visada "".' : 'nepilnametis – jokių meilės, sutarčių, atlyginimų; draugai, mokslai, pomėgiai, savijauta.'}` : ''}
 
@@ -393,12 +396,12 @@ ${JSON_ONLY_EN}`;
 export function familyMonth({ lang = 'lt', month, facts, year = REF_YEAR }) {
   const lt = lang === 'lt';
   const mGen = lt ? monthName(month, 'lt', 'nom') : monthName(month, 'en');
-  const system = lt ? `Jūs rašote trumpą šeimos skaitinį vienam mėnesiui (${mGen}, ${year}). Jį skaitys visa šeima kartu su asmeniniais skaitiniais.
+  const system = lt ? `Jūs rašote trumpą grupės (šeimos arba draugų – žr. GRUPĖS TIPAS) skaitinį vienam mėnesiui (${mGen}, ${year}). Jį skaitys visi kartu su asmeniniais skaitiniais.
 
 ${LANGUAGE_LT}
 
 UŽDUOTIS
-- 90–140 žodžių, viena pastraipa. Kreipkitės į šeimą „jūs“; narius minėkite vardais trečiuoju asmeniu.
+- 90–140 žodžių, viena pastraipa. Kreipkitės į grupę „jūs“; minėkite kiekvieną narį bent kartą ir geranoriškai, nieko neišskirkite („trys iš jūsų…“); narius minėkite vardais trečiuoju asmeniu.
 - Skaitinys statomas iš SUTAPIMŲ: bendros geros dienos, bendri laikotarpiai, šventės, kontrastai tarp narių nuotaikų, poros ryšiai (jei yra).
 - BENDRI VISIEMS įvykiai (pažymėti duomenyse) minimi TIK čia – vieną kartą.
 - 2–3 tikslios datos, kiekviena su veiksmu; šventes įvardykite.
@@ -652,6 +655,7 @@ export function editorPass({ lang = 'lt', data, findings = [], schema, brief = '
 4. Nekeiskite faktų: datų, mėnesių, vardų, amžiaus, laikotarpių, planetų, mėnesių vertinimų („lemtingas“, „įtemptas“, „ramus“) ir teiginių „vienas geriausių / sunkiausių“. Nekeiskite atsargių formuluočių į tvirtas („gali atnešti“ lieka „gali atnešti“, „turėtų“ lieka „turėtų“); natūralios tariamosios formos („nei norėtumėte“) – taisyklingos. Nekeiskite stiliaus ten, kur nėra klaidos: jūsų darbas – klaidos, ne perrašymas. Neišgalvokite naujų datų. Laukai „date“, „key“, „group“, „month“ lieka nepakeisti.
 5. Nekeiskite struktūros ir apimties daugiau nei reikia (ilgis ±10 %). Nepridėkite naujų temų.
 6. Jei sakinys kartojasi ar per dažnai kartojasi tas pats posakis ar įspėjimas – perrašykite kitaip, išlaikydami prasmę.
+8. Dažnos klaidos – taisykite: „sutarkite tai“ → „susitarkite dėl to“; „dosnus + kilm./naud.“ → „dosnus + įnag.“ (dosnus progomis); „[kam] … pareikalaus“ → „iš [ko] … pareikalaus“; „pro kiekvienas“ su daugiskaitiniu daiktavardžiu → „pro visas“; „šiuo metu“ su būsimuoju laiku → „tuo metu“; „metų bandymas“ → „išbandymas“; „kurių pasigesite“ (apie išlaidas) → „dėl kurių gailėsitės“; „pasėti daigai“ → „pasėtos sėklos“; „rutina“ → „režimas“; skaitmenys cikluose → žodžiais.
 7. Pastabos „spelling“ – žodis nežinomas žodynui: kiekvieną patikrinkite; jei tai klaida ar netaisyklinga forma (pvz., „trečieji“ → „tretieji“), būtinai pataisykite; jei taisyklingas – palikite. Tikrinkite ir kreipinio derinimą: „jūs“ vienam žmogui – „jums pačiam / pačiai“, ne „patiems“. „tu_form“ ir „motto_person“ – pakeiskite į „jūs“ formas (-site, -kite). „conditional“ – tariamąją nuosaką pakeiskite būsimuoju laiku („seksis“). „idiom_not_assigned“ – posakį išmeskite arba pakeiskite duotuoju (POSAKIS).
 
 ${LANGUAGE_LT}

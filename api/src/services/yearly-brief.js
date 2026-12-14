@@ -103,6 +103,7 @@ export function holidays(year, country = 'LT') {
     [iso(year, 5, 1), 'Gegužės 1-oji', 'Gegužės 1-ąją', 'Labour Day (May 1)'],
     [firstSunday(year, 5), 'Motinos diena', 'Motinos dieną', 'Mother’s Day (LT)'],
     [firstSunday(year, 6), 'Tėvo diena', 'Tėvo dieną', 'Father’s Day (LT)'],
+    [iso(year, 6, 1), 'Vaikų gynimo diena', 'Vaikų gynimo dieną', 'Children’s Day (LT)'],
     [iso(year, 6, 24), 'Joninės', 'Jonines', 'Midsummer (Joninės)'],
     [iso(year, 7, 6), 'Valstybės diena', 'Valstybės dieną', 'Statehood Day (Jul 6)'],
     [iso(year, 8, 15), 'Žolinė', 'Žolinę', 'Assumption Day (Žolinė)'],
@@ -210,16 +211,16 @@ function cycleFact(planet, fam, { eclipseExact = false } = {}) {
   if (eclipseExact) return { lt: 'taip nutinka retai', en: 'this is rare' };
   // facts are about this planet touching the same birth point (conjunction / 2 hard / 4 soft contacts per cycle)
   if (planet === 'Saturn') return fam === 'conj'
-    ? { lt: 'taip nutinka maždaug kartą per 29 metus', en: 'about once every 29 years' }
-    : fam === 'hard' ? { lt: 'panašūs išbandymai grįžta maždaug kas 7 metus', en: 'similar tests come round about every 7 years' }
-      : { lt: 'tokia atrama ateina maždaug kas 7 metus', en: 'this kind of support comes about every 7 years' };
+    ? { lt: 'taip nutinka maždaug kartą per dvidešimt devynerius metus', en: 'about once every 29 years' }
+    : fam === 'hard' ? { lt: 'panašūs išbandymai grįžta maždaug kas septynerius metus', en: 'similar tests come round about every 7 years' }
+      : { lt: 'tokia atrama ateina maždaug kas septynerius metus', en: 'this kind of support comes about every 7 years' };
   if (planet === 'Jupiter') return fam === 'conj'
-    ? { lt: 'taip nutinka maždaug kartą per 12 metų', en: 'about once every 12 years' }
-    : fam === 'hard' ? { lt: 'tokių metų būna kas trejus ar ketverius metus', en: 'this comes round every three or four years' }
+    ? { lt: 'taip nutinka maždaug kartą per dvylika metų', en: 'about once every 12 years' }
+    : fam === 'hard' ? { lt: 'toks laikotarpis pasikartoja kas trejus ar ketverius metus', en: 'this comes round every three or four years' }
       : { lt: 'panaši proga pasitaiko maždaug kas trejus metus', en: 'a chance like this comes about every three years' };
   if (planet === 'Uranus') return fam === 'soft'
-    ? { lt: 'tokių netikėtumų laikotarpis būna maždaug kas 20 metų', en: 'about every 20 years' }
-    : { lt: 'panašus laikotarpis būna maždaug kas 20 metų', en: 'about every 20 years' };
+    ? { lt: 'toks netikėtumų laikotarpis pasitaiko maždaug kas dvidešimt metų', en: 'about every 20 years' }
+    : { lt: 'panašus laikotarpis pasitaiko maždaug kas dvidešimt metų', en: 'about every 20 years' };
   if (['Neptune', 'Pluto'].includes(planet) && fam !== 'soft') return { lt: 'tai nutinka kartą ar du per gyvenimą', en: 'once or twice in a lifetime' };
   return null;
 }
@@ -414,6 +415,11 @@ export const IDIOMS_LT = [
   ['geriau vėliau negu niekada', 'geriau vėliau ne(?:gu|i) niekada'],
   ['kuo toliau į mišką, tuo daugiau medžių', 'tuo daugiau medžių'],
 ];
+/** Overview opener and closing frame, rotated by the idiom index so a family does not get identical frames. */
+export const OPENERS_LT = ['pradėkite ryškiu vaizdu iš kasdienybės', 'pradėkite trumpu teiginiu apie metų esmę', 'pradėkite vienu klausimu skaitytojui',
+  'pradėkite metų laiko ar šventės vaizdu', 'pradėkite trumpu teiginiu apie metų esmę'];
+export const CLOSINGS_LT = ['pradėkite „2028-uosius pasitiksite…“', 'pradėkite „Metus baigsite…“', 'pradėkite „Kitąmet…“',
+  'pradėkite „Į 2028-uosius įžengsite…“', 'pradėkite tuo, ką verta pasiimti iš šių metų'];
 /** Stable default idiom for a person id. */
 export function defaultIdiom(id) {
   let h = 0;
@@ -585,6 +591,10 @@ export function briefText(b, lang = 'lt') {
         : 'Lytis nežinoma: rinkitės formuluotes, kurios nuo lyties nepriklauso.');
     L.push(`Amžius: ${b.year} m. ${formatDate(b.age.birthday, 'lt')} sueis ${b.age.age} (rašykite „${infant ? 'sulauks' : 'sulauksite'} ${ageGenitiveLT(b.age.age)}“)${b.age.firstBirthday ? ' – PIRMASIS GIMTADIENIS' : b.age.round ? ' – APVALI SUKAKTIS' : ' – ne jubiliejus, nesureikšminkite'}.`);
     L.push(`Amžiaus grupė: ${BAND_LT[b.age.band]}`);
+    if (!infant) {
+      const k = b.idiom ?? 0;
+      L.push(`PRADŽIA (overview): ${OPENERS_LT[k % OPENERS_LT.length]}. PABAIGA (closing): ${CLOSINGS_LT[k % CLOSINGS_LT.length]}.`);
+    }
     if (b.idiom != null) L.push(`POSAKIS (vienintelis leidžiamas, ne daugiau kaip kartą, tik ten, kur tinka): „${IDIOMS_LT[b.idiom][0]}“.`);
     L.push(`Saulės ženklas: ${sign(b.sun_sign, 'lt') || '–'}${b.has_birth_time ? '' : ' (gimimo laikas nežinomas: Mėnulio ženklo, Ascendento ir namų nėra – apie juos nerašykite)'}.`);
   } else {

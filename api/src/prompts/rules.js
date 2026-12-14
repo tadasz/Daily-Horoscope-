@@ -362,7 +362,11 @@ export const CALQUES_LT = [
   [`be kaltės jausmo`, 'ramia sąžine'], [`paim${L} vair${L}`, 'paimti reikalus į savo rankas'], [`skaičiai sako`, 'pagal numerologiją'],
   [`visata (?:kviečia|siunčia|turi planą)`, '—'], [`grįš (?:pa)?taisyti`, 'teks taisyti iš naujo'], [`grįžta (?:pa)?taisyti`, 'teks taisyti iš naujo'], [`stabdę darbai`, 'užstrigę darbai'],
   [`bus klausiamasi`, 'įsiklausys'], [`derinamasi`, '—'], [`pinigai seksis`, 'su pinigais seksis'], [`burbė${L}`, 'vapės, čiauškės'],
-  [`sukak(?:si|site|s|sime|ti)`, 'sulauksite + kilm.'], [`įtakoj${L}`, 'paveiks'], [`daro prasmę`, 'turi prasmę'],
+  [`sukak(?:si|site|s|sime|ti)`, 'sulauksite + kilm.'],
+  [`rutin${L}`, 'režimas'], [`būsite matom${L}`, 'jus pastebės'], [`progos su pinigais`, 'progų užsidirbti'], [`laikotarpis nutinka`, 'pasitaiko'],
+  [`tokių metų būna`, 'toks laikotarpis pasikartoja'], [`kurių pasigesite`, 'dėl kurių gailėsitės'], [`(?:atidėti|atsidėti) santaup${L}`, 'atidėti pinigų'],
+  [`pasėti daigai`, 'pasėtos sėklos'], [`nebeįsivaizduojam${L}`, 'be jos nebeįsivaizduosite'], [`metų bandym${L}`, 'išbandymas'],
+  [`sporto pradži${L}`, 'pradėti sportuoti'], [`(?:su)?tarkite tai`, 'susitarkite dėl to'], [`pro kiekvienas`, 'pro visas'], [`įtakoj${L}`, 'paveiks'], [`daro prasmę`, 'turi prasmę'],
 ];
 
 const TU_LT = ['tu', 'tavo', 'tau', 'tave', 'tavimi', 'tavęs', 'tavyje'];
@@ -374,7 +378,11 @@ export const COPIED_EXAMPLES_LT = [
 ];
 /** Idioms allowed at most once per text. */
 export const ONCE_LT = [
-  [`(?:prie )?vair(?:o|uo${L}|uod${L})`, 'vairavimas']];
+  [`(?:prie )?vair(?:o|uo${L}|uod${L})`, 'vairavimas'], [`ramus ir lygus|rami ir lygi`, 'ramus ir lygus'], [`pareikalaus ištvermės`, 'pareikalaus ištvermės'],
+  [`vienas (?:geriausių|šviesiausių|palankiausių) (?:jūsų )?metų mėnesių`, 'vienas geriausių metų mėnesių'], [`seniai atidėliojote`, 'seniai atidėliojote'],
+  [`sąsiuvin${L}`, 'sąsiuvinio vaizdas'], [`egzamin${L}`, 'egzamino vaizdas'], [`ankšt${L} bat${L}`, 'ankštų batų vaizdas']];
+/** [regex, label, max] phrase budgets per reading (native review 2). */
+export const BUDGET_LT = [[`leiskite sau`, 'leiskite sau', 2], [`tvirt${L}`, 'tvirt-', 4], [`(?:pa)?sė(?:ti|site|kite|jote|tos|ta|tas|ja|jos|ją)`, 'sėjos vaizdas', 1]];
 const PRESENT_WHY_LT = [`stabdo`, `tikrina`, `kelia`, `sušildo`, `atneša`, `neša`, `keičia`, `spaudžia`, `ragina`, `kviečia`, `stiprina`, `primena`, `skatina`, `žadina`, `palaiko`];
 
 /** Word n-grams repeated within the text (length n). */
@@ -442,6 +450,16 @@ export function checkStyle(text, { lang = 'lt', allowPlanets = false, jus = true
     const low = text.toLocaleLowerCase('lt');
     for (const ex of COPIED_EXAMPLES_LT) {
       if (low.includes(ex)) v.push({ rule: 'copied_example', severity: 'warning', match: ex, detail: 'line copied from the prompt examples' });
+    }
+    for (const [src, label, max] of BUDGET_LT) {
+      const n = allMatches(wordRe([src]), text).length;
+      if (n > max) v.push({ rule: 'overused', severity: 'warning', match: label, detail: `used ${n}× (max ${max})` });
+    }
+    for (const m of new Set(allMatches(/(?<![\d-])20\d\d-\d\d-\d\d(?![\d])/g, text))) v.push({ rule: 'iso_date', severity: 'error', match: m, detail: 'ISO date in reader text – write „rugpjūčio 30 d.“' });
+    for (const s of sentences) {
+      if (/(?<![\p{L}])šiuo metu(?![\p{L}])/iu.test(s) && /\p{L}+(?:s|site|sime)(?![\p{L}])/u.test(s) && /(?<![\p{L}])(?:bus|turėsite|reikės|\p{L}+site)(?![\p{L}])/u.test(s)) {
+        v.push({ rule: 'calque', severity: 'warning', match: 'šiuo metu', detail: 'with future tense → „tuo metu“', sentence: s });
+      }
     }
     for (const [src, label] of ONCE_LT) {
       const n = allMatches(wordRe([src]), text).length;

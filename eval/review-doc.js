@@ -6,6 +6,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { formatDate } from '../api/src/i18n/astro-lt.js';
+import { AREAS_BY_BAND } from '../api/src/prompts/yearly.js';
+import { evalJobs } from './run.js';
+
+const bandOf = Object.fromEntries(evalJobs({ langs: ['lt'] }).jobs.filter((j) => j.kind === 'personal_page').map((j) => [j.key, j.input.age.band]));
 
 const [dir, ...extra] = process.argv.slice(2);
 const all = [dir, ...extra].flatMap((p) => JSON.parse(fs.readFileSync(p.endsWith('.json') ? p : path.join(p, 'results.json'), 'utf8')).results);
@@ -19,7 +23,8 @@ function personal(key, title) {
   const x = get(key);
   if (!x) return [];
   const L = [`## ${title}`, '', `### ${x.headline}`, '', '**Trumpai**', `- Metų žodis: ${x.glance?.word}`, `- Stipriausia sritis: ${x.glance?.strongest}`, `- Atsargiau: ${x.glance?.careful}`, '', `**Jūsų 2027-ieji.** ${String(x.overview).replace(/^Jūsų 2027-ieji\.?\s*/u, '')}`, ''];
-  for (const a of x.areas || []) L.push(`**${AREA[a.key] || a.key}.** ${a.text}`, '');
+  const labels = Object.fromEntries((AREAS_BY_BAND[bandOf[key]] || AREAS_BY_BAND.adult).map(([k, l]) => [k, l]));
+  for (const a of x.areas || []) L.push(`**${labels[a.key] || AREA[a.key] || a.key}.** ${a.text}`, '');
   for (const m of x.months || []) {
     L.push(`**${MON[m.month - 1]}.**${m.fonas ? ` *Ilgesnis fonas:* ${m.fonas}` : ''} ${m.text}${m.why ? ` *Kodėl:* ${m.why}` : ''}`);
     if (m.best_day) L.push(`*Geriausia diena:* ${d(m.best_day.date)} – ${m.best_day.text}`);
