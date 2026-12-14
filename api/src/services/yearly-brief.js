@@ -406,11 +406,11 @@ export const IDIOMS_LT = [
   ['rytas už vakarą protingesnis', 'rytas už vakarą'],
   ['gera pradžia – pusė darbo', 'gera pradžia\\s*[–-]?\\s*pusė darbo'],
   ['žodis – ne žvirblis', 'ne žvirbl\\p{L}*'],
-  ['akys bijo, rankos daro', 'akys bijo'],
+  ['ne dievai puodus lipdo', 'ne dievai puodus lipd\\p{L}*'],
   ['kas lėtai, tas tikrai', 'kas lėtai,? tas tikrai'],
   ['kas ieško, tas randa', 'kas ieško,? tas rand\\p{L}*'],
   ['ne viskas auksas, kas auksu žiba', 'auksu žib\\p{L}*'],
-  ['svečiuose gerai, o namie geriausia', 'namie geriausia'],
+  ['visur gerai, bet namie geriausia', 'namie geriausia'],
   ['geriau vėliau negu niekada', 'geriau vėliau ne(?:gu|i) niekada'],
   ['kuo toliau į mišką, tuo daugiau medžių', 'tuo daugiau medžių'],
 ];
