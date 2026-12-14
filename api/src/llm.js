@@ -107,13 +107,14 @@ export async function generateJSON({
   if (SERVER_FALLBACK_MODELS.has(requestedModel)) {
     // On a safety-classifier decline, the API re-runs the request on the model
     // Anthropic recommends for that refusal category, inside the same call.
-    response = await client.beta.messages.create({
+    // streamed: long outputs (high max_tokens) are refused by the SDK without streaming
+    response = await client.beta.messages.stream({
       ...params,
       betas: [FALLBACK_BETA],
       fallbacks: 'default',
-    });
+    }).finalMessage();
   } else {
-    response = await client.messages.create(params);
+    response = await client.messages.stream(params).finalMessage();
   }
 
   const usage = response.usage;
