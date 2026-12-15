@@ -5,6 +5,7 @@
  *
  *   node eval/live-order.js --group seima4            # prints the plan and cost estimate only
  *   node eval/live-order.js --group seima4 --confirm  # real model calls → eval/out/<ts>-order-<group>/
+ *   node eval/live-order.js --group seima4 --kinds family_month --confirm   # only the 12 group months
  *
  * Output: emails/*.html|txt, readings.json (status, attempts, violations, draft + final), summary.json,
  *         family-months.md (the 12 group months in reader format + phrases repeated between months).
@@ -20,6 +21,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const groupId = args[args.indexOf('--group') + 1] || 'seima4';
 const confirm = args.includes('--confirm');
+const kinds = args.includes('--kinds') ? args[args.indexOf('--kinds') + 1].split(',') : null; // e.g. family_month
 const fx = JSON.parse(fs.readFileSync(path.join(here, 'fixtures/people.json'), 'utf8'));
 const astro = JSON.parse(fs.readFileSync(path.join(here, 'fixtures/astro.json'), 'utf8'));
 const g = fx.groups.find((x) => x.id === groupId);
@@ -28,8 +30,10 @@ const kind = /šeim|seim/i.test(`${g.id} ${g.name}`) ? 'family' : 'friends';
 const members = g.memberIds.map((id) => fx.people.find((p) => p.id === id));
 
 const n = members.length;
-const est = n * 0.46 + (kind === 'family' ? 0.22 : 0.40) + FAMILY_MONTHS.length * 0.072;
-console.log(`Order: ${g.name} (${kind}), ${n} people, ${FAMILY_MONTHS.length} group months, LT.`);
+// months now carry the months already written (more input): ≈ $0.08 each
+const est = kinds ? (kinds.includes('family_month') ? FAMILY_MONTHS.length * 0.08 : 0) + (kinds.includes('personal_page') ? n * 0.46 : 0)
+  : n * 0.46 + (kind === 'family' ? 0.22 : 0.40) + FAMILY_MONTHS.length * 0.08;
+console.log(`Order: ${g.name} (${kind}), ${n} people, ${FAMILY_MONTHS.length} group months, LT${kinds ? `, only: ${kinds.join(', ')}` : ''}.`);
 console.log(`Estimated cost ≈ $${est.toFixed(2)} (a retry can at most double one reading). Emails are written to files, not sent.`);
 if (!confirm) { console.log('Add --confirm to run.'); process.exit(0); }
 
@@ -69,7 +73,7 @@ async function send(to, rendered) {
 
 const t0 = Date.now();
 process.env.YEARLY_TECHNICAL_APPENDIX ||= 'full';
-const res = await processOrder(order.id, { query, send, astro });
+const res = await processOrder(order.id, { query, send, astro, kinds });
 const ms = Date.now() - t0;
 
 const costs = readings.map((r) => ({ key: r.job_key, status: r.status, attempts: r.attempts, usd: costOf(r.model, r.usage) ?? costOf('claude-opus-5-5', r.usage) }));

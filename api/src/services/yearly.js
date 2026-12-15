@@ -243,6 +243,42 @@ const TOPIC_EN = { money: 'shared money', work: 'shared work', conflict: 'fricti
 
 const clipY = (d, year) => (!d ? d : d < `${year}-01-01` ? `${year}-01-01` : d > `${year}-12-31` ? `${year}-12-31` : d);
 
+
+/**
+ * Pair windows (2–3-day Sun triggers) recur every few months, so the same pair + topic would come back in many
+ * family months ("Gintarė su Matu leisis į kelionę" in January, May and July). Each pair + topic is used once a year:
+ * windows are taken in date order, a month holds at most `perMonth` of them (strongest first on the same day), and a
+ * window that does not fit waits for that pair's next window. A window belongs to the month it starts in.
+ * @returns {Map<number, {a,b,topic,start,end,strength,child}[]>} month → links
+ */
+export function pairWindowsByMonth(members, astro, year = YEAR, { perMonth = 2 } = {}) {
+  const all = [];
+  for (let i = 0; i < members.length; i++) {
+    for (let j = i + 1; j < members.length; j++) {
+      const pd = astro.pairs[pairKey(members[i].id, members[j].id)];
+      const child = isChild(members[i], year) || isChild(members[j], year);
+      for (const e of pd?.events || []) {
+        const st = [e.start, e.end].filter((d) => d && d.startsWith(String(year))).sort()[0];
+        if (!st) continue;
+        const topic = child && e.topic === 'conflict' ? 'support' : e.topic;
+        all.push({ a: members[i].name, b: members[j].name, topic, start: e.start, end: e.end, strength: e.strength || 0, child, st, month: +st.slice(5, 7) });
+      }
+    }
+  }
+  all.sort((x, y) => x.st.localeCompare(y.st) || y.strength - x.strength);
+  const used = new Set();
+  const out = new Map();
+  for (const x of all) {
+    const k = `${x.a}|${x.b}|${x.topic}`;
+    if (used.has(k)) continue;
+    const list = out.get(x.month) || [];
+    if (list.length >= perMonth) continue;
+    used.add(k);
+    const { st, month, ...link } = x;
+    out.set(x.month, [...list, link]);
+  }
+  return out;
+}
 export function familyMonthFacts(members, briefs, astro, month, { lang = 'lt', year = YEAR } = {}) {
   const lt = lang === 'lt';
   const mm = String(month).padStart(2, '0');
@@ -295,28 +331,12 @@ export function familyMonthFacts(members, briefs, astro, month, { lang = 'lt', y
     hol.forEach((h) => dates.add(h.date));
   }
 
-  // pair links this month (deduped; child pairs never "conflict")
-  const links = [];
-  for (let i = 0; i < members.length; i++) {
-    for (let j = i + 1; j < members.length; j++) {
-      const pd = astro.pairs[pairKey(members[i].id, members[j].id)];
-      const child = isChild(members[i], year) || isChild(members[j], year);
-      const seen = new Set();
-      for (const e of pd?.events || []) {
-        if (!inMonth(e.start) && !inMonth(e.end)) continue;
-        let topic = e.topic;
-        if (child && topic === 'conflict') topic = 'support';
-        const k = `${topic}|${e.start}`;
-        if (seen.has(k)) continue;
-        seen.add(k);
-        links.push({ a: members[i].name, b: members[j].name, topic, start: e.start, end: e.end, strength: e.strength, child });
-      }
-    }
-  }
+  // pair links this month: each pair + topic once a year, spread over the year (see pairWindowsByMonth)
+  const links = pairWindowsByMonth(members, astro, year).get(month) || [];
   links.sort((x, y) => y.strength - x.strength);
   if (links.length) {
     L.push(lt ? '\nPOROS (trumpi 2–3 dienų langai):' : '\nPAIRS (short 2–3 day windows):');
-    links.slice(0, 4).forEach((x) => {
+    links.forEach((x) => {
       L.push(`- ${x.a} ir ${x.b}: ${(lt ? TOPIC_LT : TOPIC_EN)[x.topic]}, ${formatRange(clipY(x.start, year), clipY(x.end, year), lang)}${x.child ? (lt ? ' (su vaiku – tik bendras laikas, energija, dėmesys)' : ' (with a child – only time together)') : ''}`);
       dates.add(clipY(x.start, year)); dates.add(clipY(x.end, year));
     });
@@ -538,6 +558,7 @@ export function checkOutput(job, data) {
 
   if (job.kind === 'family_month') {
     if (c.lang === 'lt') for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
+    if (c.earlier?.length) v.push(...monthRepetition(data?.text || '', c.earlier, { names: c.memberNames, lang: c.lang }));
     v.push(...checkStyle(data?.text || '', { lang: c.lang }));
     if (c.lang === 'lt') v.push(...checkGrammarLT(data?.text || '', { names: c.memberNames }));
     const w = wordCount(data?.text);
@@ -590,6 +611,59 @@ export function checkOutput(job, data) {
   }
   if (friends) for (const m of new Set(collectText(data).match(/(?<![\p{L}])šeim\p{L}*/giu) || [])) v.push({ rule: 'group_frame', severity: 'error', match: m, detail: 'a friends group called a family' });
   return v;
+}
+
+
+// ---------------------------------------------------------------------------
+// Repetition across the 12 family months (written in order; earlier months are known)
+// ---------------------------------------------------------------------------
+const STOP_STEMS_LT = ['šeim', 'mėnes', 'mėnuo', 'dien', 'savait', 'laik', 'kartu', 'bendr', 'galės', 'verta', 'tinka', 'tikti', 'tiks',
+  'pirm', 'antr', 'pabaig', 'pradž', 'vidur', 'visi', 'visie', 'jūsų', 'turės', 'bus', 'nors', 'tačiau', 'todėl', 'kuris', 'kuri',
+  // ordinary verbs and adverbs every month needs
+  'prasid', 'daugia', 'geriau', 'mažiau', 'labiau', 'puikia', 'jausis', 'vienas', 'vienam', 'pusėj', 'sulauk', 'reikal', 'drauge',
+  'seksis', 'palank', 'lengv', 'sunkia', 'ramia', 'didesn', 'didžia', 'galėtų', 'reikės', 'tegul', 'nuotaik', 'sumanym'];
+const MONTH_WORD = /^(saus|vasar|kov|baland|geguž|biržel|liep|rugpjū|rugsėj|spal|lapkri|gruod)/u;
+
+/**
+ * Phrases and ideas of this month already used in earlier months (warnings → the editor rewrites them).
+ *   - any 4-word sequence with ≥2 content words that already appeared ("išbandyti naują Mato pomėgį");
+ *   - a content word (≥6 letters) that already appeared in 3+ earlier months ("dėl smulkmenų" for the 4th time).
+ * Names, month names and dates do not count.
+ * @param {string} text  this month
+ * @param {string[]} earlier  texts of the months already written
+ */
+export function monthRepetition(text, earlier, { names = [], lang = 'lt' } = {}) {
+  const words = (t) => String(t).toLocaleLowerCase(lang).match(/[\p{L}]+/gu) || [];
+  const nameStems = names.map((n) => n.toLocaleLowerCase(lang).slice(0, Math.max(3, n.length - 2)));
+  const isName = (w) => nameStems.some((st) => w.startsWith(st));
+  const content = (w) => w.length >= 5 && !isName(w) && !MONTH_WORD.test(w) && !STOP_STEMS_LT.some((st) => w.startsWith(st));
+  const grams = (ws, n) => { const out = new Set(); for (let i = 0; i + n <= ws.length; i++) { const g = ws.slice(i, i + n); if (g.filter(content).length >= 2) out.add(g.join(' ')); } return out; };
+  const cur = words(text);
+  const v = [];
+  const before = new Set(earlier.flatMap((t) => [...grams(words(t), 4)]));
+  for (const g of grams(cur, 4)) if (before.has(g)) v.push({ rule: 'month_repetition', severity: 'warning', match: g, detail: 'phrase already used in an earlier month – say it differently or drop it' });
+  const stem = (w) => w.slice(0, 6);
+  const perMonth = earlier.map((t) => new Set(words(t).filter((w) => w.length >= 6 && content(w)).map(stem)));
+  for (const st of new Set(cur.filter((w) => w.length >= 6 && content(w)).map(stem))) {
+    const n = perMonth.filter((s2) => s2.has(st)).length;
+    if (n >= 3) v.push({ rule: 'month_repetition', severity: 'warning', match: cur.find((w) => stem(w) === st), detail: `idea/word already used in ${n} earlier months – vary it or leave it out` });
+  }
+  return v;
+}
+
+/** Add the months already written to a family-month job: the prompt lists them, the checks compare against them. */
+export function withEarlierMonths(job, earlier) {
+  if (!earlier.length) return job;
+  const lt = job.lang === 'lt';
+  const list = earlier.map((e) => `- ${lt ? MONTHS_LT_NOM[e.month - 1] : MONTHS_EN_[e.month - 1]}: ${e.text}`).join('\n');
+  const head = lt
+    ? 'JAU PARAŠYTI ANKSTESNI MĖNESIAI (šeima juos skaitys iš eilės). Nekartokite jų frazių, veiklų, patarimų ir porų idėjų: kiekviena veikla (kelionė, pomėgis, pinigų tvarkymas, „ginčai dėl smulkmenų“, „tikrinkite dukart“) – ne daugiau kaip kartą per metus. Rašykite naujais žodžiais ir naujais vaizdais:'
+    : 'MONTHS ALREADY WRITTEN (the family reads them in a row). Do not repeat their phrases, activities, advice or pair ideas; each activity at most once a year. Use new words and images:';
+  return {
+    ...job,
+    prompt: { ...job.prompt, user: `${job.prompt.user}\n\n${head}\n${list}` },
+    check: { ...job.check, earlier: earlier.map((e) => e.text) },
+  };
 }
 
 const MONTH_ANY_LT = /(?<![\p{L}])(?:saus\p{L}*|vasar(?:is|io|į|yje|iu|iui)|kov(?:as|o|ą|e|u|ui)|baland\p{L}*|geguž\p{L}*|biržel\p{L}*|liep(?:a|os|ą|oje|ai)|rugpjū\p{L}*|rugsėj\p{L}*|spal(?:is|io|į|yje|iu|iui)|lapkri\p{L}*|gruod\p{L}*)(?![\p{L}])/gu;
@@ -728,13 +802,15 @@ export async function runJobWithRetry(job, { retries = 1, editor, ...opts } = {}
  *   model: defaults to role `yearly_writer` (env MODEL_YEARLY_WRITER); effort defaults to env YEARLY_EFFORT or 'medium'.
  *   editor: LT editor pass, on by default for LT. retries: re-drafts of a reading with errors (default 1).
  *   astro: precomputed fetchAstro() result (skips the astro service); generate: test double for generateJSON.
+ *   kinds: only these job kinds (e.g. ['family_month'] for a cheaper re-run).
+ *   Family months of a group are written in order; each prompt lists the months already written.
  *   Without groups, all people form one group (when >1). products defaults to both.
  * @returns {Promise<{astro, jobs:object[], results:object[], ready:object[], held:object[], violations:object[], usage:object}>}
  *   Each result has status 'ready' | 'held'; `draft` and `data` (final) are both kept for storage.
  */
 export async function generateYearly({
   people, groups, lang = 'lt', model, effort = process.env.YEARLY_EFFORT || 'medium', editor, retries = 1,
-  astroUrl, astro, products = ['personal', 'group'], concurrency = 4, generate, familyMonths,
+  astroUrl, astro, products = ['personal', 'group'], concurrency = 4, generate, familyMonths, kinds,
 } = {}) {
   const ps = people.map((p, i) => ({ ...p, id: personId(p, i) }));
   const gs = (groups?.length ? groups : (ps.length > 1 ? [{ id: 'group', memberIds: ps.map((p) => p.id) }] : []))
@@ -743,8 +819,33 @@ export async function generateYearly({
     .map((k) => k.split('|'));
   astro = astro || await fetchAstro(ps, { astroUrl, pairs });
 
-  const jobs = buildJobs({ people: ps, groups: gs, astro, langs: [lang], products, ...(familyMonths ? { familyMonths } : {}) });
-  const results = await mapLimit(jobs, concurrency, (j) => runJobWithRetry(j, { model, effort, generate, editor, retries }));
+  let jobs = buildJobs({ people: ps, groups: gs, astro, langs: [lang], products, ...(familyMonths ? { familyMonths } : {}) });
+  if (kinds) jobs = jobs.filter((j) => kinds.includes(j.kind));
+  const opts = { model, effort, generate, editor, retries };
+  // family months of one group are written in order, each seeing the months before it (no repeated ideas);
+  // everything else runs in parallel. One chain per group takes one concurrency slot.
+  const chains = new Map();
+  const tasks = [];
+  for (const j of jobs) {
+    if (j.kind !== 'family_month') { tasks.push(j); continue; }
+    const g = j.meta.group;
+    if (!chains.has(g)) { chains.set(g, []); tasks.push({ chain: g }); }
+    chains.get(g).push(j);
+  }
+  const byKey = new Map();
+  await mapLimit(tasks, concurrency, async (t) => {
+    if (!t.chain) { byKey.set(t.key, await runJobWithRetry(t, opts)); return; }
+    const written = [];
+    for (const j0 of chains.get(t.chain).sort((a, b) => a.meta.month - b.meta.month)) {
+      const j = withEarlierMonths(j0, written);
+      const r = await runJobWithRetry(j, opts);
+      byKey.set(j.key, r);
+      const idx = jobs.indexOf(j0);
+      if (idx >= 0) jobs[idx] = j; // keep the prompt that was actually used
+      if (r.data?.text) written.push({ month: j.meta.month, text: r.data.text });
+    }
+  });
+  const results = jobs.map((j) => byKey.get(j.key));
   return {
     astro,
     jobs,

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildJobs, runJobWithRetry, generateYearly } from '../src/services/yearly.js';
+import { buildJobs, runJobWithRetry, generateYearly, monthRepetition, familyMonthFacts } from '../src/services/yearly.js';
 import { buildBrief, holidays } from '../src/services/yearly-brief.js';
 import { renderYearlyEmail, renderGroupEmail, technicalAppendix, fixDates } from '../src/services/yearly-email.js';
 import { parseSignup, parseBirthDate, toPipeline, processOrder, approveReading, FAMILY_MONTHS } from '../src/services/yearly-orders.js';
@@ -23,7 +23,10 @@ function mockGenerate(jobs, { breakDraft = () => false } = {}) {
   const byUser = new Map(jobs.map((j) => [j.prompt.user, j]));
   const calls = [];
   const gen = async (args) => {
-    const j = byUser.get(args.user);
+    // family months get the earlier months appended to their prompt → match by prefix
+    const exact = byUser.get(args.user);
+    const j = exact || jobs.find((x) => args.user.startsWith(`${x.prompt.user}\n\n`));
+    if (j && !exact) calls.push({ key: j.key, step: 'prompt', user: args.user });
     if (j) {
       calls.push({ key: j.key, step: 'draft' });
       const r = await mockGenerateFor(j, 'mock')(args);
@@ -215,4 +218,49 @@ test('processOrder: ready readings are emailed, a held one waits; approval sends
   await approveReading(tomas.id, { data: fixed }, { query, send });
   assert.ok(sent.some((x) => x.to === 'creator@x.lt' && /Tomas/.test(x.subject)));
   assert.equal(db.orders[0].status, 'sent');
+});
+
+test('family months: a recurring pair window is used only in its first month of the year', () => {
+  const ids = ['gintare', 'tomas', 'ona', 'matas'];
+  const members = ids.map(P);
+  const briefs = members.map((m) => buildBrief(m, astro.people[m.id], { year: 2027 }));
+  const seen = new Map();
+  for (let month = 1; month <= 12; month++) {
+    const { text } = familyMonthFacts(members, briefs, astro, month, { lang: 'lt' });
+    const pairs = (text.split('POROS')[1] || '').split('\n').filter((l) => l.startsWith('- ')).map((l) => l.replace(/,\s[^,]*$/, '').replace(/^- /, ''));
+    for (const k of pairs) {
+      assert.ok(!seen.has(k), `"${k}" again in month ${month} (first in ${seen.get(k)})`);
+      seen.set(k, month);
+    }
+  }
+  assert.ok(seen.size > 0, 'some pair windows remain');
+});
+
+test('family months: repeated phrases and ideas from earlier months are flagged', () => {
+  const names = ['Gintarė', 'Tomas', 'Ona', 'Matas'];
+  const earlier = [
+    'Birželio 4 d. Ona ir Matas galės išbandyti naują Mato pomėgį. Gintarė ir Ona tegul nesiginčija dėl smulkmenų.',
+    'Liepos 2 d. Tomas ir Matas turės bendrą dieną. Dėl smulkmenų gali kilti trinčių.',
+    'Rugsėjo 18-ąją jiems verčiau nesiginčyti dėl smulkmenų.',
+  ];
+  const v = monthRepetition('Lapkričio 12 d. Gintarė su Matu galės išbandyti naują Mato pomėgį, o ginčus dėl smulkmenų atidėkite.', earlier, { names });
+  assert.ok(v.some((x) => x.match === 'išbandyti naują mato pomėgį'));
+  assert.ok(v.some((x) => x.match === 'smulkmenų' && /3 earlier/.test(x.detail)));
+  assert.ok(v.every((x) => x.severity === 'warning'));
+  // names, months and ordinary words alone are not repetition
+  assert.deepEqual(monthRepetition('Gruodis prasidės ramiai: Gintarė, Tomas ir Matas daugiau laiko praleis drauge.',
+    ['Gintarė, Tomas ir Matas prasidės daugiau drauge.', 'Gintarė, Tomas ir Matas prasidės daugiau.', 'Gintarė, Tomas ir Matas daugiau.'], { names }), []);
+});
+
+test('family months are written in order; each prompt lists the months already written', async () => {
+  const input = { people: ['gintare', 'tomas'].map(P), groups: [{ id: 'g', kind: 'family', memberIds: ['gintare', 'tomas'] }] };
+  const jobs = buildJobs({ people: input.people, groups: [{ ...input.groups[0], members: input.people }], astro, langs: ['lt'], products: ['group'], familyMonths: [1, 2, 3] });
+  const generate = mockGenerate(jobs);
+  const out = await generateYearly({ ...input, astro, generate, products: ['group'], familyMonths: [1, 2, 3], kinds: ['family_month'] });
+  assert.deepEqual(out.results.map((r) => r.key), ['family_month:g:1:lt', 'family_month:g:2:lt', 'family_month:g:3:lt']);
+  const prompts = generate.calls.filter((c) => c.step === 'prompt');
+  assert.deepEqual(prompts.map((c) => c.key), ['family_month:g:2:lt', 'family_month:g:3:lt']); // month 1 has nothing before it
+  assert.match(prompts[0].user, /JAU PARAŠYTI ANKSTESNI MĖNESIAI[\s\S]*- sausis: /);
+  assert.match(prompts[1].user, /- sausis: [\s\S]*- vasaris: /);
+  assert.ok(out.jobs.find((j) => j.key === 'family_month:g:3:lt').check.earlier.length === 2);
 });

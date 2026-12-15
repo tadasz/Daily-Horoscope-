@@ -168,7 +168,7 @@ export async function processOrder(orderId, deps = {}) {
   let out;
   try {
     const input = toPipeline(order, people);
-    out = await generateYearly({ ...input, familyMonths: FAMILY_MONTHS, astro: d.astro, generate: d.generate, model: d.model });
+    out = await generateYearly({ ...input, familyMonths: FAMILY_MONTHS, astro: d.astro, generate: d.generate, model: d.model, kinds: d.kinds });
   } catch (e) {
     await query(`UPDATE yearly_orders SET status = 'failed', error = $2, updated_at = NOW() WHERE id = $1`, [orderId, `${e.name}: ${e.message}`]);
     throw e;
