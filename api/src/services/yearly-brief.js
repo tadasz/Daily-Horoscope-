@@ -638,7 +638,7 @@ export function briefText(b, lang = 'lt') {
         : `\nNUMEROLOGY: Personal Year ${b.numbers.personal_year}.`);
     }
   } else {
-    L.push(lt ? '\nMažylio skaitinys: jokių planetų, laikotarpių ir numerologijos. Ilgesnis fonas – raidos tarpsnis kaip intervalas, ne spėjimas („šiuo metu daugelis mažylių…“).'
+    L.push(lt ? '\nMažylio skaitinys: jokių planetų, laikotarpių ir numerologijos. Platesnis kontekstas – raidos tarpsnis kaip intervalas, ne spėjimas („šiuo metu daugelis mažylių…“).'
       : '\nBaby reading: no planets, periods or numerology. The longer background is a developmental stage described as a range, not a prediction.');
   }
 
@@ -654,7 +654,7 @@ export function briefText(b, lang = 'lt') {
       if (m.strongest_label) parts.push(`${lt ? 'stipriausia sritis' : 'strongest area'}: ${m.strongest_label[lt ? 0 : 1]}`);
       if (m.weakest_label) parts.push(`${lt ? 'silpniausia' : 'weakest'}: ${m.weakest_label[lt ? 0 : 1]}`);
     }
-    if (m.fonas.length) parts.push(`${lt ? 'ilgesnis fonas prasideda' : 'longer background starts'}: ${m.fonas.map(pid).join(', ')}`);
+    if (m.fonas.length) parts.push(`${lt ? 'platesnis kontekstas prasideda' : 'longer background starts'}: ${m.fonas.map(pid).join(', ')}`);
     const act = m.active.filter((k) => !m.fonas.includes(k) && !(m.returns || []).includes(k));
     if (act.length) parts.push(`${lt ? 'tęsiasi' : 'ongoing'}: ${act.map(pid).join(', ')}`);
     if (m.peaks.length) parts.push(`${lt ? 'stipriausia' : 'peaks'}: ${m.peaks.map((x) => `${pid(x.key)} ${x.dates.map((d) => formatDate(d, lang)).join(', ')}`).join('; ')}`);

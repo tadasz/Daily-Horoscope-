@@ -48,7 +48,7 @@ Read this first in a new session. It covers what we learned, what was built, whe
    - Documented in PLAN-2027 §4. **Not built yet.**
 8. **Holidays** must be correct per country (Joninės is 24 June). Hence the reviewable holiday table (§5).
 9. **Decided later:** the email carries the **full** reading; a technical astrology appendix is wanted, possibly **paid**; "jūs" also for teenagers (the native editor suggested "tu" under 18 – not adopted); a real human native-speaker reviewer will read `native-review.md` (founder is finding one).
-10. **Still open:** the labels. "Ilgesnis fonas" should be renamed (proposed: *Ilgesnė banga*, *Šiuo laikotarpiu*, *Kas tęsiasi*, *Metų srovė*); the motto label leans to **"Metų devizas"** or "Metų moto". Ask the founder.
+10. **Labels decided (2026-12-15):** "Ilgesnis fonas" → **"Platesnis kontekstas"**; "Šūkis" → **"Metų devizas"**. Already changed in the prompts, brief, review document, report and rulebook; the email renderer must use them too.
 
 **Decided 2026-12-14 (evening):**
 - Sayings pool approved, with "visur gerai, bet namie geriausia" (not "svečiuose…") and "ne dievai puodus lipdo" replacing "akys bijo, rankos daro" (unfamiliar to the founder).
@@ -126,7 +126,7 @@ Everything below is built and tested in the **eval** path (`eval/run.js` → `ap
 2. **Editor pass in the API path.** `runJob(job, { editor: true })` already does draft → checks → editor → checks, and keeps the draft if the editor fails. Make the API (`runYearly` in `services/yearly.js`, and the route that calls it) pass `editor: true` for LT. Store draft and final.
 3. **Blocking rules.** Readings with `error` findings must not be emailed: retry once (draft again), then hold for a human. Warnings go to the editor pass only.
 4. **Email rendering.** The email is the full reading. Render like `eval/review-doc.js` does (dates via `formatDate`, "Trumpai" as a list, area labels from `AREAS_BY_BAND` by age, no ISO dates). Append the code-generated appendix (`appendix()` in `yearly-brief.js`) – the founder wants the technical part possibly behind a paywall.
-5. **Labels.** Replace "Ilgesnis fonas" and "Šūkis" once the founder picks names (§2.10) – they are in the prompts (`prompts/yearly.js`), the schema descriptions and the renderer.
+5. **Labels.** Use "Platesnis kontekstas" (month field `fonas`) and "Metų devizas" (`motto`) in the email and web renderers (§2.10).
 6. **Signup form** (PLAN-2027 §4): optional birth place, birth time as exact / Naktį (0–6 val.) / Ryte (6–12 val.) / Po pietų (12–18 val.) / Vakare (18–24 val.) / Nežinau; group type **family vs friends** (the code currently guesses from the group id/name – `groupJobs` in `services/yearly.js`; make it an explicit field); country for members abroad.
 7. **Approximate birth time → Moon sign** only when it does not change within the window (astro service). Not built.
 8. **Human native review** of `native-review.md` from the newest run, then fold the findings into `eval/gold/lt-style-notes.md` and the checks, as before.

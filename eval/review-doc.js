@@ -26,20 +26,20 @@ function personal(key, title) {
   const labels = Object.fromEntries((AREAS_BY_BAND[bandOf[key]] || AREAS_BY_BAND.adult).map(([k, l]) => [k, l]));
   for (const a of x.areas || []) L.push(`**${labels[a.key] || AREA[a.key] || a.key}.** ${a.text}`, '');
   for (const m of x.months || []) {
-    L.push(`**${MON[m.month - 1]}.**${m.fonas ? ` *Ilgesnis fonas:* ${m.fonas}` : ''} ${m.text}${m.why ? ` *Kodėl:* ${m.why}` : ''}`);
+    L.push(`**${MON[m.month - 1]}.**${m.fonas ? ` *Platesnis kontekstas:* ${m.fonas}` : ''} ${m.text}${m.why ? ` *Kodėl:* ${m.why}` : ''}`);
     if (m.best_day) L.push(`*Geriausia diena:* ${d(m.best_day.date)} – ${m.best_day.text}`);
     L.push('');
   }
   L.push('**Svarbiausios dienos:**');
   for (const k of x.key_days || []) L.push(`- ${GROUP[k.group] || k.group}: ${d(k.date)} – ${k.text}`);
-  L.push('', `**Į 2028-uosius.** ${x.closing}`, '', `**Šūkis:** ${x.motto}`, '', '---', '');
+  L.push('', `**Į 2028-uosius.** ${x.closing}`, '', `**Metų devizas:** ${x.motto}`, '', '---', '');
   return L;
 }
 function group(key, title) {
   const x = get(key);
   if (!x) return [];
   const L = [`## ${title}`, '', `### ${x.title}`, '', x.intro, ''];
-  for (const m of x.members || []) L.push(`**${m.name} – ${m.headline}.** ${m.text} *Šūkis:* ${m.motto}`, '');
+  for (const m of x.members || []) L.push(`**${m.name} – ${m.headline}.** ${m.text} *Devizas:* ${m.motto}`, '');
   return [...L, '---', ''];
 }
 function list(key, title) {

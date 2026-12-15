@@ -16,14 +16,14 @@ This collects everything learned from the founder's reviews, the native-editor r
 | 12 months | 30–90 words each, **uneven** | `fonas` (optional) + `text` + optional `why` + `best_day` |
 | Svarbiausios dienos | 6–8 lines | Grouped: darbui / širdžiai / sau / atsargiau |
 | Į 2028-uosius | 50–80 words | A bridge to next year plus one question to think about |
-| Šūkis | ≤ 6 words | |
+| Metų devizas | ≤ 6 words | |
 | Priedas | – | A table of all good and difficult days plus numbers. **[code]**, never written by the model. |
 
 Total prose is about 1,000–1,300 words.
 
 ## 2. Months
 
-- **Ilgesnis fonas** (`fonas`): use only when a period of 4+ weeks **starts** that month. The ongoing fog also counts in January. At most about 6 a year **[code]** marks the candidates. Describe a long-running theme fully once, then refer back in a few words. Never repeat it near-verbatim.
+- **Platesnis kontekstas** (label decided 2026-12-15; was "Ilgesnis fonas") (`fonas`): use only when a period of 4+ weeks **starts** that month. The ongoing fog also counts in January. At most about 6 a year **[code]** marks the candidates. Describe a long-running theme fully once, then refer back in a few words. Never repeat it near-verbatim.
 - **Text:**
   - Open with the month and a verdict folded into the sentence ("**Sausis** bus…"), not a label.
   - 1–2 exact dates, each tied to an action. Use timing phrases for everything else: "pirmoje pusėje", "antroje dekadoje", "mėnesio gale".

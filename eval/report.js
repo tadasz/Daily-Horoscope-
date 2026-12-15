@@ -167,12 +167,12 @@ textarea { width:100%; font:inherit; font-size:.9rem; min-height:2.4rem; border:
         + '<h4>Jūsų metai</h4>' + P(d.overview)
         + '<h4>Metų kryptys</h4>' + (d.areas || []).map((a) => '<p><b>' + esc(AREA[a.key] || a.key) + '.</b> ' + esc(a.text) + '</p>').join('')
         + '<h4>Mėnuo po mėnesio</h4>' + (d.months || []).map((m) => '<div class="month"><b>' + esc(MONTHS[m.month - 1] || m.month) + '</b>'
-          + (m.fonas ? '<p><i>Ilgesnis fonas:</i> ' + esc(m.fonas) + '</p>' : '') + P(m.text)
+          + (m.fonas ? '<p><i>Platesnis kontekstas:</i> ' + esc(m.fonas) + '</p>' : '') + P(m.text)
           + (m.why ? '<p><i>Kodėl: ' + esc(m.why) + '</i></p>' : '')
           + (m.best_day ? '<p><i>Geriausia diena: ' + esc(m.best_day.date) + ' – ' + esc(m.best_day.text) + '</i></p>' : '') + '</div>').join('')
         + '<h4>Svarbiausios dienos</h4>' + (d.key_days || []).map((k) => '<p><b>' + esc(KG[k.group] || k.group) + ':</b> ' + esc(k.date) + ' – ' + esc(k.text) + '</p>').join('')
         + '<h4>Į kitus metus</h4>' + P(d.closing)
-        + '<h4>Šūkis</h4><p><i>' + esc(d.motto) + '</i></p>';
+        + '<h4>Metų devizas</h4><p><i>' + esc(d.motto) + '</i></p>';
     }
     if (kind === 'family_month') return P(d.text);
     if (kind === 'group_table') {

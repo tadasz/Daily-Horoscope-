@@ -324,13 +324,13 @@ STRUKTŪRA (JSON laukai)
 3. overview – 90–130 žodžių (antraštės „Jūsų ${year}-ieji“ nekartokite – ją prideda maketas): pradžią rinkitės pagal duomenų eilutę PRADŽIA, tada metų eiga pagal metų laikus${infant ? '' : ' ir viena eilutė „Pagal numerologiją…“'}.
 4. areas – lygiai 3 įrašai šia tvarka: ${areaList}. Po 40–60 žodžių: geriausias ir sunkiausias tos srities laikotarpis.
 5. months – 12 įrašų, sausis–gruodis:
-   • fonas – tik jei duomenyse „ilgesnis fonas prasideda“: 1–2 sakiniai, iki 35 žodžių, VIENAS laikotarpis (svarbiausias), ne daugiau kaip 2 datos; ką atneša ir kada baigsis. Sugrįžimą minėkite tą mėnesį, kai jis sugrįžta. Kitaip "".
+   • fonas – tik jei duomenyse „platesnis kontekstas prasideda“: 1–2 sakiniai, iki 35 žodžių, VIENAS laikotarpis (svarbiausias), ne daugiau kaip 2 datos; ką atneša ir kada baigsis. Sugrįžimą minėkite tą mėnesį, kai jis sugrįžta. Kitaip "".
    • text – mėnuo, pradedamas mėnesio pavadinimu ir vertinimu sakinyje („Sausis bus…“). Ilgis NETOLYGUS: ramūs mėnesiai 25–40 žodžių, svarbūs 60–85.
    • why – žr. ASTROLOGIJA; dažniausiai "".
    • best_day – {date, text}: duomenų GERIAUSIA DIENA ir kam ji tinka.
 6. key_days – 6–8 svarbiausios metų dienos, sugrupuotos: work (darbui), heart (širdžiai${infant ? ' ir artimiesiems' : ''}), self (sau), careful (atsargiau). Tik datos iš duomenų.
 7. closing – 50–80 žodžių, tiltas į kitus metus ir vienas klausimas apmąstyti; pradžią rinkitės pagal duomenų eilutę PABAIGA.
-8. motto – metų šūkis, iki 6 žodžių.
+8. motto – metų devizas, iki 6 žodžių.
 Visas tekstas – apie 1000–1300 žodžių. Kiekvienas mėnuo savitas: skirtingos pradžios, vaizdai ir patarimai.${minor ? `\n\nAMŽIUS: ${infant ? 'skaitinys mažylio TĖVAMS. Apie vaiką – trečiuoju asmeniu („Marius bus…“), į tėvus – „jūs“. Tik nuotaika, miegas, žaidimai, atradimai, dienos ritmas. Jokių pinigų, darbo, meilės, numerologijos ir planetų; jokių spėjimų apie pirmus žodžius ar žingsnius; „pirmas / pirmoji“ – tik jei pažymėta duomenyse. „ramesnės / irzlesnės dienos“ – ne „sunkios“. why visada "".' : 'nepilnametis – jokių meilės, sutarčių, atlyginimų; draugai, mokslai, pomėgiai, savijauta.'}` : ''}
 
 ${ASTRO_RULES_LT}
