@@ -356,3 +356,21 @@ export async function sendWelcomeEmail(user) {
     headers: { 'Reply-To': config.sweego.replyEmail },
   }, { emailType: 'welcome-simple', language: 'en', userId: user.id });
 }
+
+/**
+ * Yearly (2027) reading email. `rendered` comes from renderYearlyEmail() (services/yearly-email.js).
+ * Only readings with status 'ready' or 'approved' are passed here (see services/yearly-orders.js).
+ */
+export async function sendYearlyEmail({ email, name }, rendered, { lang = 'lt', readingId = '' } = {}) {
+  return sweegoSend({
+    channel: 'email',
+    provider: 'sweego',
+    recipients: [{ email, name: name || undefined }],
+    from: { email: config.sweego.fromEmail, name: config.sweego.fromName },
+    subject: rendered.subject,
+    'message-html': rendered.html,
+    'message-txt': rendered.text,
+    'campaign-type': 'transac',
+    headers: { 'Reply-To': config.sweego.replyEmail },
+  }, { emailType: 'yearly-2027', language: lang, userId: readingId });
+}

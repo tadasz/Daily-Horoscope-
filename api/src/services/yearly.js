@@ -702,16 +702,39 @@ export async function runJob(job, { model, effort, maxTokens = 32000, generate, 
 }
 
 /**
- * Full pipeline for the API.
- * @param {{people:object[], groups?:{id?:string,name?:string,memberIds:string[]}[], lang?:string,
- *          model?:string, effort?:string, astroUrl?:string, astro?:object,
+ * Production gate (HANDOFF §5.2–3): draft → checks → LT editor → checks; a reading with `error` findings
+ * (or a failed call) is drafted again ONCE; if it still has errors it is held for a human, never emailed.
+ * Warnings only feed the editor pass.
+ * @returns runJob() result + { status:'ready'|'held', attempts, history:[{attempt, error?, errors:[...]}] }
+ */
+export async function runJobWithRetry(job, { retries = 1, editor, ...opts } = {}) {
+  const useEditor = editor ?? (job.lang === 'lt');
+  const history = [];
+  let r;
+  for (let attempt = 1; attempt <= 1 + retries; attempt++) {
+    r = await runJob(job, { ...opts, editor: useEditor });
+    const errors = (r.violations || []).filter((v) => v.severity === 'error');
+    history.push({ attempt, ...(r.ok ? {} : { error: r.error }), errors, usage: r.usage || null });
+    if (r.ok && !r.blocked) return { ...r, status: 'ready', attempts: attempt, history, usage: sumUsage(history.map((h) => h.usage)) };
+  }
+  return { ...r, status: 'held', attempts: history.length, history, usage: sumUsage(history.map((h) => h.usage)) };
+}
+
+/**
+ * Full pipeline for the API (production path).
+ * @param {{people:object[], groups?:{id?:string,name?:string,kind?:'family'|'friends',memberIds:string[]}[], lang?:string,
+ *          model?:string, effort?:string, editor?:boolean, retries?:number, astroUrl?:string, astro?:object,
  *          products?:('personal'|'group')[], concurrency?:number, generate?:Function}} args
+ *   model: defaults to role `yearly_writer` (env MODEL_YEARLY_WRITER); effort defaults to env YEARLY_EFFORT or 'medium'.
+ *   editor: LT editor pass, on by default for LT. retries: re-drafts of a reading with errors (default 1).
  *   astro: precomputed fetchAstro() result (skips the astro service); generate: test double for generateJSON.
  *   Without groups, all people form one group (when >1). products defaults to both.
- * @returns {Promise<{astro, results:object[], violations:object[], usage:object}>}
+ * @returns {Promise<{astro, jobs:object[], results:object[], ready:object[], held:object[], violations:object[], usage:object}>}
+ *   Each result has status 'ready' | 'held'; `draft` and `data` (final) are both kept for storage.
  */
 export async function generateYearly({
-  people, groups, lang = 'lt', model, effort, astroUrl, astro, products = ['personal', 'group'], concurrency = 4, generate,
+  people, groups, lang = 'lt', model, effort = process.env.YEARLY_EFFORT || 'medium', editor, retries = 1,
+  astroUrl, astro, products = ['personal', 'group'], concurrency = 4, generate, familyMonths,
 } = {}) {
   const ps = people.map((p, i) => ({ ...p, id: personId(p, i) }));
   const gs = (groups?.length ? groups : (ps.length > 1 ? [{ id: 'group', memberIds: ps.map((p) => p.id) }] : []))
@@ -720,11 +743,14 @@ export async function generateYearly({
     .map((k) => k.split('|'));
   astro = astro || await fetchAstro(ps, { astroUrl, pairs });
 
-  const jobs = buildJobs({ people: ps, groups: gs, astro, langs: [lang], products });
-  const results = await mapLimit(jobs, concurrency, (j) => runJob(j, { model, effort, generate }));
+  const jobs = buildJobs({ people: ps, groups: gs, astro, langs: [lang], products, ...(familyMonths ? { familyMonths } : {}) });
+  const results = await mapLimit(jobs, concurrency, (j) => runJobWithRetry(j, { model, effort, generate, editor, retries }));
   return {
     astro,
+    jobs,
     results,
+    ready: results.filter((r) => r.status === 'ready'),
+    held: results.filter((r) => r.status === 'held'),
     violations: results.flatMap((r) => r.violations.map((v) => ({ key: r.key, ...v }))),
     usage: sumUsage(results.map((r) => r.usage)),
   };

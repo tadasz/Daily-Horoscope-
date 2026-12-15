@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GATO — Jūsų 2027-ieji metai</title>
+  <meta name="description" content="Asmeninis 2027 metų horoskopas: visi metai mėnuo po mėnesio, geriausios dienos ir metų devizas. Sau, šeimai arba draugams.">
+  <link rel="stylesheet" href="/lt/style.css">
+  <style>
+    .person { border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 14px 14px 4px; margin: 0 0 14px; }
+    .person-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 600; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+    .link-btn { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; opacity: .8; }
+    .hidden { display: none !important; }
+    .error-box { background: #5a1f2b; color: #fff; border-radius: 8px; padding: 10px 12px; margin: 0 0 14px; }
+    .field select { width: 100%; background: #1a1a2e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 12px 14px;
+      font-size: 16px; color: #e8e4f0; font-family: Georgia, serif; appearance: none; -webkit-appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, #b8a9d4 50%), linear-gradient(135deg, #b8a9d4 50%, transparent 50%);
+      background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+    .field select:focus { outline: none; border-color: #6b4c9a; box-shadow: 0 0 0 3px rgba(107, 76, 154, 0.15); }
+    .consent { flex-wrap: nowrap !important; align-items: flex-start !important; font-size: 15px; color: #c8bfe0; cursor: pointer; }
+    .consent input { accent-color: #6b4c9a; width: 18px; height: 18px; flex: none; margin: 2px 0 0; }
+    .done { text-align: center; padding: 30px 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo"><span class="logo-icon">🐱</span><span class="logo-text">GATO</span></div>
+      <h1>Jūsų 2027-ieji metai</h1>
+      <p class="desc">Visi metai mėnuo po mėnesio: kada drąsiai imtis darbų, kada pailsėti, geriausia kiekvieno mėnesio diena ir metų devizas. Datos apskaičiuojamos pagal jūsų gimimo duomenis.</p>
+    </header>
+
+    <form id="yearly-form" class="signup-form" novalidate>
+      <div id="errors" class="error-box hidden" role="alert"></div>
+
+      <div class="field">
+        <label>Kam skaitinys?</label>
+        <div class="radio-group">
+          <label class="radio"><input type="radio" name="group_kind" value="self" checked> Sau</label>
+          <label class="radio"><input type="radio" name="group_kind" value="family"> Šeimai</label>
+          <label class="radio"><input type="radio" name="group_kind" value="friends"> Draugams</label>
+        </div>
+      </div>
+
+      <div class="field group-only hidden">
+        <label for="group_name">Grupės pavadinimas <span class="optional">(neprivaloma)</span></label>
+        <input type="text" id="group_name" name="group_name" maxlength="80" placeholder="pvz., Petraičiai">
+      </div>
+
+      <div id="people"></div>
+      <p class="group-only hidden"><button type="button" id="add-person" class="link-btn">+ Pridėti žmogų</button></p>
+
+      <div class="field">
+        <label for="email">El. paštas</label>
+        <input type="email" id="email" name="email" required placeholder="vardas@pastas.lt" autocomplete="email">
+        <p class="fine-print">Atsiųsime visą skaitinį, kad galėtumėte grįžti prie jo visus metus.</p>
+      </div>
+
+      <div class="field group-only hidden">
+        <label class="consent"><input type="checkbox" id="consent" name="consent"> Turiu šių žmonių sutikimą naudoti jų gimimo duomenis</label>
+      </div>
+
+      <button type="submit" class="cta">Gauti 2027-uosius</button>
+      <p class="fine-print">Gimimo laikas ir vieta neprivalomi. Su tiksliu laiku skaitinys tikslesnis.</p>
+    </form>
+
+    <div id="done" class="done hidden">
+      <h2>Ačiū!</h2>
+      <p>Skaitinį ruošiame. Jis atkeliaus į jūsų el. paštą per kelias minutes.</p>
+    </div>
+  </div>
+
+  <template id="person-tpl">
+    <fieldset class="person">
+      <div class="person-head"><span class="person-title"></span><button type="button" class="link-btn remove">Pašalinti</button></div>
+      <div class="row2">
+        <div class="field">
+          <label>Vardas</label>
+          <input type="text" data-k="name" required maxlength="60" placeholder="pvz., Rasa">
+        </div>
+        <div class="field">
+          <label>Lytis</label>
+          <select data-k="gender" required>
+            <option value="">–</option>
+            <option value="f">Moteris</option>
+            <option value="m">Vyras</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Gimimo data</label>
+        <input type="text" data-k="birth_date" required inputmode="numeric" placeholder="dd.mm.mmmm" maxlength="10">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Gimimo laikas <span class="optional">(neprivaloma)</span></label>
+          <select data-k="birth_time_mode">
+            <option value="unknown" selected>Nežinau</option>
+            <option value="exact">Tiksliai</option>
+            <option value="night">Naktį (0–6 val.)</option>
+            <option value="morning">Ryte (6–12 val.)</option>
+            <option value="afternoon">Po pietų (12–18 val.)</option>
+            <option value="evening">Vakare (18–24 val.)</option>
+          </select>
+        </div>
+        <div class="field exact-time hidden">
+          <label>Tikslus laikas</label>
+          <input type="time" data-k="birth_time">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Gimimo vieta <span class="optional">(neprivaloma)</span></label>
+          <input type="text" data-k="birth_place" maxlength="120" placeholder="pvz., Kaunas">
+        </div>
+        <div class="field">
+          <label>Kur gyvena dabar</label>
+          <select data-k="country">
+            <option value="LT" selected>Lietuva</option>
+            <option value="GB">Jungtinė Karalystė</option>
+            <option value="IE">Airija</option>
+            <option value="NO">Norvegija</option>
+            <option value="DE">Vokietija</option>
+            <option value="US">JAV</option>
+            <option value="ES">Ispanija</option>
+            <option value="ZZ">Kita šalis</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+  </template>
+
+  <script>
+  (function () {
+    var MAX = 15;
+    var form = document.getElementById('yearly-form');
+    var peopleEl = document.getElementById('people');
+    var tpl = document.getElementById('person-tpl');
+    var errBox = document.getElementById('errors');
+
+    function kind() { return form.querySelector('input[name="group_kind"]:checked').value; }
+    function rows() { return Array.prototype.slice.call(peopleEl.querySelectorAll('.person')); }
+
+    function renumber() {
+      var rs = rows(), k = kind();
+      rs.forEach(function (r, i) {
+        r.querySelector('.person-title').textContent = k === 'self' ? 'Jūsų duomenys' : (i === 0 ? 'Jūs' : (i + 1) + '-as žmogus');
+        r.querySelector('.remove').classList.toggle('hidden', k === 'self' || i === 0 || rs.length <= 2);
+      });
+      document.getElementById('add-person').classList.toggle('hidden', rs.length >= MAX);
+    }
+
+    function addPerson() {
+      var node = tpl.content.firstElementChild.cloneNode(true);
+      var mode = node.querySelector('[data-k="birth_time_mode"]');
+      mode.addEventListener('change', function () {
+        node.querySelector('.exact-time').classList.toggle('hidden', mode.value !== 'exact');
+      });
+      node.querySelector('.remove').addEventListener('click', function () { node.remove(); renumber(); });
+      peopleEl.appendChild(node);
+      renumber();
+    }
+
+    function setKind() {
+      var k = kind();
+      Array.prototype.forEach.call(document.querySelectorAll('.group-only'), function (el) { el.classList.toggle('hidden', k === 'self'); });
+      var rs = rows();
+      if (k === 'self') rs.slice(1).forEach(function (r) { r.remove(); });
+      else while (rows().length < 2) addPerson();
+      renumber();
+    }
+
+    Array.prototype.forEach.call(form.querySelectorAll('input[name="group_kind"]'), function (r) { r.addEventListener('change', setKind); });
+    document.getElementById('add-person').addEventListener('click', addPerson);
+
+    // dd.mm.yyyy → yyyy-mm-dd (the server accepts both)
+    function isoDate(s) {
+      var m = /^\s*(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})\s*$/.exec(s || '');
+      return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : (s || '').trim();
+    }
+
+    var MSG = {
+      email: 'Patikrinkite el. pašto adresą.',
+      consent: 'Pažymėkite, kad turite šių žmonių sutikimą.',
+      group_size: 'Grupėje turi būti nuo 2 iki 15 žmonių.',
+      people: 'Įrašykite bent vieną vardą.',
+      birth_date: 'Patikrinkite gimimo datą (dd.mm.mmmm).',
+      birth_time: 'Įrašykite tikslų gimimo laiką arba pasirinkite kitą variantą.',
+      gender: 'Pasirinkite lytį – nuo jos priklauso, kaip į jus kreipsimės.',
+      server: 'Nepavyko išsiųsti. Pabandykite dar kartą po minutės.'
+    };
+    function showErrors(list) {
+      var uniq = [];
+      list.forEach(function (f) { var k = f.replace(/^people\[\d+\]\./, ''); var m = MSG[k] || MSG.server; if (uniq.indexOf(m) < 0) uniq.push(m); });
+      errBox.innerHTML = uniq.map(function (m) { return '<div>' + m + '</div>'; }).join('');
+      errBox.classList.remove('hidden');
+      errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      errBox.classList.add('hidden');
+      var errs = [];
+      var people = rows().map(function (r, i) {
+        var p = {};
+        Array.prototype.forEach.call(r.querySelectorAll('[data-k]'), function (el) { p[el.getAttribute('data-k')] = el.value.trim(); });
+        p.birth_date = isoDate(p.birth_date);
+        if (!p.gender) errs.push('people[' + i + '].gender');
+        if (p.birth_time_mode !== 'exact') delete p.birth_time;
+        if (!p.birth_place) delete p.birth_place;
+        return p;
+      });
+      if (kind() !== 'self' && !document.getElementById('consent').checked) errs.push('consent');
+      if (errs.length) return showErrors(errs);
+      var body = {
+        lang: 'lt',
+        group_kind: kind(),
+        group_name: document.getElementById('group_name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        consent: document.getElementById('consent').checked,
+        people: people
+      };
+      var btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      fetch('/api/yearly', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+        .then(function (r) {
+          btn.disabled = false;
+          if (!r.ok) return showErrors(r.j.fields || ['server']);
+          form.classList.add('hidden');
+          document.getElementById('done').classList.remove('hidden');
+        })
+        .catch(function () { btn.disabled = false; showErrors(['server']); });
+    });
+
+    addPerson();
+    setKind();
+  })();
+  </script>
+</body>
+</html>

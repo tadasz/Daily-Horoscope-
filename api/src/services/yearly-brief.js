@@ -114,7 +114,10 @@ export function holidays(year, country = 'LT') {
     [iso(year, 12, 26), 'Antroji Kalėdų diena', 'antrąją Kalėdų dieną', 'Second Day of Christmas'],
     [iso(year, 12, 31), 'Senųjų metų vakaras', 'Senųjų metų vakarą', 'New Year’s Eve'],
   ];
-  return list.map(([date, lt, ltPer, en]) => ({ date, lt, ltPer, en, solemn: SOLEMN.has(lt), official: OFFICIAL_LT.has(lt) }))
+  // living elsewhere (no country table yet): only the days shared everywhere, no Lithuanian state or folk holidays
+  const UNIVERSAL = new Set(['Naujieji metai', 'Valentino diena', 'Velykos', 'Kūčios', 'Kalėdos', 'Senųjų metų vakaras']);
+  return list.filter(([, lt]) => country === 'LT' || UNIVERSAL.has(lt))
+    .map(([date, lt, ltPer, en]) => ({ date, lt, ltPer, en, solemn: SOLEMN.has(lt), official: country === 'LT' && OFFICIAL_LT.has(lt) }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
