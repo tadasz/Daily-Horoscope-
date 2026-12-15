@@ -30,9 +30,9 @@ const kind = /šeim|seim/i.test(`${g.id} ${g.name}`) ? 'family' : 'friends';
 const members = g.memberIds.map((id) => fx.people.find((p) => p.id === id));
 
 const n = members.length;
-// months now carry the months already written (more input): ≈ $0.08 each
-const est = kinds ? (kinds.includes('family_month') ? FAMILY_MONTHS.length * 0.08 : 0) + (kinds.includes('personal_page') ? n * 0.46 : 0)
-  : n * 0.46 + (kind === 'family' ? 0.22 : 0.40) + FAMILY_MONTHS.length * 0.08;
+// months carry the months already written (more input, also for the editor): ≈ $0.10 each (live 2026-12-15: $1.17 for 12)
+const est = kinds ? (kinds.includes('family_month') ? FAMILY_MONTHS.length * 0.10 : 0) + (kinds.includes('personal_page') ? n * 0.46 : 0)
+  : n * 0.46 + (kind === 'family' ? 0.22 : 0.40) + FAMILY_MONTHS.length * 0.10;
 console.log(`Order: ${g.name} (${kind}), ${n} people, ${FAMILY_MONTHS.length} group months, LT${kinds ? `, only: ${kinds.join(', ')}` : ''}.`);
 console.log(`Estimated cost ≈ $${est.toFixed(2)} (a retry can at most double one reading). Emails are written to files, not sent.`);
 if (!confirm) { console.log('Add --confirm to run.'); process.exit(0); }
