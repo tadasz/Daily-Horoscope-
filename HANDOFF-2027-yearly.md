@@ -118,6 +118,31 @@ node eval/editor-diff.js eval/out/<run>        # what the editor pass changed �
 npm run eval:holidays                          # regenerate the holiday table
 ```
 
+## 5a. Integration status (2026-12-15)
+
+Built, tested offline (`node --test api/tests/yearly.test.js api/tests/yearly-product.test.js`, 30 pass), **not yet run live**:
+
+| Item | Where | State |
+|---|---|---|
+| Writer = model Y, effort medium | `.env.example` (`MODEL_YEARLY_WRITER`, `YEARLY_EFFORT`), `generateYearly` | done |
+| LT editor pass in the API path; draft + final stored | `generateYearly` → `runJobWithRetry` | done |
+| Errors → draft again once → hold for a human; warnings only go to the editor | `runJobWithRetry` in `services/yearly.js` | done |
+| Orders, people, readings tables | `api/migrations/003_yearly.sql` (runs only on a fresh DB volume via initdb – apply by hand on the live DB) | done |
+| Signup → order → generation queue → email | `routes/yearly.js` (`POST /api/yearly`), `services/yearly-orders.js` | done |
+| Hold queue for a human | `GET /admin/yearly/held`, `POST /admin/yearly/:id/approve` (optional edited `data`), `/reject`, `/orders/:id/retry` (all `?token=ADMIN_TOKEN`) | API only, no UI |
+| Full-reading email, labels „Platesnis kontekstas“ / „Metų devizas“, dates „rugpjūčio 30 d.“ | `services/yearly-email.js` (`renderYearlyEmail`, `renderGroupEmail`) | done |
+| Code appendix: days table + numbers (always); technical astrology (signs, transits, eclipses) | `YEARLY_TECHNICAL_APPENDIX=full|teaser|none`; premium users get full; teaser links to `${APP_URL}/premium?from=yearly` | done; paywall page itself not built |
+| Signup form | `landing/lt/2027.html`, served at `/2027` | done |
+| Gender-agreement check; baby headline must not address the baby | `checkGenderLT` in `prompts/rules.js`; `infant_headline` in `checkOutput` | done; editor prompt knows both |
+| Countries without a holiday table get only the universal days | `holidays()` | done |
+
+Notes:
+- The "žinodama" slip from §5 is not in the final text of the newest run (the editor had already fixed it); the check is covered by tests with that sentence. On the newest run the new checks flag exactly one thing: Marius's headline.
+- Approximate birth time is stored (`birth_time_mode`) but does not reach the chart yet (§5.7, astro service).
+- Group orders get one family/friends month piece (January), as in the eval (`familyMonths: [1]`). Decide whether the product wants more.
+- Cost per order (from the newest run): LT personal ≈ $0.46; family of 4 ≈ 4 × 0.46 + 0.29 ≈ $2.1; friends of 7 ≈ $3.7. A retry can at most double a reading's cost.
+- `YEARLY_GENERATION=off` keeps signups pending without model cost.
+
 ## 5. Next steps: integration (for the next agent)
 
 Everything below is built and tested in the **eval** path (`eval/run.js` → `api/src/services/yearly.js`). The job now is to make the **product** path use it.
