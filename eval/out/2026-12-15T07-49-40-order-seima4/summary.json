@@ -1,0 +1,141 @@
+{
+ "group": "seima4",
+ "kind": "family",
+ "order_status": "sent",
+ "result": {
+  "status": "sent",
+  "held": 0,
+  "total": 19,
+  "usage": {
+   "input_tokens": 231491,
+   "output_tokens": 119560,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0
+  }
+ },
+ "seconds": 303,
+ "usd": 3.3172,
+ "costs": [
+  {
+   "key": "personal:gintare:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.480928
+  },
+  {
+   "key": "personal:tomas:lt",
+   "status": "sent",
+   "attempts": 2,
+   "usd": 0.832664
+  },
+  {
+   "key": "personal:ona:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.402496
+  },
+  {
+   "key": "personal:matas:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.462212
+  },
+  {
+   "key": "group_table:order-seima4:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.20074
+  },
+  {
+   "key": "pair_connections:order-seima4:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.030348
+  },
+  {
+   "key": "superlatives:order-seima4:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.028312
+  },
+  {
+   "key": "family_month:order-seima4:1:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.069112
+  },
+  {
+   "key": "family_month:order-seima4:2:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.077268
+  },
+  {
+   "key": "family_month:order-seima4:3:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.082756
+  },
+  {
+   "key": "family_month:order-seima4:4:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.07582
+  },
+  {
+   "key": "family_month:order-seima4:5:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.075956
+  },
+  {
+   "key": "family_month:order-seima4:6:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.064996
+  },
+  {
+   "key": "family_month:order-seima4:7:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.075164
+  },
+  {
+   "key": "family_month:order-seima4:8:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.073064
+  },
+  {
+   "key": "family_month:order-seima4:9:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.071264
+  },
+  {
+   "key": "family_month:order-seima4:10:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.068624
+  },
+  {
+   "key": "family_month:order-seima4:11:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.07534
+  },
+  {
+   "key": "family_month:order-seima4:12:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.0701
+  }
+ ],
+ "errors": [],
+ "warnings_by_rule": {
+  "spelling": 1,
+  "banned_topic": 1
+ },
+ "month_overlaps": 4,
+ "emails": 5
+}
