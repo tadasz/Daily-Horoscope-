@@ -18,9 +18,9 @@
  */
 import config from '../config.js';
 import {
-  personalPage, groupTable, pairConnections, superlatives, groupLengths, isUnder18, familyMonth, editorPass,
+  personalPage, groupTable, pairConnections, superlatives, groupLengths, isUnder18, familyMonth, editorPass, vocativeLT,
 } from '../prompts/yearly.js';
-import { checkContent, checkStyle, checkWhy, nameTypos, extractDates, hasErrors, checkGrammarLT, checkMottoLT, similarMottos } from '../prompts/rules.js';
+import { checkContent, checkStyle, checkWhy, nameTypos, extractDates, hasErrors, checkGrammarLT, checkMottoLT, similarMottos, checkGenderLT } from '../prompts/rules.js';
 import { buildBrief, ageInfo, holidays, appendix, IDIOMS_LT, defaultIdiom, VERDICT_LT as VERDICT_LT_, VERDICT_EN as VERDICT_EN_ } from './yearly-brief.js';
 import { formatDate, formatRange, MONTHS_LT, MONTHS_EN as MONTHS_EN_ } from '../i18n/astro-lt.js';
 
@@ -350,7 +350,7 @@ export function personalJob(person, astro, { lang = 'lt', group = null, year = Y
   return {
     key: `personal:${person.id}:${lang}`, kind: 'personal_page', lang, subject: person.name,
     prompt, input: brief,
-    check: { lang, ageUnder18: isUnder18(person.birth_date), band: brief.age.band, memberNames: [person.name, ...others],
+    check: { lang, ageUnder18: isUnder18(person.birth_date), band: brief.age.band, gender: person.gender || null, memberNames: [person.name, ...others],
       otherNames: others, allowedDates: prompt.allowedDates, idiom: brief.idiom },
     meta: { person: summarizePerson(person, brief) },
     appendix: appendix(brief, lang),
@@ -466,6 +466,18 @@ export function checkOutput(job, data) {
       }
       v.push(...checkGrammarLT(prose, { names: c.memberNames }));
       v.push(...checkMottoLT(data?.motto));
+      // "jūs" + participles/adjectives must match the reader's gender (a baby reading speaks to the parents)
+      if (c.band !== 'infant') v.push(...checkGenderLT(prose, { gender: c.gender ?? null }));
+    }
+    // a baby reading is for the parents: the headline must not address the baby ("Mariau, …")
+    if (c.band === 'infant' && data?.headline) {
+      const h = String(data.headline).trim();
+      const name = job.meta?.person?.name || job.subject || '';
+      const voc = c.lang === 'lt' ? vocativeLT(name) : name;
+      const addr = new RegExp(`^(?:${[voc, name].filter(Boolean).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\s*[,!]`, 'u');
+      if (addr.test(h) || (c.lang === 'lt' && voc !== name && new RegExp(`(?<![\\p{L}])${voc}(?![\\p{L}])`, 'u').test(h))) {
+        err('infant_headline', 'a baby reading is written to the parents: the headline must not address the baby', h);
+      }
     }
     // best day must be the computed one; dates per month
     for (const m of months) {

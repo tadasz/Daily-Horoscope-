@@ -624,3 +624,55 @@ export function similarMottos(items) {
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------
+// Gender agreement with the reader ("jūs" + participle / half-participle / adjective)
+// ---------------------------------------------------------------------------
+// After polite "jūs" Lithuanian agrees in gender: "žinodamas / žinodama", "pavargęs / pavargusi", "atsargus / atsargi".
+// Known slip: a male reader got „2028-uosius pasitiksite aiškiau žinodama…“.
+// Only forms that refer to the reader are checked; "ilgai lydėjęs spaudimas" agrees with its noun and is fine.
+const V2PL = String.raw`\p{L}{2,}(?:site|sitės|kite|kitės|ate|ote|ėte|ite|atės|otės|itės|ėtės)`;
+const HALF = { f: String.raw`\p{L}{3,}dama`, m: String.raw`\p{L}{3,}damas` };
+// past active participles; "-iausi" is a superlative (palankiausi), not a participle
+const PAST = { f: String.raw`\p{L}{2,}(?<!ia)usi|\p{L}{2,}ėjusi`, m: String.raw`\p{L}{3,}ęs` };
+const COPULA = String.raw`(?:būkite|būsite|būtumėte|esate|jausitės|jauskitės|pasijusite|liksite|likite|tapsite|atrodysite|išliksite|išlikite)`;
+const ADJ = { f: String.raw`\p{L}{3,}(?:i|ė|esnė|iausia)`, m: String.raw`\p{L}{3,}(?:us|esnis|iausias|ingas|tas)` };
+const JUS_SENT = new RegExp(String.raw`(?<![\p{L}])(?:jūs|jus|jums|jūsų|jumis)(?![\p{L}])|(?<![\p{L}])${V2PL}(?![\p{L}])`, 'iu');
+const GENDER_EXCEPT = new Set(['savęs', 'kęs', 'iškęs', 'pakęs', 'reklama', 'drama', 'programa', 'galbūt', 'labai', 'visi', 'tai', 'kai', 'tiksliai', 'ramiai']);
+
+/**
+ * Words that do not agree with the reader's gender.
+ * @param {string|object} text  reader prose ("jūs")
+ * @param {{gender?:'m'|'f'|null}} opts  unknown gender → gendered forms about the reader are warnings (rephrase neutrally)
+ * @returns violations, rule "gender_agreement":
+ *   error   – a half-participle in a sentence addressed to the reader, or a participle right after a "jūs" verb;
+ *          or a predicative adjective right after "būkite/būsite/jausitės…" ("būkite atsargi" to a man);
+ *   warning – any of these when the reader's gender is unknown.
+ */
+export function checkGenderLT(text, { gender = null } = {}) {
+  if (text && typeof text === 'object') text = collectStrings(text).join('\n');
+  const v = [];
+  const wrongs = gender === 'm' ? ['f'] : gender === 'f' ? ['m'] : ['f', 'm'];
+  const W = (src) => `(?<![\\p{L}])(${src})(?![\\p{L}])`;
+  const seen = new Set();
+  const push = (severity, m, detail, s) => {
+    if (GENDER_EXCEPT.has(m.toLocaleLowerCase('lt')) || seen.has(`${m}|${s}`)) return;
+    seen.add(`${m}|${s}`);
+    v.push({ rule: 'gender_agreement', severity: gender ? severity : 'warning', match: m, sentence: s,
+      detail: gender ? `${detail} for a ${gender === 'm' ? 'male' : 'female'} reader` : `${detail}, but the reader’s gender is unknown – rephrase neutrally` });
+  };
+  for (const s of splitSentences(String(text ?? ''))) {
+    const aboutReader = JUS_SENT.test(s);
+    for (const g of wrongs) {
+      const form = g === 'f' ? 'feminine' : 'masculine';
+      // the verb and the participle in one clause, at most 3 words apart: "pasitiksite šiek tiek pavargęs"
+      const near = (word) => new RegExp(`(?<![\\p{L}])(?:${V2PL}|jūs)(?:[ \\t]+[\\p{L}]+){0,3}?[ \\t]+(${word})(?![\\p{L}])`, 'giu');
+      if (aboutReader) for (const m of s.matchAll(new RegExp(W(HALF[g]), 'giu'))) push('error', m[1], `${form} half-participle`, s);
+      for (const m of s.matchAll(near(HALF[g]))) push('error', m[1], `${form} half-participle`, s);
+      for (const m of s.matchAll(near(PAST[g]))) push('error', m[1], `${form} participle`, s);
+      const cop = new RegExp(`(?<![\\p{L}])${COPULA}(?:[ \\t]+(?:dar|labiau|kiek|šiek|tiek|ypač|daug|ne|vis|itin|truputį))*[ \\t]+(${ADJ[g]})(?![\\p{L}])`, 'giu');
+      for (const m of s.matchAll(cop)) push('error', m[1], `${form} adjective`, s);
+    }
+  }
+  return v;
+}

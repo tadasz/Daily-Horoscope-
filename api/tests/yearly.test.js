@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import {
   easter, holidays, ageInfo, ageGenitiveLT, buildBrief, briefText, buildPeriods, isWeekend, appendix, countryOf,
 } from '../src/services/yearly-brief.js';
-import { checkStyle, checkContent, checkWhy, nameTypos, extractDates, sharedSentences } from '../src/prompts/rules.js';
+import { checkStyle, checkContent, checkWhy, nameTypos, extractDates, sharedSentences, checkGenderLT } from '../src/prompts/rules.js';
 import { personalPage, vocativeLT, groupLengths } from '../src/prompts/yearly.js';
 import { buildJobs, selectConnections, superlativeCandidates, checkOutput } from '../src/services/yearly.js';
 
@@ -225,4 +225,36 @@ test('idioms: one per reading, different within a group; input clean-ups', () =>
   for (const j of jobs) assert.doesNotMatch(j.prompt.user, / d\.\./, j.key);
   for (const j of pp.filter((x) => ['senior', 'teen'].includes(x.input.age.band))) assert.doesNotMatch(j.prompt.user, /geriausia darbo diena/, j.key);
   for (const j of jobs.filter((x) => x.kind === 'family_month')) assert.doesNotMatch(j.prompt.user, /2026|2028/, j.key);
+});
+
+test('gender agreement: participles and adjectives after "jūs" match the reader', () => {
+  const m = (t, g) => checkGenderLT(t, { gender: g }).map((x) => [x.severity, x.match]);
+  // the known slip: a male reader got "žinodama"
+  assert.deepEqual(m('2028-uosius pasitiksite aiškiau žinodama, kas jums brangu.', 'm'), [['error', 'žinodama']]);
+  assert.deepEqual(m('2028-uosius pasitiksite aiškiau žinodamas, kas jums brangu.', 'm'), []);
+  assert.deepEqual(m('Į 2028-uosius įžengsite šiek tiek pavargęs.', 'f'), [['error', 'pavargęs']]);
+  assert.deepEqual(m('Būkite atsargi kelyje.', 'm'), [['error', 'atsargi']]);
+  assert.deepEqual(m('Jausitės pavargusi, tad ilsėkitės.', 'f'), []);
+  // agrees with its own noun, not with the reader; superlatives are not participles
+  assert.deepEqual(m('Mėnesio gale atslūgs ilgai lydėjęs spaudimas, ir pajusite ramybę.', 'f'), []);
+  assert.deepEqual(m('Darbams palankiausi bus balandis ir gruodis, tad planuokite.', 'm'), []);
+  // unknown gender: only a warning (rephrase neutrally)
+  assert.deepEqual(m('Jausitės pavargusi, tad ilsėkitės.', null), [['warning', 'pavargusi']]);
+});
+
+test('checkOutput: gender slip is an error; a baby headline must not address the baby', () => {
+  const tomas = buildJobs({ people: [P('tomas')], astro, langs: ['lt'], products: ['personal'] })[0];
+  const base = { headline: 'Tomai, metai bus šilti.', glance: {}, overview: '', areas: [], months: [], key_days: [], closing: '', motto: 'Ramiai' };
+  const g = checkOutput(tomas, { ...base, closing: '2028-uosius pasitiksite aiškiau žinodama, kas jums brangu.' });
+  assert.ok(g.some((x) => x.rule === 'gender_agreement' && x.severity === 'error' && x.match === 'žinodama'));
+  assert.ok(!checkOutput(tomas, { ...base, closing: '2028-uosius pasitiksite aiškiau žinodamas, kas jums brangu.' }).some((x) => x.rule === 'gender_agreement'));
+
+  const baby = people.find((p) => ageInfo(p.birth_date, 2027).band === 'infant');
+  assert.ok(baby, 'fixture has a baby');
+  const job = buildJobs({ people: [baby], astro, langs: ['lt'], products: ['personal'] })[0];
+  const voc = vocativeLT(baby.name);
+  const bad = checkOutput(job, { ...base, headline: `${voc}, vieneri metai – ir visas pasaulis!` });
+  assert.ok(bad.some((x) => x.rule === 'infant_headline' && x.severity === 'error'));
+  const ok = checkOutput(job, { ...base, headline: `${baby.name} šiais metais atras pasaulį – jūsų šeimai tai bus smalsumo metai.` });
+  assert.ok(!ok.some((x) => x.rule === 'infant_headline'));
 });

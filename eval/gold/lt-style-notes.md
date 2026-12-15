@@ -44,7 +44,7 @@ Total prose is about 1,000–1,300 words.
 
 ## 4. Lithuanian language
 
-- **"jūs"** throughout, with gender agreement (pavargęs / pavargusi, atsargus / atsargi). **[check]** Any "tu / tavo / tau / tave" is an error.
+- **"jūs"** throughout, with gender agreement (pavargęs / pavargusi, atsargus / atsargi, žinodamas / žinodama). **[check]** Any "tu / tavo / tau / tave" is an error. **[check]** `checkGenderLT`: a half-participle, a participle right after a "jūs" verb, or an adjective after "būkite / būsite / jausitės" in the wrong gender is an error; with unknown gender, any such form is a warning (rephrase neutrally). Not applied to baby readings (they speak to the parents).
 - **Future tense** about the year, including explanatory lines ("Saturnas … stabdys", not "stabdo").
 - **Age:** "sulauksite keturiasdešimties / keturiasdešimt vienerių", never "sukaksite" **[check]**. For a baby (addressed to the parents): "Mariui sueis vieneri" / "sulauks vienerių".
 - **Dates:** "sausio 22 d.", "per Jonines", "Vasario 16-ąją". Use „lietuviškas“ quotation marks and spaced en dashes ( – ).
@@ -102,7 +102,7 @@ Total prose is about 1,000–1,300 words.
 
   Pair events are weak data: each is a 2–3-day Sun trigger that repeats every year.
 - **Children:** under 12, no conflict words between a parent and the child. Reframe as time together, based on what the data actually shows (e.g. the father's energy is high in the son's birthday week).
-- **Babies** (under 3, written to the parents): mood, sleep, play, discoveries and routine. No numerology, money, work or love. No predictions of first words or steps. The longer background is a developmental stage described as a range.
+- **Babies** (under 3, written to the parents; the headline talks *about* the baby and never addresses it, „Mariau, …“ is an error **[check]**): mood, sleep, play, discoveries and routine. No numerology, money, work or love. No predictions of first words or steps. The longer background is a developmental stage described as a range.
 - **Group / table:** every person gets a title, at most one "friction" pair per group, titles written in future tense, and no planets.
 
 ## 7. Process
