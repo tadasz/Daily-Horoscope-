@@ -38,7 +38,7 @@ A personalized daily horoscope service that sends readings via email based on th
 - **API:** Node.js + Express
 - **Database:** PostgreSQL (docker)
 - **Astrology:** Python Flatlib + Swiss Ephemeris (docker sidecar)
-- **AI:** Anthropic Claude (Opus 4.5 for LT, Haiku for EN)
+- **AI:** Anthropic Claude — Opus 5.5 for LT readings, Sonnet 5.5 for LT replies + grammar review, Haiku 5.5 for EN (all set in `api/src/services/llm.js`)
 - **Email:** Sweego transactional email
 - **Payments:** Creem (subscription billing)
 - **Hosting:** VPS with Caddy reverse proxy

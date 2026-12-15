@@ -1,10 +1,7 @@
 /**
  * Horoscope generator — builds prompts and calls Claude to generate personalized readings.
  */
-import Anthropic from '@anthropic-ai/sdk';
-import config from '../config.js';
-
-const anthropic = new Anthropic({ apiKey: config.anthropicApiKey });
+import { MODELS, generateJSON } from './llm.js';
 
 // Style voice definitions — each maps to a famous astrologer's tone
 const STYLE_VOICES = {
@@ -349,33 +346,22 @@ ${generateLabel}`;
     systemPrompt = buildSystemPrompt(userStyle, false, isPremium, wordLimit);
   }
 
-  // Opus 4.5 for Lithuanian (best quality), Haiku for English (fast + cheap)
-  const model = isLithuanian ? 'claude-opus-4-5-20251101' : 'claude-3-haiku-20240307';
-
-  const response = await anthropic.messages.create({
-    model,
-    max_tokens: 500,
+  // Opus for Lithuanian (best quality), Haiku for English (fast + cheap)
+  const result = await generateJSON({
+    model: isLithuanian ? MODELS.best : MODELS.fast,
     system: systemPrompt,
-    messages: [{ role: 'user', content: prompt }],
+    prompt,
   });
 
-  let text = response.content[0].text;
-  text = text.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
-  let result = JSON.parse(text);
-
-  // Lithuanian grammar review pass with Sonnet 4.5
+  // Lithuanian grammar review pass
   if (isLithuanian) {
     try {
       const reviewInput = `Antraštė: ${result.subject}\nPreheader: ${result.preheader}\nTekstas: ${result.horoscope}`;
-      const reviewResp = await anthropic.messages.create({
-        model: 'claude-sonnet-4-5-20250929',
-        max_tokens: 500,
+      const reviewed = await generateJSON({
+        model: MODELS.balanced,
         system: GRAMMAR_REVIEW_LT,
-        messages: [{ role: 'user', content: reviewInput }],
+        prompt: reviewInput,
       });
-      let reviewText = reviewResp.content[0].text;
-      reviewText = reviewText.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
-      const reviewed = JSON.parse(reviewText);
       if (reviewed.horoscope) result.horoscope = reviewed.horoscope;
       if (reviewed.subject) result.subject = reviewed.subject;
       if (reviewed.preheader) result.preheader = reviewed.preheader;
@@ -410,16 +396,11 @@ Their reply: "${replyText}"
 
 Generate a warm follow-up and decide what to remember.`;
 
-  const response = await anthropic.messages.create({
-    model: user.language === 'lt' ? 'claude-sonnet-4-20250514' : 'claude-3-haiku-20240307',
-    max_tokens: 600,
+  const parsed = await generateJSON({
+    model: user.language === 'lt' ? MODELS.balanced : MODELS.fast,
     system: SYSTEM_FOLLOWUP,
-    messages: [{ role: 'user', content: prompt }],
+    prompt,
   });
-
-  let text2 = response.content[0].text;
-  text2 = text2.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
-  const parsed = JSON.parse(text2);
   return {
     followup: parsed.followup,
     memories: Array.isArray(parsed.memories) ? parsed.memories : [],
