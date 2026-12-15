@@ -139,8 +139,8 @@ Built, tested offline (`node --test api/tests/yearly.test.js api/tests/yearly-pr
 Notes:
 - The "žinodama" slip from §5 is not in the final text of the newest run (the editor had already fixed it); the check is covered by tests with that sentence. On the newest run the new checks flag exactly one thing: Marius's headline.
 - Approximate birth time is stored (`birth_time_mode`) but does not reach the chart yet (§5.7, astro service).
-- Group orders get one family/friends month piece (January), as in the eval (`familyMonths: [1]`). Decide whether the product wants more.
-- Cost per order (from the newest run): LT personal ≈ $0.46; family of 4 ≈ 4 × 0.46 + 0.29 ≈ $2.1; friends of 7 ≈ $3.7. A retry can at most double a reading's cost.
+- **Group orders get a family/friends piece for all 12 months** (founder decision 2026-12-15; `FAMILY_MONTHS` in `services/yearly-orders.js`), all in the one group email. Only January has been through a live run and review: run a live group order and review the 12 months for repetition between months before launch (the bundle check does not run on the product path).
+- Cost per order (from the newest run, 12 family months ≈ $0.07 each): LT personal ≈ $0.46; family of 4 ≈ 4 × 0.46 + 0.22 + 12 × 0.07 ≈ $2.9; friends of 7 ≈ 7 × 0.46 + 0.40 + 12 × 0.074 ≈ $4.5. A retry can at most double a reading's cost. The group email goes out only when all its pieces (now 15) are ready, so one held month holds the whole group email until a human approves it.
 - `YEARLY_GENERATION=off` keeps signups pending without model cost.
 
 ## 5. Next steps: integration (for the next agent)

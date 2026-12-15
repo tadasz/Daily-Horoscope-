@@ -145,6 +145,9 @@ export async function createOrder(parsed, deps = {}) {
   return id;
 }
 
+/** Group orders get a family/friends piece for every month of the year (founder decision 2026-12-15). */
+export const FAMILY_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
 const GROUP_KINDS_JOB = new Set(['group_table', 'pair_connections', 'superlatives', 'family_month']);
 
 /**
@@ -165,7 +168,7 @@ export async function processOrder(orderId, deps = {}) {
   let out;
   try {
     const input = toPipeline(order, people);
-    out = await generateYearly({ ...input, astro: d.astro, generate: d.generate, model: d.model });
+    out = await generateYearly({ ...input, familyMonths: FAMILY_MONTHS, astro: d.astro, generate: d.generate, model: d.model });
   } catch (e) {
     await query(`UPDATE yearly_orders SET status = 'failed', error = $2, updated_at = NOW() WHERE id = $1`, [orderId, `${e.name}: ${e.message}`]);
     throw e;

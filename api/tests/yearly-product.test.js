@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { buildJobs, runJobWithRetry, generateYearly } from '../src/services/yearly.js';
 import { buildBrief, holidays } from '../src/services/yearly-brief.js';
 import { renderYearlyEmail, renderGroupEmail, technicalAppendix, fixDates } from '../src/services/yearly-email.js';
-import { parseSignup, parseBirthDate, toPipeline, processOrder, approveReading } from '../src/services/yearly-orders.js';
+import { parseSignup, parseBirthDate, toPipeline, processOrder, approveReading, FAMILY_MONTHS } from '../src/services/yearly-orders.js';
 import { mockGenerateFor } from '../../eval/run.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -188,10 +188,10 @@ test('processOrder: ready readings are emailed, a held one waits; approval sends
     email: id === 'gintare' ? 'gintare@x.lt' : null }));
   const { db, query } = fakeDb(order, ppl);
   const sent = [];
-  const send = async (to, rendered) => { sent.push({ to: to.email, subject: rendered.subject }); };
+  const send = async (to, rendered) => { sent.push({ to: to.email, subject: rendered.subject, text: rendered.text }); };
   // the jobs generateYearly will build, so the mock can answer each prompt
   const input = toPipeline(order, ppl);
-  const jobs = buildJobs({ people: input.people, groups: input.groups.map((g) => ({ ...g, members: g.memberIds.map((id) => input.people.find((p) => p.id === id)) })), astro, langs: ['lt'] });
+  const jobs = buildJobs({ people: input.people, groups: input.groups.map((g) => ({ ...g, members: g.memberIds.map((id) => input.people.find((p) => p.id === id)) })), astro, langs: ['lt'], familyMonths: FAMILY_MONTHS });
   const generate = mockGenerate(jobs, { breakDraft: (j) => j.key === 'personal:tomas:lt' });
 
   const res = await processOrder('o1', { query, send, generate, astro });
@@ -201,8 +201,14 @@ test('processOrder: ready readings are emailed, a held one waits; approval sends
   assert.equal(tomas.attempts, 2);
   assert.ok(db.readings.find((r) => r.job_key === 'personal:gintare:lt').draft, 'draft stored next to the final');
   assert.ok(sent.some((x) => x.to === 'gintare@x.lt' && /Gintarė/.test(x.subject)), 'own email when given');
-  assert.ok(sent.some((x) => x.to === 'creator@x.lt' && /šeimos/.test(x.subject)), 'group email to the creator');
+  const groupMail = sent.find((x) => x.to === 'creator@x.lt' && /šeimos/.test(x.subject));
+  assert.ok(groupMail, 'group email to the creator');
+  for (const m of ['Sausis', 'Birželis', 'Gruodis']) assert.ok(groupMail.text.includes(`ŠEIMOS MĖNUO: ${m.toLocaleUpperCase('lt')}`), m);
   assert.ok(!sent.some((x) => /Tomas/.test(x.subject)), 'held reading not emailed');
+  // a family/friends piece for every month, all in the one group email
+  const months = db.readings.filter((r) => r.kind === 'family_month');
+  assert.deepEqual(months.map((r) => +r.job_key.split(':')[2]).sort((a, b) => a - b), FAMILY_MONTHS);
+  assert.ok(months.every((r) => r.status === 'sent'));
 
   // a human fixes and approves it
   const fixed = (await mockGenerateFor(jobs.find((j) => j.key === 'personal:tomas:lt'), 'mock')({})).data;
