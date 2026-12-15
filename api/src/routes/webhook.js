@@ -33,7 +33,7 @@ export async function webhookRoute(req, res) {
     const user = userResult.rows[0];
 
     // Free users get the paywall reply
-    if (user.subscription !== 'premium') {
+    if (!user.premium) {
       console.log(`Free user reply — sending paywall: ${user.email}`);
       await sendPaywallReply(user);
       return res.json({ status: 'paywall_sent' });

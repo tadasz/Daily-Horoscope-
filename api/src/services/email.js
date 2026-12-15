@@ -207,7 +207,8 @@ export async function sendRichWelcomeEmail(user, { subject, preheader, reading, 
   const isLithuanian = user.language === 'lt';
 
   const readingHtml = mdToHtml(reading);
-  const techHtml = technical_section
+  // Missing when the LLM JSON fell back to manual extraction — send the email without it
+  const techHtml = (technical_section || '')
     .replace(/℞/g, '<span style="color: #c0392b;">℞</span>')
     .replace(/\n/g, '<br>');
 

@@ -271,7 +271,7 @@ Respond in this exact JSON format:
  * @param {string} [memoryText] formatted memories (services/memory.js). Falls back to legacy profile_notes.
  */
 export async function generateDailyHoroscope(user, transitData, previousEmails = [], memoryText = '') {
-  const isPremium = user.subscription === 'premium';
+  const isPremium = !!user.premium;
   const isLithuanian = user.language === 'lt';
   
   let userContext = isLithuanian 
