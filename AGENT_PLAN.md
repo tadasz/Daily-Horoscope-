@@ -85,7 +85,10 @@ of your sister's wedding — want to talk it through?").
   `DELETE /api/settings/:token/memories` (forget everything, also clears legacy `profile_notes`).
 - **Legacy:** `users.profile_notes` is backfilled into memories by the migration and no longer written to.
 
-**Deploy:** `.github/workflows/deploy.yml` deploys over SSH on every push to `main`
-(code update → `.env` secrets → `docker compose up -d --build` → all migrations → health check).
-To wipe the database: Actions → Deploy → Run workflow → tick "DELETE the database".
-Secrets it needs are listed at the top of the workflow file.
+**Deploy (pull-based):** the server checks GitHub `main` every 2 minutes and deploys new commits itself
+(`deploy/autodeploy.sh`: code → `docker compose up -d --build` → all migrations → health check).
+- One-time setup on the server, as root:
+  `curl -fsSL https://raw.githubusercontent.com/tadasz/Daily-Horoscope-/main/deploy/install.sh | bash`
+- Wipe the database: change the number in `deploy/reset-database` and push to `main`.
+- Check what's live: `GET /health` returns `version` (short commit id). Server log: `/var/log/gato-deploy.log`.
+- No SSH keys or GitHub secrets are involved; the repo is public, so the server fetches over HTTPS.

@@ -88,7 +88,7 @@ app.get('/admin/dashboard', (req, res) => {
 app.get('/health', async (req, res) => {
   try {
     await pool.query('SELECT 1');
-    res.json({ status: 'ok', time: new Date().toISOString() });
+    res.json({ status: 'ok', version: process.env.DEPLOYED_SHA || 'dev', time: new Date().toISOString() });
   } catch (e) {
     res.status(500).json({ status: 'error', message: e.message });
   }
