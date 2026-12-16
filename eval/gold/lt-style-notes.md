@@ -103,6 +103,8 @@ Total prose is about 1,000–1,300 words.
   Pair events are weak data: each is a 2–3-day Sun trigger that repeats every year.
 - **Children:** under 12, no conflict words between a parent and the child. Reframe as time together, based on what the data actually shows (e.g. the father's energy is high in the son's birthday week).
 - **Babies** (under 3, written to the parents; the headline talks *about* the baby and never addresses it, „Mariau, …“ is an error **[check]**): mood, sleep, play, discoveries and routine. No numerology, money, work or love. No predictions of first words or steps. The longer background is a developmental stage described as a range.
+- **Pair "travel" windows are not trips** **[code]**: they are 2–3-day signals that two people enjoy new things together, labelled „nauji įspūdiai kartu (… ne kelionė)“. A window touching Kūčios, Christmas, New Year or Easter is „laikas kartu namuose“. A trip or departure suggested on those days (±1) is an error **[check]** (`holidayTrips`; seen: „Gruodžio 22–24 d. jiedu kartu išvyks“).
+- **12 family months** are written in order and must not repeat each other's phrases or ideas **[code + check]** (`withEarlierMonths`, `monthRepetition`); each pair + topic window once a year, at most 2 per month **[code]**.
 - **Group / table:** every person gets a title, at most one "friction" pair per group, titles written in future tense, and no planets.
 
 ## 7. Process

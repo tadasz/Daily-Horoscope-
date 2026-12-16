@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildJobs, runJobWithRetry, generateYearly, monthRepetition, familyMonthFacts } from '../src/services/yearly.js';
+import { buildJobs, runJobWithRetry, generateYearly, monthRepetition, familyMonthFacts, holidayTrips, homeHolidayDays, checkOutput } from '../src/services/yearly.js';
 import { buildBrief, holidays } from '../src/services/yearly-brief.js';
 import { renderYearlyEmail, renderGroupEmail, technicalAppendix, fixDates } from '../src/services/yearly-email.js';
 import { parseSignup, parseBirthDate, toPipeline, processOrder, approveReading, FAMILY_MONTHS } from '../src/services/yearly-orders.js';
@@ -263,4 +263,32 @@ test('family months are written in order; each prompt lists the months already w
   assert.match(prompts[0].user, /JAU PARAŠYTI ANKSTESNI MĖNESIAI[\s\S]*- sausis: /);
   assert.match(prompts[1].user, /- sausis: [\s\S]*- vasaris: /);
   assert.ok(out.jobs.find((j) => j.key === 'family_month:g:3:lt').check.earlier.length === 2);
+});
+
+test('travel windows are not trips; no trip is suggested on Kūčios, Christmas, New Year or Easter', () => {
+  const home = homeHolidayDays(2027);
+  for (const d of ['2027-12-24', '2027-12-25', '2027-12-31', '2027-01-01', '2027-03-28']) assert.ok(home.has(d), d);
+  assert.ok(!home.has('2027-12-19'));
+  // the live-run slip: "Gruodžio 22–24 d. jiedu kartu išvyks."
+  const m = (t) => holidayTrips(t).map((x) => x.match);
+  assert.deepEqual(m('Gruodžio 22–24 d. jiedu kartu išvyks. Grįžkite iki Kūčių.'), ['išvyks']);
+  assert.deepEqual(m('Apie Naujuosius metus išvažiuokite į kalnus.'), ['išvažiuokite']);
+  // not trips: travel checks, ordinary days, negation, coming home
+  assert.deepEqual(m('Nuo spalio 7 iki 28 d. dukart tikrinkite kelionių bilietus.'), []);
+  assert.deepEqual(m('Gruodžio 19 d. išvažiuokite į kalėdinę mugę mieste.'.replace('kalėdinę ', '')), []);
+  assert.deepEqual(m('Per Velykas nevažiuokite toli – likite namie.'), []);
+  assert.deepEqual(m('Grįžkite iki Kūčių, kad dvylika patiekalų lauktų visos šeimos.'), []);
+
+  // family facts: a "travel" pair window is labelled as new experiences, never "kelionė"
+  const members = ['gintare', 'tomas', 'ona', 'matas'].map(P);
+  const briefs = members.map((x) => buildBrief(x, astro.people[x.id], { year: 2027 }));
+  for (let month = 1; month <= 12; month++) {
+    const pairs = familyMonthFacts(members, briefs, astro, month, { lang: 'lt' }).text.split('POROS')[1] || '';
+    assert.ok(!/kelionė kartu|bendra kelionė/.test(pairs), `month ${month}`);
+  }
+
+  // checkOutput blocks it in a family month
+  const fm = buildJobs({ people: members, groups: [{ id: 'g', kind: 'family', members }], astro, langs: ['lt'], products: ['group'], familyMonths: [12] })
+    .find((j) => j.kind === 'family_month');
+  assert.ok(checkOutput(fm, { text: 'Gruodžio 22–24 d. Tomas ir Matas kartu išvyks.' }).some((x) => x.rule === 'holiday_trip' && x.severity === 'error'));
 });

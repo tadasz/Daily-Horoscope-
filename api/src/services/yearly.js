@@ -238,8 +238,56 @@ export function superlativeCandidates(members, astro, { count, year = YEAR } = {
 // ---------------------------------------------------------------------------
 // Family month facts (rulebook §6: built from overlaps)
 // ---------------------------------------------------------------------------
-const TOPIC_LT = { money: 'bendri pinigai', work: 'bendri darbai', conflict: 'trintis', harmony: 'sutarimas', travel: 'kelionė kartu', support: 'parama' };
-const TOPIC_EN = { money: 'shared money', work: 'shared work', conflict: 'friction', harmony: 'harmony', travel: 'a trip together', support: 'support' };
+// "travel" windows are 2–3-day signals that two people enjoy new things together – not a prediction of a trip
+const TOPIC_LT = { money: 'bendri pinigai', work: 'bendri darbai', conflict: 'trintis', harmony: 'sutarimas',
+  travel: 'nauji įspūdiai kartu (pvz., nauja vieta, paroda, iškyla netoli namų – ne kelionė ir ne išvykimas)', support: 'parama' };
+const TOPIC_EN = { money: 'shared money', work: 'shared work', conflict: 'friction', harmony: 'harmony',
+  travel: 'new experiences together (an outing near home – not a trip)', support: 'support' };
+const HOME_LT = 'laikas kartu namuose (šventės – niekur nevažiuokite)';
+const HOME_EN = 'time together at home (holidays – no trips)';
+
+/**
+ * Days families spend at home: Kūčios–Christmas, New Year's Eve–New Year, Easter (±1 day).
+ * No trip or departure may be suggested on these days.
+ */
+export function homeHolidayDays(year = YEAR, country = 'LT') {
+  const names = new Set(['Kūčios', 'Kalėdos', 'Antroji Kalėdų diena', 'Senųjų metų vakaras', 'Naujieji metai', 'Velykos', 'Antroji Velykų diena']);
+  const days = new Set();
+  const shift = (d, n) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  for (const h of holidays(year, country)) if (names.has(h.lt)) for (const n of [-1, 0, 1]) days.add(shift(h.date, n));
+  return days;
+}
+const TRAVEL_LT = /(?<![\p{L}])(?:iš|nu|pa)?(?:vyk\p{L}*|važiuo\p{L}*|važiav\p{L}*|važiuos\p{L}*)|(?<![\p{L}])kelion\p{L}*|(?<![\p{L}])keliau\p{L}*|(?<![\p{L}])išvyk\p{L}*/giu;
+const HOLIDAY_WORDS_LT = /(?<![\p{L}])(?:kūči\p{L}*|kalėd\p{L}*|velyk\p{L}*|naujuos\p{L}* met\p{L}*|naujųjų\p{L}*)/iu;
+
+/** A trip or departure suggested on a home holiday (Tomas and Matas „išvyks“ Dec 22–24). */
+export function holidayTrips(text, { year = YEAR, lang = 'lt' } = {}) {
+  if (lang !== 'lt') return [];
+  const home = homeHolidayDays(year);
+  const v = [];
+  // do not split after the date abbreviation "d." ("gruodžio 22–24 d. jiedu išvyks")
+  for (const snt of String(text ?? '').split(/(?<!(?:\s|^)(?:d|m|g|t|pvz|val|mln|tūkst)\.)(?<=[.!?…])\s+|\n+/u)) {
+    const travel = snt.match(TRAVEL_LT);
+    if (!travel) continue;
+    // "tikrinkite kelionių bilietus" etc. without a date or a holiday is not a trip suggestion;
+    // every day the sentence names; a range "gruodžio 22–24 d." counts all days in it
+    const found = extractDates(snt, lang);
+    const dates = [];
+    found.forEach((d, i) => {
+      const iso = `${d.year || year}-${d.md}`;
+      dates.push(iso);
+      const nx = found[i + 1];
+      if (nx && nx.raw === d.raw && /[–—-]/.test(d.raw) && nx.md.slice(0, 2) === d.md.slice(0, 2)) {
+        for (let k = +d.md.slice(3) + 1; k < +nx.md.slice(3); k++) dates.push(`${d.year || year}-${d.md.slice(0, 3)}${String(k).padStart(2, '0')}`);
+      }
+    });
+    const onHoliday = dates.some((d) => home.has(d)) || HOLIDAY_WORDS_LT.test(snt);
+    if (onHoliday && !/(?<![\p{L}])(?:grįž|parvyk|parvažiuo|sugrįž)\p{L}*/iu.test(snt.replace(travel[0], ''))) {
+      v.push({ rule: 'holiday_trip', severity: 'error', match: travel[0], sentence: snt, detail: 'a trip or departure suggested on Kūčios/Christmas/New Year/Easter – families are at home; suggest time together at home instead' });
+    }
+  }
+  return v;
+}
 
 const clipY = (d, year) => (!d ? d : d < `${year}-01-01` ? `${year}-01-01` : d > `${year}-12-31` ? `${year}-12-31` : d);
 
@@ -336,8 +384,11 @@ export function familyMonthFacts(members, briefs, astro, month, { lang = 'lt', y
   links.sort((x, y) => y.strength - x.strength);
   if (links.length) {
     L.push(lt ? '\nPOROS (trumpi 2–3 dienų langai):' : '\nPAIRS (short 2–3 day windows):');
+    const home = homeHolidayDays(year);
+    const touchesHome = (x) => { for (let d = clipY(x.start, year); d && d <= clipY(x.end, year); d = new Date(Date.parse(`${d}T12:00:00Z`) + 864e5).toISOString().slice(0, 10)) if (home.has(d)) return true; return false; };
     links.forEach((x) => {
-      L.push(`- ${x.a} ir ${x.b}: ${(lt ? TOPIC_LT : TOPIC_EN)[x.topic]}, ${formatRange(clipY(x.start, year), clipY(x.end, year), lang)}${x.child ? (lt ? ' (su vaiku – tik bendras laikas, energija, dėmesys)' : ' (with a child – only time together)') : ''}`);
+      const label = x.topic === 'travel' && touchesHome(x) ? (lt ? HOME_LT : HOME_EN) : (lt ? TOPIC_LT : TOPIC_EN)[x.topic];
+      L.push(`- ${x.a} ir ${x.b}: ${label}, ${formatRange(clipY(x.start, year), clipY(x.end, year), lang)}${x.child ? (lt ? ' (su vaiku – tik bendras laikas, energija, dėmesys)' : ' (with a child – only time together)') : ''}`);
       dates.add(clipY(x.start, year)); dates.add(clipY(x.end, year));
     });
   }
@@ -541,6 +592,7 @@ export function checkOutput(job, data) {
       }
     }
     if (c.lang === 'lt') for (const t of nameTypos(all, c.memberNames)) err('name_typo', 'possible misspelled name', t);
+    v.push(...holidayTrips(collectText(prose), { lang: c.lang }));
     const w = wordCount(prose);
     if (w < 800 || w > 1500) warn('length', `${w} words (target 1000–1300)`);
     // no other people
@@ -559,6 +611,7 @@ export function checkOutput(job, data) {
   if (job.kind === 'family_month') {
     if (c.lang === 'lt') for (const t of nameTypos(collectText(data), c.memberNames)) err('name_typo', 'possible misspelled name', t);
     if (c.earlier?.length) v.push(...monthRepetition(data?.text || '', c.earlier, { names: c.memberNames, lang: c.lang }));
+    v.push(...holidayTrips(data?.text || '', { lang: c.lang }));
     v.push(...checkStyle(data?.text || '', { lang: c.lang }));
     if (c.lang === 'lt') v.push(...checkGrammarLT(data?.text || '', { names: c.memberNames }));
     const w = wordCount(data?.text);
