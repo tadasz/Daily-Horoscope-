@@ -14,6 +14,7 @@ import adminRouter from './routes/admin.js';
 import feedbackRouter from './routes/feedback.js';
 import checkoutRouter from './routes/checkout.js';
 import creemWebhookRouter from './routes/creem-webhook.js';
+import { yearlyRouter, yearlyAdminRouter, resumeYearlyOrders } from './routes/yearly.js';
 import { setupDailyCron } from './cron/dailyHoroscope.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -37,7 +38,9 @@ app.get('/lt', (req, res) => res.redirect('/?lang=lt'));
 app.post('/subscribe', subscribeRoute);
 app.post('/webhook/email', webhookRoute);
 app.use('/webhook', webhookRouter);
+app.use('/admin/yearly', yearlyAdminRouter);
 app.use('/admin', adminRouter);
+app.use('/api/yearly', yearlyRouter);
 app.use('/api/feedback', feedbackRouter);
 app.use('/checkout', checkoutRouter);
 app.use('/webhook/creem', creemWebhookRouter);
@@ -50,6 +53,9 @@ app.get('/api/settings/:token/memories', listMemoriesRoute);
 app.delete('/api/settings/:token/memories', deleteAllMemoriesRoute);
 app.delete('/api/settings/:token/memories/:id', deleteMemoryRoute);
 app.get('/api/welcome-status/:token', welcomeStatusRoute);
+
+// 2027 yearly signup page
+app.get('/2027', (req, res) => res.sendFile('2027.html', { root: path.resolve(__dirname, '../landing/lt') }));
 
 // Quiz
 app.get('/quiz', (req, res) => {
@@ -98,4 +104,5 @@ app.get('/health', async (req, res) => {
 app.listen(config.port, () => {
   console.log(`🔮 Horoscope API running on port ${config.port}`);
   setupDailyCron();
+  resumeYearlyOrders();
 });

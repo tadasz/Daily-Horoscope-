@@ -73,7 +73,7 @@ of your sister's wedding — want to talk it through?").
 
 ## Memory — how it works
 
-- **Table:** `user_memories` (`api/migrations/002_user_memories.sql`) — content, category, importance 1–5,
+- **Table:** `user_memories` (`api/migrations/004_user_memories.sql`) — content, category, importance 1–5,
   optional `event_date`, source, status (`active` / `superseded` / `archived`).
 - **Write path:** premium reply → `webhook.js` loads memories with refs (`[m1] …`) → `generateFollowup`
   returns `{ followup, memories[] }` → `planMemoryChanges` validates → `saveMemories` inserts and marks

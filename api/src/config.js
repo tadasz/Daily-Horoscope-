@@ -16,7 +16,7 @@ export default {
   },
 
   // Anthropic Claude
-  anthropicApiKey: process.env.ANTHROPIC_API_KEY || '',
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY || process.env.APIKEY || '',
 
   // Creem (EU billing)
   creem: {

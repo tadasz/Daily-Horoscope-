@@ -1,6 +1,6 @@
--- Bring the schema in line with what the code uses.
--- These columns/tables were added to production by hand and never committed,
--- so a fresh database (e.g. after `docker compose down -v`) was missing them.
+-- Tables the code uses that no migration created (email_events, feedback), plus moving
+-- legacy subscription='premium' users onto users.premium. The users columns repeat
+-- 002_add_missing_columns.sql and are no-ops after it.
 -- Idempotent: safe on both a fresh and an existing database.
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS language              TEXT DEFAULT 'en';

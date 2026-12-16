@@ -1,0 +1,99 @@
+{
+ "group": "seima4",
+ "kind": "family",
+ "order_status": "sent",
+ "result": {
+  "status": "sent",
+  "held": 0,
+  "total": 12,
+  "usage": {
+   "input_tokens": 143194,
+   "output_tokens": 29909,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0
+  }
+ },
+ "seconds": 329,
+ "usd": 1.171,
+ "costs": [
+  {
+   "key": "family_month:order-seima4:1:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.072052
+  },
+  {
+   "key": "family_month:order-seima4:2:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.093508
+  },
+  {
+   "key": "family_month:order-seima4:3:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.090876
+  },
+  {
+   "key": "family_month:order-seima4:4:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.090024
+  },
+  {
+   "key": "family_month:order-seima4:5:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.096032
+  },
+  {
+   "key": "family_month:order-seima4:6:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.096084
+  },
+  {
+   "key": "family_month:order-seima4:7:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.100496
+  },
+  {
+   "key": "family_month:order-seima4:8:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.0992
+  },
+  {
+   "key": "family_month:order-seima4:9:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.10372
+  },
+  {
+   "key": "family_month:order-seima4:10:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.10896
+  },
+  {
+   "key": "family_month:order-seima4:11:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.112848
+  },
+  {
+   "key": "family_month:order-seima4:12:lt",
+   "status": "sent",
+   "attempts": 1,
+   "usd": 0.107156
+  }
+ ],
+ "errors": [],
+ "warnings_by_rule": {
+  "banned_topic": 1,
+  "month_repetition": 1
+ },
+ "month_overlaps": 5,
+ "emails": 1
+}

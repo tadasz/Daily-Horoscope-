@@ -3,7 +3,19 @@
  * Generates a rich, personalized birth chart reading on signup.
  * Style: Chani Nicholas warmth + Susan Miller depth + raw astro data
  */
-import { MODELS, generateText, parseLenientJSON } from './llm.js';
+import { generateJSON } from '../llm.js';
+
+const WELCOME_SCHEMA = {
+  type: 'object',
+  properties: {
+    subject: { type: 'string' },
+    preheader: { type: 'string' },
+    reading: { type: 'string' },
+    technical_section: { type: 'string' },
+  },
+  required: ['subject', 'preheader', 'reading', 'technical_section'],
+  additionalProperties: false,
+};
 
 // Style voice definitions for welcome emails
 const WELCOME_STYLE_VOICES = {
@@ -285,40 +297,33 @@ export async function generateWelcomeReading(user, natalChart, currentSky) {
   const userStyle = user.quiz_style || 'casual';
   const systemPrompt = getWelcomeSystemPrompt(userStyle, user.language === 'lt');
 
-  let text = await generateText({
-    model: user.language === 'lt' ? MODELS.best : MODELS.fast,
+  const isLithuanian = user.language === 'lt';
+  const { data: result } = await generateJSON({
+    role: isLithuanian ? 'lt_writer' : 'en_writer',
     system: systemPrompt,
-    prompt: chartData,
-    effort: 'medium', // the welcome reading is the first impression — worth a bit more thought
+    user: chartData,
+    schema: WELCOME_SCHEMA,
+    effort: 'medium',
   });
 
-  // Lithuanian grammar review pass
-  if (user.language === 'lt') {
+  // Lithuanian grammar review pass (lt_editor role)
+  if (isLithuanian) {
     try {
-      text = await generateText({
-        model: MODELS.balanced,
-        system: `Esi lietuvių kalbos redaktorius. Patikrink ir ištaisyk gramatikos, linksnių, šauksmininko, prielinksnių klaidas. Grąžink VISĄ tekstą su pataisymais. Nekeisk stiliaus, turinio ar struktūros — tik kalbos klaidas. Grąžink TIK pataisytą tekstą, be komentarų.`,
-        prompt: text,
+      const { data: reviewed } = await generateJSON({
+        role: 'lt_editor',
+        system: `Esi lietuvių kalbos redaktorius. Gausi JSON objektą su laukais „subject“, „preheader“, „reading“ ir „technical_section“. Kiekviename lauke patikrink ir ištaisyk gramatikos, linksnių, šauksmininko ir prielinksnių klaidas, nenatūralias frazes perrašyk natūraliai lietuviškai. Nekeisk turinio, struktūros, Markdown žymėjimo ir faktų (datų, skaičių, planetų). Grąžink tą patį JSON objektą su pataisytu VISU kiekvieno lauko tekstu — be komentarų ir be papildomų laukų.`,
+        user: JSON.stringify(result),
+        schema: WELCOME_SCHEMA,
+        effort: 'low',
       });
+      for (const key of ['subject', 'preheader', 'reading', 'technical_section']) {
+        if (reviewed[key]) result[key] = reviewed[key];
+      }
       console.log('✅ Lithuanian welcome grammar review passed');
     } catch (e) {
       console.error('⚠️ Lithuanian grammar review failed (using original):', e.message);
     }
   }
-  
-  try {
-    return parseLenientJSON(text);
-  } catch (e) {
-    // Last resort: try to extract fields manually
-    console.error('JSON parse failed, attempting manual extraction');
-    const subjectMatch = text.match(/"subject"\s*:\s*"([^"]+)"/);
-    const readingMatch = text.match(/"reading"\s*:\s*"([\s\S]*?)(?:"\s*,\s*"technical|"\s*})/);
-    const techMatch = text.match(/"technical_section"\s*:\s*"([\s\S]*?)"\s*}/);
-    
-    return {
-      subject: subjectMatch?.[1] || `☽ ${chartData.split('\n')[0].replace('Name: ', '')}, your cosmic blueprint`,
-      reading: (readingMatch?.[1] || text).replace(/\\n/g, '\n'),
-      technical_section: (techMatch?.[1] || '').replace(/\\n/g, '\n'),
-    };
-  }
+
+  return result;
 }

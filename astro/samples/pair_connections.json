@@ -1,0 +1,669 @@
+{
+  "status": "ok",
+  "year": 2027,
+  "birth_time_known": {
+    "a": true,
+    "b": false
+  },
+  "tz": "Europe/Vilnius",
+  "synastry": [
+    {
+      "a_point": "Mercury",
+      "b_point": "Mars",
+      "aspect": "opposition",
+      "orb": 0.22,
+      "topic": "conflict",
+      "strength": 10,
+      "tag": "a_mercury_opposition_b_mars"
+    },
+    {
+      "a_point": "Mars",
+      "b_point": "Mars",
+      "aspect": "opposition",
+      "orb": 0.51,
+      "topic": "conflict",
+      "strength": 10,
+      "tag": "a_mars_opposition_b_mars"
+    },
+    {
+      "a_point": "Moon",
+      "b_point": "Mercury",
+      "aspect": "trine",
+      "orb": 0.59,
+      "topic": "support",
+      "strength": 7.6,
+      "tag": "a_moon_trine_b_mercury"
+    },
+    {
+      "a_point": "Mercury",
+      "b_point": "Jupiter",
+      "aspect": "conjunction",
+      "orb": 2.14,
+      "topic": "travel",
+      "strength": 6.9,
+      "tag": "a_mercury_conjunction_b_jupiter"
+    },
+    {
+      "a_point": "Moon",
+      "b_point": "Saturn",
+      "aspect": "trine",
+      "orb": 0.39,
+      "topic": "support",
+      "strength": 6.5,
+      "tag": "a_moon_trine_b_saturn"
+    },
+    {
+      "a_point": "Mars",
+      "b_point": "Jupiter",
+      "aspect": "conjunction",
+      "orb": 2.43,
+      "topic": "travel",
+      "strength": 6.5,
+      "tag": "a_mars_conjunction_b_jupiter"
+    },
+    {
+      "a_point": "Jupiter",
+      "b_point": "Sun",
+      "aspect": "conjunction",
+      "orb": 2.47,
+      "topic": "travel",
+      "strength": 6.5,
+      "tag": "a_jupiter_conjunction_b_sun"
+    },
+    {
+      "a_point": "Moon",
+      "b_point": "Venus",
+      "aspect": "trine",
+      "orb": 1.55,
+      "topic": "harmony",
+      "strength": 6.2,
+      "tag": "a_moon_trine_b_venus"
+    },
+    {
+      "a_point": "Saturn",
+      "b_point": "Venus",
+      "aspect": "sextile",
+      "orb": 1.28,
+      "topic": "money",
+      "strength": 3.7,
+      "tag": "a_saturn_sextile_b_venus"
+    },
+    {
+      "a_point": "Saturn",
+      "b_point": "Mercury",
+      "aspect": "sextile",
+      "orb": 3.42,
+      "topic": "work",
+      "strength": 1.6,
+      "tag": "a_saturn_sextile_b_mercury"
+    }
+  ],
+  "topic_totals": {
+    "conflict": 20,
+    "support": 14.1,
+    "travel": 19.9,
+    "harmony": 6.2,
+    "money": 3.7,
+    "work": 1.6
+  },
+  "events": [
+    {
+      "topic": "support",
+      "start": "2027-01-08",
+      "end": "2027-01-10",
+      "exact": [
+        "2027-01-09"
+      ],
+      "strength": 4.6,
+      "reason": "transit_sun_conjunction_b_mercury",
+      "synastry": "a_moon_trine_b_mercury",
+      "transit_planet": "Sun",
+      "activated_person": "b",
+      "activated_point": "Mercury"
+    },
+    {
+      "topic": "support",
+      "start": "2027-01-09",
+      "end": "2027-01-10",
+      "exact": [
+        "2027-01-10"
+      ],
+      "strength": 3.9,
+      "reason": "transit_sun_conjunction_b_saturn",
+      "synastry": "a_moon_trine_b_saturn",
+      "transit_planet": "Sun",
+      "activated_person": "b",
+      "activated_point": "Saturn"
+    },
+    {
+      "topic": "harmony",
+      "start": "2027-01-10",
+      "end": "2027-01-12",
+      "exact": [
+        "2027-01-11"
+      ],
+      "strength": 3.7,
+      "reason": "transit_sun_conjunction_b_venus",
+      "synastry": "a_moon_trine_b_venus",
+      "transit_planet": "Sun",
+      "activated_person": "b",
+      "activated_point": "Venus"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-02-02",
+      "end": "2027-02-04",
+      "exact": [
+        "2027-02-03"
+      ],
+      "strength": 3.9,
+      "reason": "transit_sun_conjunction_b_sun",
+      "synastry": "a_jupiter_conjunction_b_sun",
+      "transit_planet": "Sun",
+      "activated_person": "b",
+      "activated_point": "Sun"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-02-04",
+      "end": "2027-02-06",
+      "exact": [
+        "2027-02-05"
+      ],
+      "strength": 3.9,
+      "reason": "transit_sun_conjunction_a_jupiter",
+      "synastry": "a_jupiter_conjunction_b_sun",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Jupiter"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-03-10",
+      "end": "2027-05-17",
+      "exact": [],
+      "strength": 5.2,
+      "reason": "transit_jupiter_opposition_a_jupiter",
+      "synastry": "a_jupiter_conjunction_b_sun",
+      "transit_planet": "Jupiter",
+      "activated_person": "a",
+      "activated_point": "Jupiter"
+    },
+    {
+      "topic": "support",
+      "start": "2027-05-09",
+      "end": "2027-05-11",
+      "exact": [
+        "2027-05-10"
+      ],
+      "strength": 4.6,
+      "reason": "transit_sun_conjunction_a_moon",
+      "synastry": "a_moon_trine_b_mercury",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Moon"
+    },
+    {
+      "topic": "support",
+      "start": "2027-05-09",
+      "end": "2027-05-11",
+      "exact": [
+        "2027-05-10"
+      ],
+      "strength": 3.9,
+      "reason": "transit_sun_conjunction_a_moon",
+      "synastry": "a_moon_trine_b_saturn",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Moon"
+    },
+    {
+      "topic": "harmony",
+      "start": "2027-05-09",
+      "end": "2027-05-11",
+      "exact": [
+        "2027-05-10"
+      ],
+      "strength": 3.7,
+      "reason": "transit_sun_conjunction_a_moon",
+      "synastry": "a_moon_trine_b_venus",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Moon"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-06-22",
+      "end": "2027-06-24",
+      "exact": [
+        "2027-06-23"
+      ],
+      "strength": 4.1,
+      "reason": "transit_sun_conjunction_b_jupiter",
+      "synastry": "a_mercury_conjunction_b_jupiter",
+      "transit_planet": "Sun",
+      "activated_person": "b",
+      "activated_point": "Jupiter"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-06-22",
+      "end": "2027-06-24",
+      "exact": [
+        "2027-06-23"
+      ],
+      "strength": 3.9,
+      "reason": "transit_sun_conjunction_b_jupiter",
+      "synastry": "a_mars_conjunction_b_jupiter",
+      "transit_planet": "Sun",
+      "activated_person": "b",
+      "activated_point": "Jupiter"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-06-24",
+      "end": "2027-06-26",
+      "exact": [
+        "2027-06-25"
+      ],
+      "strength": 6.0,
+      "reason": "transit_sun_conjunction_a_mercury",
+      "synastry": "a_mercury_opposition_b_mars",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Mercury"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-06-24",
+      "end": "2027-06-26",
+      "exact": [
+        "2027-06-25"
+      ],
+      "strength": 6.0,
+      "reason": "transit_sun_conjunction_a_mars",
+      "synastry": "a_mars_opposition_b_mars",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Mars"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-06-24",
+      "end": "2027-06-26",
+      "exact": [
+        "2027-06-25"
+      ],
+      "strength": 4.8,
+      "reason": "transit_sun_opposition_b_mars",
+      "synastry": "a_mercury_opposition_b_mars",
+      "transit_planet": "Sun",
+      "activated_person": "b",
+      "activated_point": "Mars"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-06-24",
+      "end": "2027-06-26",
+      "exact": [
+        "2027-06-25"
+      ],
+      "strength": 4.8,
+      "reason": "transit_sun_opposition_b_mars",
+      "synastry": "a_mars_opposition_b_mars",
+      "transit_planet": "Sun",
+      "activated_person": "b",
+      "activated_point": "Mars"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-06-24",
+      "end": "2027-06-26",
+      "exact": [
+        "2027-06-25"
+      ],
+      "strength": 4.1,
+      "reason": "transit_sun_conjunction_a_mercury",
+      "synastry": "a_mercury_conjunction_b_jupiter",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Mercury"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-06-24",
+      "end": "2027-06-26",
+      "exact": [
+        "2027-06-25"
+      ],
+      "strength": 3.9,
+      "reason": "transit_sun_conjunction_a_mars",
+      "synastry": "a_mars_conjunction_b_jupiter",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Mars"
+    },
+    {
+      "topic": "support",
+      "start": "2027-07-10",
+      "end": "2027-07-12",
+      "exact": [
+        "2027-07-11"
+      ],
+      "strength": 3.6,
+      "reason": "transit_sun_opposition_b_mercury",
+      "synastry": "a_moon_trine_b_mercury",
+      "transit_planet": "Sun",
+      "activated_person": "b",
+      "activated_point": "Mercury"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-09-29",
+      "end": "2027-10-03",
+      "exact": [
+        "2027-10-01"
+      ],
+      "strength": 4.9,
+      "reason": "transit_mars_opposition_a_moon",
+      "synastry": "a_moon_trine_b_mercury",
+      "transit_planet": "Mars",
+      "activated_person": "a",
+      "activated_point": "Moon"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-09-29",
+      "end": "2027-10-03",
+      "exact": [
+        "2027-10-01"
+      ],
+      "strength": 4.2,
+      "reason": "transit_mars_opposition_a_moon",
+      "synastry": "a_moon_trine_b_saturn",
+      "transit_planet": "Mars",
+      "activated_person": "a",
+      "activated_point": "Moon"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-09-29",
+      "end": "2027-10-03",
+      "exact": [
+        "2027-10-01"
+      ],
+      "strength": 4.0,
+      "reason": "transit_mars_opposition_a_moon",
+      "synastry": "a_moon_trine_b_venus",
+      "transit_planet": "Mars",
+      "activated_person": "a",
+      "activated_point": "Moon"
+    },
+    {
+      "topic": "support",
+      "start": "2027-11-11",
+      "end": "2027-11-13",
+      "exact": [
+        "2027-11-12"
+      ],
+      "strength": 3.6,
+      "reason": "transit_sun_opposition_a_moon",
+      "synastry": "a_moon_trine_b_mercury",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Moon"
+    },
+    {
+      "topic": "support",
+      "start": "2027-11-11",
+      "end": "2027-11-13",
+      "exact": [
+        "2027-11-12"
+      ],
+      "strength": 3.1,
+      "reason": "transit_sun_opposition_a_moon",
+      "synastry": "a_moon_trine_b_saturn",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Moon"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-11-25",
+      "end": "2027-11-29",
+      "exact": [
+        "2027-11-27"
+      ],
+      "strength": 4.4,
+      "reason": "transit_mars_opposition_b_jupiter",
+      "synastry": "a_mercury_conjunction_b_jupiter",
+      "transit_planet": "Mars",
+      "activated_person": "b",
+      "activated_point": "Jupiter"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-11-25",
+      "end": "2027-11-29",
+      "exact": [
+        "2027-11-27"
+      ],
+      "strength": 4.2,
+      "reason": "transit_mars_opposition_b_jupiter",
+      "synastry": "a_mars_conjunction_b_jupiter",
+      "transit_planet": "Mars",
+      "activated_person": "b",
+      "activated_point": "Jupiter"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-11-28",
+      "end": "2027-12-02",
+      "exact": [
+        "2027-11-30"
+      ],
+      "strength": 8.0,
+      "reason": "transit_mars_conjunction_b_mars",
+      "synastry": "a_mercury_opposition_b_mars",
+      "transit_planet": "Mars",
+      "activated_person": "b",
+      "activated_point": "Mars"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-11-28",
+      "end": "2027-12-02",
+      "exact": [
+        "2027-11-30"
+      ],
+      "strength": 8.0,
+      "reason": "transit_mars_conjunction_b_mars",
+      "synastry": "a_mars_opposition_b_mars",
+      "transit_planet": "Mars",
+      "activated_person": "b",
+      "activated_point": "Mars"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-11-28",
+      "end": "2027-12-02",
+      "exact": [
+        "2027-11-30"
+      ],
+      "strength": 6.4,
+      "reason": "transit_mars_opposition_a_mercury",
+      "synastry": "a_mercury_opposition_b_mars",
+      "transit_planet": "Mars",
+      "activated_person": "a",
+      "activated_point": "Mercury"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-11-28",
+      "end": "2027-12-03",
+      "exact": [
+        "2027-12-01"
+      ],
+      "strength": 6.4,
+      "reason": "transit_mars_opposition_a_mars",
+      "synastry": "a_mars_opposition_b_mars",
+      "transit_planet": "Mars",
+      "activated_person": "a",
+      "activated_point": "Mars"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-11-28",
+      "end": "2027-12-02",
+      "exact": [
+        "2027-11-30"
+      ],
+      "strength": 4.4,
+      "reason": "transit_mars_opposition_a_mercury",
+      "synastry": "a_mercury_conjunction_b_jupiter",
+      "transit_planet": "Mars",
+      "activated_person": "a",
+      "activated_point": "Mercury"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-11-28",
+      "end": "2027-12-03",
+      "exact": [
+        "2027-12-01"
+      ],
+      "strength": 4.2,
+      "reason": "transit_mars_opposition_a_mars",
+      "synastry": "a_mars_conjunction_b_jupiter",
+      "transit_planet": "Mars",
+      "activated_person": "a",
+      "activated_point": "Mars"
+    },
+    {
+      "topic": "support",
+      "start": "2027-12-18",
+      "end": "2027-12-23",
+      "exact": [
+        "2027-12-21"
+      ],
+      "strength": 6.1,
+      "reason": "transit_mars_conjunction_b_mercury",
+      "synastry": "a_moon_trine_b_mercury",
+      "transit_planet": "Mars",
+      "activated_person": "b",
+      "activated_point": "Mercury"
+    },
+    {
+      "topic": "support",
+      "start": "2027-12-19",
+      "end": "2027-12-23",
+      "exact": [
+        "2027-12-21"
+      ],
+      "strength": 5.2,
+      "reason": "transit_mars_conjunction_b_saturn",
+      "synastry": "a_moon_trine_b_saturn",
+      "transit_planet": "Mars",
+      "activated_person": "b",
+      "activated_point": "Saturn"
+    },
+    {
+      "topic": "harmony",
+      "start": "2027-12-21",
+      "end": "2027-12-25",
+      "exact": [
+        "2027-12-23"
+      ],
+      "strength": 5.0,
+      "reason": "transit_mars_conjunction_b_venus",
+      "synastry": "a_moon_trine_b_venus",
+      "transit_planet": "Mars",
+      "activated_person": "b",
+      "activated_point": "Venus"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-12-22",
+      "end": "2027-12-24",
+      "exact": [
+        "2027-12-23"
+      ],
+      "strength": 3.3,
+      "reason": "transit_sun_opposition_b_jupiter",
+      "synastry": "a_mercury_conjunction_b_jupiter",
+      "transit_planet": "Sun",
+      "activated_person": "b",
+      "activated_point": "Jupiter"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-12-24",
+      "end": "2027-12-26",
+      "exact": [
+        "2027-12-25"
+      ],
+      "strength": 6.0,
+      "reason": "transit_sun_conjunction_b_mars",
+      "synastry": "a_mercury_opposition_b_mars",
+      "transit_planet": "Sun",
+      "activated_person": "b",
+      "activated_point": "Mars"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-12-24",
+      "end": "2027-12-26",
+      "exact": [
+        "2027-12-25"
+      ],
+      "strength": 6.0,
+      "reason": "transit_sun_conjunction_b_mars",
+      "synastry": "a_mars_opposition_b_mars",
+      "transit_planet": "Sun",
+      "activated_person": "b",
+      "activated_point": "Mars"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-12-24",
+      "end": "2027-12-26",
+      "exact": [
+        "2027-12-25"
+      ],
+      "strength": 4.8,
+      "reason": "transit_sun_opposition_a_mercury",
+      "synastry": "a_mercury_opposition_b_mars",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Mercury"
+    },
+    {
+      "topic": "travel",
+      "start": "2027-12-24",
+      "end": "2027-12-26",
+      "exact": [
+        "2027-12-25"
+      ],
+      "strength": 3.3,
+      "reason": "transit_sun_opposition_a_mercury",
+      "synastry": "a_mercury_conjunction_b_jupiter",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Mercury"
+    },
+    {
+      "topic": "conflict",
+      "start": "2027-12-25",
+      "end": "2027-12-26",
+      "exact": [
+        "2027-12-26"
+      ],
+      "strength": 4.8,
+      "reason": "transit_sun_opposition_a_mars",
+      "synastry": "a_mars_opposition_b_mars",
+      "transit_planet": "Sun",
+      "activated_person": "a",
+      "activated_point": "Mars"
+    }
+  ]
+}

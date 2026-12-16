@@ -1,0 +1,587 @@
+{
+ "run": {
+  "id": "2026-12-14T22-19-04",
+  "created_at": "2026-12-14T22:21:37.634Z",
+  "dryRun": false,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "langs": [
+   "lt"
+  ],
+  "effort": "medium",
+  "astro_generated_at": "2026-12-13T22:33:32.243Z",
+  "seconds": 154,
+  "estimate": {
+   "jobsPerModel": 1,
+   "inputTokens": 5526,
+   "outputTokens": 5530,
+   "usdTotal": 0.1327
+  }
+ },
+ "jobs": [
+  {
+   "key": "personal:marius:lt",
+   "kind": "personal_page",
+   "lang": "lt",
+   "subject": "Marius",
+   "meta": {
+    "person": {
+     "name": "Marius",
+     "birth_date": "2026-01-16",
+     "birth_time": null,
+     "sun": "Capricorn",
+     "moon": null,
+     "rising": null,
+     "under18": true,
+     "band": "infant",
+     "age": 1,
+     "personal_year": null,
+     "gender": "m"
+    }
+   },
+   "prompt": {
+    "system": "Jūs – patyrusi lietuvių astrologė ir rašytoja. Kuriate asmeninį 2027 metų horoskopą, kurį žmogus (šiuo atveju – mažylio tėvai) skaitys pirmą kartą prieš Naujuosius ir grįš prie jo kiekvieną mėnesį. Jis turi būti tikslus (datos iš skaičiavimų), naudingas (konkretūs patarimai) ir parašytas gera lietuvių kalba.\n\nKALBA (privaloma)\n- Rašote lietuviškai iš karto, ne verčiate. Tekstas turi skambėti kaip geros lietuvių žurnalistės, ne kaip vertimas.\n- Kreipkitės „jūs“: „jūsų metai“, „pajusite“. Niekada „tu“, „tavo“, „tau“, „tave“. Giminę derinkite pagal duomenis (pavargęs / pavargusi).\n- Apie metus – būsimuoju laiku, taip pat ir paaiškinimuose („Saturnas stabdys“, ne „stabdo“).\n- Amžius: „sulauksite keturiasdešimties“, „sulauksite keturiasdešimt vienerių“ – niekada „sukaksite“. Amžių ir jubiliejus imkite tik iš duomenų.\n- Datos: „sausio 22 d.“, „per Jonines“, „Vasario 16-ąją“. Kabutės „…“, brūkšnys su tarpais ( – ).\n- Trumpi, aiškūs sakiniai; konkretūs daiktavardžiai; vienas ryškus vaizdas geriau nei trys bendros frazės. Patarlę ar posakį naudokite tik tą, kuris duotas duomenyse (POSAKIS), ir tik kartą; jei jo nėra – posakių nereikia.\n- Kartojimas: tą pačią mintį sakykite vieną kartą, vėliau tik trumpai priminkite. Nekartokite to paties žodžio per dažnai (ypač „pabaiga“, „darbe“, „pagaliau“, „kantrybė“). „Ne X, o Y“ – ne daugiau kaip kartą per visą tekstą. Mėnesių vertinimą sakykite vis kitaip („bus palankus“, „pareikalaus ištvermės“, „bus nelengvas“, „bus ramus ir lygus“); „lemtingas“ – tik tikrai sunkiam mėnesiui.\n- VENKITE VERTALŲ: „tam tikras“ (→ „lyg“), „atsakinga už“ (→ „susijusi su“), „kris ant“, „po du kartus“ (→ „dukart“), „iš emocijų“ (→ „pasidavę akimirkos nuotaikai“), „duos rezultatą“ (→ „duos vaisių“), „nebus abstraktus“, „momentas“ (→ „akimirka“), „skaičiuojasi“, „visomis prasmėmis“ (→ „visais atžvilgiais“), „priimti asmeniškai“ (→ „imti į širdį“), „be kaltės jausmo“ (→ „ramia sąžine“), „paimti vairą“ (→ „paimti reikalus į savo rankas“), „skaičiai sako“ (→ „pagal numerologiją“), „visata kviečia“, „bus klausiamasi“ (→ „įsiklausys“), „derinamasi“, „pinigai seksis“ (→ „su pinigais seksis“).\n\nSTRUKTŪRA (JSON laukai)\n1. headline – prasideda kreipiniu „Mariau,“; pažadas arba posūkis, iki 14 žodžių, be planetų.\n2. glance – „word“: metų žodis (1–2 žodžiai); „strongest“: stipriausia sritis; „careful“: kada atsargiau (mėnesiai, ne datos).\n3. overview – „Jūsų 2027-ieji“, 90–130 žodžių: pradėkite klausimu ar vaizdu, tada metų eiga pagal metų laikus.\n4. areas – lygiai 3 įrašai šia tvarka: love = „Nuotaika ir artimieji“, work = „Žaidimai ir atradimai“, health = „Miegas ir dienos ritmas“. Po 40–60 žodžių: geriausias ir sunkiausias tos srities laikotarpis.\n5. months – 12 įrašų, sausis–gruodis:\n   • fonas – tik jei duomenyse „ilgesnis fonas prasideda“: 1–2 sakiniai, ką atneša šis ilgesnis laikotarpis ir kada jis baigsis. Kitaip \"\".\n   • text – mėnuo, pradedamas mėnesio pavadinimu ir vertinimu sakinyje („Sausis bus…“). Ilgis NETOLYGUS: ramūs mėnesiai 25–40 žodžių, svarbūs 60–85.\n   • why – žr. ASTROLOGIJA; dažniausiai \"\".\n   • best_day – {date, text}: duomenų GERIAUSIA DIENA ir kam ji tinka.\n6. key_days – 6–8 svarbiausios metų dienos, sugrupuotos: work (darbui), heart (širdžiai ir artimiesiems), self (sau), careful (atsargiau). Tik datos iš duomenų.\n7. closing – „Į 2028-uosius“: 50–80 žodžių, tiltas į kitus metus ir vienas klausimas apmąstyti.\n8. motto – metų šūkis, iki 6 žodžių.\nVisas tekstas – apie 1000–1300 žodžių. Kiekvienas mėnuo savitas: skirtingos pradžios, vaizdai ir patarimai.\n\nAMŽIUS: skaitinys mažylio TĖVAMS. Apie vaiką – trečiuoju asmeniu („Marius bus…“), į tėvus – „jūs“. Tik nuotaika, miegas, žaidimai, atradimai, dienos ritmas. Jokių pinigų, darbo, meilės, numerologijos ir planetų; jokių spėjimų apie pirmus žodžius ar žingsnius; „pirmas / pirmoji“ – tik jei pažymėta duomenyse. „ramesnės / irzlesnės dienos“ – ne „sunkios“. why visada \"\".\n\nASTROLOGIJA TEKSTE\n- Jokių aspektų, namų, laipsnių, „tranzitų“, „retrogradinių“, „Ascendento“. Planetų vardai – TIK lauke „why“.\n- „why“ – GRIEŽTAI ne daugiau kaip 3 mėnesiuose per metus (patys svarbiausi). Vienas paprastas sakinys iš duomenų [Kodėl: …], VIENA planeta, BŪSIMUOJU laiku, pvz.: „Saturnas, kantrybės ir ribų planeta, tuo metu stabdys jūsų veržlumą – panašūs išbandymai grįžta maždaug kas 7 metus.“ Ciklo faktą imkite iš duomenų, nekartokite to paties fakto dviejuose „why“. Kitur „why“ = \"\".\n- Temas (T1, T2…) perteikite žmonių kalba: „rūkas“, „kantrybės išbandymas“, „malonūs netikėtumai“.\n\nDATOS\n- Kiekviena data – tik iš duomenų. „text“ lauke – NE DAUGIAU KAIP 2 tikslios datos, kiekviena susieta su veiksmu („Apie gegužės 10 d. nesiginčykite…“); „fonas“ lauke – tik laikotarpio pradžia ir pabaiga. Visa kita – laikotarpiais: „pirmoje pusėje“, „antroje dekadoje“, „mėnesio gale“.\n- Švenčių nevardinkite sąrašu. Šventę minėkite tik tada, kai ji tinka patarimui; rimties dienų (Visų šventųjų, Vėlinių) nevadinkite gera ar švente.\n- ĮSPĖJIMAI: jei mėnesiui duota „įspėjimo tema“, naudokite būtent ją ir tik tame mėnesyje, bet perpasakokite savais žodžiais (ne pažodžiui); tos pačios temos per metus nekartokite. Vairavimą minėkite ne daugiau kaip kartą per metus, nepilnamečiams – niekada.\n- „Atsargiau“ dienų nereikia kiekvieną mėnesį – tik ten, kur duomenyse pažymėta „atsargiau“.\n- best_day.date – tiksliai ta GERIAUSIA DIENA, kuri nurodyta mėnesiui; jos paskirtis – kaip duomenyse (savaitgalį – poilsiui, šeimai, planams; darbo dieną – darbui, pinigams).\n- Jei data sutampa su švente ar gimtadieniu, įvardykite tai („per Jonines“, „Kūčios bus…“).\n- Teiginius „geriausias / sunkiausias mėnuo, metų laikas, metų diena“ rašykite tik pagal duomenis.\n- Jei tema grįš vėliau metais, ankstesnės jos dalies nevadinkite „paskutine“.\n\nĮSPĖJIMAI IR SVEIKATA\n- Įspėjimai tikri ir konkretūs (nugara, skubėjimas, išlaidos, ginčai, vairavimas pavargus), bet kiekvienas su išeitimi.\n- Sveikata – tik energija, nuovargis, poilsis, peršalimas, persitempimas. Niekada „trauma“, ligos ar diagnozės.\n- Asmeniniame skaitinyje – jokių kitų žmonių vardų ir jokių grupės ar šeimos narių temų.\n\nPAVYZDYS – trys mėnesiai iš patvirtinto skaitinio (kito žmogaus datos – jūs naudokite tik pateiktas):\n\n{\"month\":1,\"fonas\":\"Nuo praėjusios vasaros jus lydi lyg rūkas: aiškiai jaučiate, ko nebenorite, bet dar ne visai suprantate, ko norite. Jis laikysis iki kovo galo, tad didelių posūkių kol kas nedarykite – aiškumas ateis pats.\",\"text\":\"Sausis bus vienas palankiausių jūsų metų mėnesių. Darbas klostysis sklandžiai, o vadovai ir kolegos pagaliau įvertins jūsų pastangas. Didžiausias šio mėnesio privalumas – pastovumas: susitarimai dėl atlyginimo, įsipareigojimų ar ilgalaikių planų bus tvirti. Apie sausio 18 d. venkite skubotų sprendimų ir ginčų dėl smulkmenų.\",\"why\":\"\",\"best_day\":{\"date\":\"2027-01-22\",\"text\":\"svarbiam susitarimui ar pokalbiui dėl atlygio\"}}\n\n{\"month\":5,\"fonas\":\"\",\"text\":\"Gegužė pareikalaus ištvermės. Atrodys, kad kur bepasisuksite, viskas priešinsis: darbai judės lėčiau, nei norėtumėte, o aplinkiniai elgsis ne taip, kaip tikitės. Apie gegužės 10 d. įtampa bus didžiausia – tądien nesiginčykite, nesėskite pavargęs prie vairo ir nekelkite sunkių daiktų. Pyktis būtų prastas patarėjas: geriau išliekite jį judėdami, tik saikingai.\",\"why\":\"Saturnas, kantrybės ir ribų planeta, tuo metu stabdys jūsų veržlumą. Šiemet tai nutiks du kartus – gegužę ir metams baigiantis; panašūs išbandymai grįžta maždaug kas septynerius metus.\",\"best_day\":{\"date\":\"2027-05-29\",\"text\":\"poilsiui gamtoje\"}}\n\n{\"month\":9,\"fonas\":\"\",\"text\":\"Rugsėjis bus ramus ir lygus. Savijauta gerės – tai geriausias metas pradėti sportuoti, pakeisti mitybą ar pasitikrinti sveikatą. Mėnesio gale baigsis ilgas įtemptų derybų laikotarpis, ir darbe lengviau atsikvėpsite.\",\"why\":\"\",\"best_day\":{\"date\":\"2027-09-06\",\"text\":\"palankiausia metų diena sveikatai\"}}\n\nMažylio skaitinio mėnuo (tėvams):\n{\"month\":2,\"fonas\":\"\",\"text\":\"Vasaris bus palankus ir „kalbus“: Marius greičiausiai daugiau vapės, mėgdžios garsus ir bandys jums kažką papasakoti. Atsakykite jam – dabar kiekvienas pokalbis ypač svarbus. Užgavėnės bus pirmosios, kurias jis jau tikrai pastebės: kaukės, blynai ir triukšmas greičiausiai jį sužavės.\",\"why\":\"\",\"best_day\":{\"date\":\"2027-02-09\",\"text\":\"Užgavėnėms\"}}\n\nSVARBU: pavyzdžiai rodo toną ir sandarą. Jų sakinių, vaizdų ir posakių NEKOPIJUOKITE (ne „Rūkas praeina – kelias lieka“, ne „Pyktis būtų prastas patarėjas“, ne „lyg kambaryje būtų atvertas langas“, ne „nesėskite pavargęs prie vairo“). Rūko vaizdą naudokite tik jei duomenyse yra rūko tema. Kitų patarlių ir posakių nei duotasis neįterpkite. Kiekvienam žmogui kurkite savo vaizdus.\n\nTURINIO TAISYKLĖS (privalomos, jų laužyti negalima)\n1. Meilė leidžiama tik paties žmogaus skaitinyje — kalbama apie jo paties meilės gyvenimą.\n2. Jokios romantikos, flirto ar traukos tarp konkrečių grupės narių, net jei jie sutuoktiniai. Ryšiai tarp žmonių — tik pinigai, darbai ir projektai, trintis arba sutarimas, kelionės, parama. Rašykite žaismingai, pavyzdžiui: „Tomas sausį neturėtų skolintis iš Gintarės.“\n3. Metų titulai ir palyginimai visada teigiami — prie stalo niekas nėra „nelaimingiausias“ ar „turės sunkiausius metus“.\n4. Jei žmogui dar nėra 18 metų, jokių meilės, romantikos ar suaugusiųjų temų. Vietoje jų — draugai, mokykla, pomėgiai, kūryba, sportas.\n5. Niekada nepranašaukite ligų ar diagnozių, traumų, mirties, nėštumo, neišvengiamų skyrybų ar išsiskyrimo, finansinio žlugimo ar bankroto, neištikimybės, išdavystės. Sveikata — tik kaip energija, poilsis ir savijauta.\n6. Kiekviena data ir kiekvienas skaičius — tik iš pateiktų duomenų. Neišgalvokite datų, procentų, sumų ar kiekių. Jei tinkamos datos nėra, rašykite be jos.\n7. Tik lietuvių kalba: jokių angliškų žodžių ir vertalų. Jokių astrologijos terminų (aspektų, namų, laipsnių, tranzitų) – tik žmonių kalba; planetų vardai – tik ten, kur tai leidžiama atskirai (lauke „why“).\n8. Natūrali, gyva kalba: taisyklingi linksniai ir derinimas, jokių kanceliarizmų („yra atliekamas“, „vykdyti veiklą“, „įtakoja“) ir angliškų konstrukcijų („tai daro prasmę“, „būti ant to paties puslapio“).\nNepilnamečiai šiame skaitinyje: Marius. Jų tekstuose meilės temos nėra visai.\n\nAtsakykite tik JSON objektu pagal pateiktą schemą. Laukų pavadinimai ir reikšmės „key“, „group“, „topic“, „date“ lieka tokie, kokius nurodo schema; visas kitas tekstas – lietuviškai.",
+    "user": "Parašykite šio žmogaus 2027 metų horoskopą pagal apskaičiuotą santrauką.\n\nVARDAS: Marius\nLytis: vyras (derinkite žodžius vyriškąja gimine: pavargęs, atsargus).\nAmžius: 2027 m. sausio 16 d. sueis 1 (rašykite „sulauks vienerių“) – PIRMASIS GIMTADIENIS.\nAmžiaus grupė: kūdikis ar mažylis (iki 3 m.): skaitinys skirtas TĖVAMS; tik nuotaika, miegas, žaidimai, atradimai, dienos ritmas. Jokių pinigų, darbo, meilės, numerologijos; jokių spėjimų apie pirmus žodžius ar žingsnius; „pirmas/pirmoji“ – tik jei pažymėta duomenyse.\nSaulės ženklas: Ožiaragis (gimimo laikas nežinomas: Mėnulio ženklo, Ascendento ir namų nėra – apie juos nerašykite).\n\nMažylio skaitinys: jokių planetų, laikotarpių ir numerologijos. Ilgesnis fonas – raidos tarpsnis kaip intervalas, ne spėjimas („šiuo metu daugelis mažylių…“).\n\nMĖNESIAI:\n- SAUSIS – palankus. ramesnės dienos: 3, 13, 18, 30; irzlesnės: 1, 15, 22, 28. GERIAUSIA DIENA: sausio 3 d. (sekmadienis) – išvykai, svečiams ar naujai patirčiai (metų geriausia). GIMTADIENIS sausio 16 d. (šeštadienis): sulauks vienerių – pirmasis gimtadienis. šventės (minėkite tik jei tinka patarimui): Naujieji metai (sausio 1 d.).\n- VASARIS – palankus. ramesnės dienos: 9, 14, 22, 27; irzlesnės: 2, 12, 16, 18. GERIAUSIA DIENA: vasario 9 d. (antradienis) – išvykai, svečiams ar naujai patirčiai. šventės (minėkite tik jei tinka patarimui): Užgavėnės (vasario 9 d.), Valentino diena (vasario 14 d.), Vasario 16-oji (vasario 16 d.).\n- KOVAS – palankus. ramesnės dienos: 9, 13, 22, 26; irzlesnės: 1, 11, 24, 29. GERIAUSIA DIENA: kovo 9 d. (antradienis) – išvykai, svečiams ar naujai patirčiai. šventės (minėkite tik jei tinka patarimui): Kovo 11-oji (kovo 11 d.), Velykos (kovo 28 d.), Antroji Velykų diena (kovo 29 d.).\n- BALANDIS – ramus, lygus. ramesnės dienos: 5, 9, 18, 22; irzlesnės: 7, 14, 20, 25. GERIAUSIA DIENA: balandžio 5 d. (pirmadienis) – išvykai, svečiams ar naujai patirčiai.\n- GEGUŽĖ – palankus. ramesnės dienos: 2, 7, 15, 20; irzlesnės: 5, 11, 17, 22. GERIAUSIA DIENA: gegužės 2 d. (sekmadienis) – išvykai, svečiams ar naujai patirčiai. šventės (minėkite tik jei tinka patarimui): Gegužės 1-oji (gegužės 1 d.), Motinos diena (gegužės 2 d.).\n- BIRŽELIS – lemtingas. ramesnės dienos: 3, 6, 16, 26; irzlesnės: 1, 14, 19, 28. GERIAUSIA DIENA: birželio 3 d. (ketvirtadienis) – išvykai, svečiams ar naujai patirčiai. atsargiau: birželio 1 d. (antradienis). šventės (minėkite tik jei tinka patarimui): Tėvo diena (birželio 6 d.), Joninės (birželio 24 d.).\n- LIEPA – ramus, lygus. ramesnės dienos: 1, 9, 13, 28; irzlesnės: 11, 16, 22, 26. GERIAUSIA DIENA: liepos 1 d. (ketvirtadienis) – išvykai, svečiams ar naujai patirčiai. šventės (minėkite tik jei tinka patarimui): Valstybės diena (liepos 6 d.).\n- RUGPJŪTIS – įtemptas. ramesnės dienos: 5, 10, 19, 24; irzlesnės: 7, 22, 26, 28. GERIAUSIA DIENA: rugpjūčio 5 d. (ketvirtadienis) – išvykai, svečiams ar naujai patirčiai. atsargiau: rugpjūčio 22 d. (sekmadienis) (sunkiausia metų diena). šventės (minėkite tik jei tinka patarimui): Žolinė (rugpjūčio 15 d.).\n- RUGSĖJIS – lemtingas. ramesnės dienos: 6, 16, 20, 29; irzlesnės: 4, 18, 23, 25. GERIAUSIA DIENA: rugsėjo 6 d. (pirmadienis) – išvykai, svečiams ar naujai patirčiai. atsargiau: rugsėjo 4 d. (šeštadienis).\n- SPALIS – įtemptas. ramesnės dienos: 8, 13, 26, 31; irzlesnės: 1, 16, 19, 22. GERIAUSIA DIENA: spalio 8 d. (penktadienis) – išvykai, svečiams ar naujai patirčiai. atsargiau: spalio 1 d. (penktadienis).\n- LAPKRITIS – palankus. ramesnės dienos: 9, 14, 19, 27; irzlesnės: 2, 6, 12, 25. GERIAUSIA DIENA: lapkričio 9 d. (antradienis) – išvykai, svečiams ar naujai patirčiai. šventės (minėkite tik jei tinka patarimui): Visų šventųjų diena (lapkričio 1 d.) – rimties diena, ne šventimui, Vėlinės (lapkričio 2 d.) – rimties diena, ne šventimui.\n- GRUODIS – palankus. ramesnės dienos: 7, 11, 17, 24; irzlesnės: 9, 22, 26, 28. GERIAUSIA DIENA: gruodžio 7 d. (antradienis) – išvykai, svečiams ar naujai patirčiai. šventės (minėkite tik jei tinka patarimui): Kūčios (gruodžio 24 d.), Kalėdos (gruodžio 25 d.), Antroji Kalėdų diena (gruodžio 26 d.), Senųjų metų vakaras (gruodžio 31 d.)."
+   },
+   "allowedDates": [
+    "2027-01-01",
+    "2027-01-03",
+    "2027-01-13",
+    "2027-01-15",
+    "2027-01-16",
+    "2027-01-18",
+    "2027-01-22",
+    "2027-01-28",
+    "2027-01-30",
+    "2027-02-02",
+    "2027-02-09",
+    "2027-02-12",
+    "2027-02-14",
+    "2027-02-16",
+    "2027-02-18",
+    "2027-02-22",
+    "2027-02-27",
+    "2027-03-01",
+    "2027-03-09",
+    "2027-03-11",
+    "2027-03-13",
+    "2027-03-22",
+    "2027-03-24",
+    "2027-03-26",
+    "2027-03-28",
+    "2027-03-29",
+    "2027-04-05",
+    "2027-04-07",
+    "2027-04-09",
+    "2027-04-14",
+    "2027-04-18",
+    "2027-04-20",
+    "2027-04-22",
+    "2027-04-25",
+    "2027-05-01",
+    "2027-05-02",
+    "2027-05-05",
+    "2027-05-07",
+    "2027-05-11",
+    "2027-05-15",
+    "2027-05-17",
+    "2027-05-20",
+    "2027-05-22",
+    "2027-06-01",
+    "2027-06-03",
+    "2027-06-06",
+    "2027-06-14",
+    "2027-06-16",
+    "2027-06-19",
+    "2027-06-24",
+    "2027-06-26",
+    "2027-06-28",
+    "2027-07-01",
+    "2027-07-06",
+    "2027-07-09",
+    "2027-07-11",
+    "2027-07-13",
+    "2027-07-16",
+    "2027-07-22",
+    "2027-07-26",
+    "2027-07-28",
+    "2027-08-05",
+    "2027-08-07",
+    "2027-08-10",
+    "2027-08-15",
+    "2027-08-19",
+    "2027-08-22",
+    "2027-08-24",
+    "2027-08-26",
+    "2027-08-28",
+    "2027-09-04",
+    "2027-09-06",
+    "2027-09-16",
+    "2027-09-18",
+    "2027-09-20",
+    "2027-09-23",
+    "2027-09-25",
+    "2027-09-29",
+    "2027-10-01",
+    "2027-10-08",
+    "2027-10-13",
+    "2027-10-16",
+    "2027-10-19",
+    "2027-10-22",
+    "2027-10-26",
+    "2027-10-31",
+    "2027-11-01",
+    "2027-11-02",
+    "2027-11-06",
+    "2027-11-09",
+    "2027-11-12",
+    "2027-11-14",
+    "2027-11-19",
+    "2027-11-25",
+    "2027-11-27",
+    "2027-12-07",
+    "2027-12-09",
+    "2027-12-11",
+    "2027-12-17",
+    "2027-12-22",
+    "2027-12-24",
+    "2027-12-25",
+    "2027-12-26",
+    "2027-12-28",
+    "2027-12-31"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "model": "claude-opus-5-5",
+   "key": "personal:marius:lt",
+   "ok": true,
+   "data": {
+    "headline": "Mariau, pasaulis šiemet taps didesnis, o kiekviena diena – mažu atradimu",
+    "glance": {
+     "word": "Smalsumas",
+     "strongest": "Žaidimai ir atradimai",
+     "careful": "Rugpjūtį–spalį saugokite dienos ritmą ir poilsį"
+    },
+    "overview": "Įsivaizduokite virtuvės spintelę, kurią Marius atidarys dešimtą kartą per dieną – ir kaskart nustebs, ką joje ras. Tokie bus jo 2027-ieji: kupini smalsumo, garsų, spalvų ir mažų pergalių. Metus pradės pirmasis gimtadienis, o po jo laukia šilta žiema ir palankus pavasaris – daug juoko, svečių ir naujų žaidimų. Vasara atneš daugiau įspūdžių, bet ir daugiau nuovargio: birželį dienos tvarka gali pasvirti. Nuo rugpjūčio iki spalio mažylis bus jautresnis, tad padės ramūs vakarai, pažįstami ritualai ir mažiau lėkimo. Metų gale vėl įsivyraus jaukumas – lapkritis ir gruodis bus palankūs, o švenčių šviesos ir artimųjų glėbys jį džiugins.",
+    "areas": [
+     {
+      "key": "love",
+      "text": "Geriausiai Marius jausis žiemos pabaigoje ir pavasarį – vasarį ir gegužę jis noriai šypsosis svečiams ir greitai pripras prie naujų veidų. Jautriausias laikotarpis – rugpjūtis ir rugsėjis: tada jam labiau reikės jūsų artumo, pažįstamo balso ir rankų. Neskubinkite jo pas nepažįstamus, leiskite iš pradžių apsidairyti iš jūsų glėbio."
+     },
+     {
+      "key": "work",
+      "text": "Kovas ir gegužė bus tyrinėjimų metas: dėžės, dangteliai, vanduo dubenyje ir smėlis rankose jam bus įdomesni už bet kokį žaislą. Leiskite tyrinėti saugiai, net jei po to teks pašluoti. Spalį žaidimai greičiau baigsis ašaromis – tada mažiau žaislų ant grindų ir trumpesni žaidimai padės labiau nei nauji įspūdžiai."
+     },
+     {
+      "key": "health",
+      "text": "Ramiausiai Marius miegos sausį, lapkritį ir gruodį, kai vakarai tamsūs ir jaukūs. Sunkiausi ritmui bus birželis ir rugpjūtis: šviesūs vakarai, kelionės ir svečiai gali išmušti iš vėžių. Laikykitės to paties migdymo ritualo – vonia, knygelė, lopšinė – net atostogaudami. Pavargęs mažylis užmiega sunkiau, tad nelaukite, kol jis pervargs."
+     }
+    ],
+    "months": [
+     {
+      "month": 1,
+      "fonas": "",
+      "text": "Sausis bus palankus ir šventiškas. Sausio 3 d. – geriausia metų diena: pasikvieskite artimuosius ar nuvykite ten, kur Marius dar nebuvo. Sausio 16 d. – pirmasis gimtadienis: Marius sulauks vienerių! Šventę rengkite trumpą ir jaukią, pritaikykite ją prie jo miego laiko, kad jubiliatas nepavargtų dar neišvydęs torto. Antroje mėnesio pusėje pasitaikys irzlesnių dienų – tada geriausias vaistas bus ramus vakaras namie.",
+      "why": "",
+      "best_day": {
+       "date": "2027-01-03",
+       "text": "išvykai ar svečiams – geriausia metų diena"
+      }
+     },
+     {
+      "month": 2,
+      "fonas": "",
+      "text": "Vasaris bus linksmas ir šviesus. Per Užgavėnes, vasario 9 d., išsiveskite Marių į kiemą ar miestelio šventę: spalvos, muzika ir blynų kvapas jam bus nauja patirtis. Tik kaukių prie jo veido nekiškite – tegu stebi iš saugaus atstumo. Apie vasario 16 d. nuotaika gali būti irzlesnė: planų nekraukite, užteks pasivaikščiojimo ir knygelės.",
+      "why": "",
+      "best_day": {
+       "date": "2027-02-09",
+       "text": "Užgavėnių šurmuliui ir naujiems įspūdžiams"
+      }
+     },
+     {
+      "month": 3,
+      "fonas": "",
+      "text": "Kovas bus palankus tyrinėjimams. Marius norės viską paliesti, pakelti ir paragauti – taip jis pažįsta pasaulį. Kovo 9 d. tinka išvykai: ūkis su gyvūnais ar tiesiog naujas parkas suteiks daugybę vaizdų. Per Velykas leiskite jam paliesti ir paridenti margutį ant kilimo – bus juoko. Mėnesio gale pasitaikys irzlesnių dienų, tad svečių ratą laikykite nedidelį.",
+      "why": "",
+      "best_day": {
+       "date": "2027-03-09",
+       "text": "išvykai į ūkį ar naują parką"
+      }
+     },
+     {
+      "month": 4,
+      "fonas": "",
+      "text": "Balandis bus ramus ir lygus. Daugiau laiko lauke: balos, šakelės ir paukščių balsai taps puikiais žaislais. Balandžio 5 d. tinka aplankyti senelius ar išbandyti naują pasivaikščiojimo taką.",
+      "why": "",
+      "best_day": {
+       "date": "2027-04-05",
+       "text": "apsilankymui pas senelius ar naujam takui"
+      }
+     },
+     {
+      "month": 5,
+      "fonas": "",
+      "text": "Gegužė bus šilta ir palanki. Gegužės 2 d. – Motinos diena: pradėkite ją lėtai, bendrais pusryčiais ir pasivaikščiojimu, o Marius bus gražiausia dovana mamai. Mėnesio viduryje jį sužavės smėlio dėžė, vandens dubuo kieme ir kamuolys. Apie gegužės 17 d. dienos ritmas gali kiek pasimesti – neskubėkite ir leiskite jam ilgiau pamiegoti dieną.",
+      "why": "",
+      "best_day": {
+       "date": "2027-05-02",
+       "text": "Motinos dienai ir šeimos išvykai"
+      }
+     },
+     {
+      "month": 6,
+      "fonas": "",
+      "text": "Birželis bus permainingas ir pareikalaus daugiau lankstumo. Birželio 1 d. Marius gali būti ypač neramus – tądien nekeiskite įprastos tvarkos, nedarykite didelių planų ir atidžiau stebėkite jį žaidimų aikštelėje. Šviesūs vakarai trukdys užmigti: užtamsinkite kambarį ir laikykitės įprasto migdymo. Per Jonines jis neturėtų budėti su suaugusiaisiais – paguldykite jį anksčiau, o laužo šviesą tegu pamato iš tolo.",
+      "why": "",
+      "best_day": {
+       "date": "2027-06-03",
+       "text": "išvykai į gamtą ar prie vandens"
+      }
+     },
+     {
+      "month": 7,
+      "fonas": "",
+      "text": "Liepa bus rami ir lygi – metas atsikvėpti po birželio. Liepos 1 d. tinka išvykai: ežero pakrantė ar močiutės sodas. Karštomis dienomis dažniau siūlykite gerti ir ieškokite pavėsio.",
+      "why": "",
+      "best_day": {
+       "date": "2027-07-01",
+       "text": "išvykai prie ežero ar į sodą"
+      }
+     },
+     {
+      "month": 8,
+      "fonas": "",
+      "text": "Rugpjūtis bus įtemptesnis. Kelionės, svečiai ir karštis Mariui gali būti per daug: jis greičiau pavargs ir dažniau prašysis ant rankų. Rugpjūčio 22 d. bus irzliausia metų diena – tądien likite namie, atidėkite svečius ir pasirūpinkite, kad jis išsimiegotų. Užuot vežioję jį iš vienos vietos į kitą, rinkitės vieną ramią išvyką per savaitę. Mėnesio pradžia bus lengvesnė.",
+      "why": "",
+      "best_day": {
+       "date": "2027-08-05",
+       "text": "trumpai išvykai ar ramiam svečių apsilankymui"
+      }
+     },
+     {
+      "month": 9,
+      "fonas": "",
+      "text": "Rugsėjis išbandys jūsų lankstumą. Rugsėjo 4 d. venkite skubėjimo: daugelis nesklandumų tądien kils lekiant pro duris, tad krepšį susidėkite iš vakaro ir išeikite anksčiau. Jei rudenį keisis įprasta dienos tvarka, naujoves įveskite pamažu. Rugsėjo 6 d. tinka ramiai išvykai – rudeniškas miškas ir lapai rankose jį sužavės.",
+      "why": "",
+      "best_day": {
+       "date": "2027-09-06",
+       "text": "ramiai išvykai į rudenišką mišką"
+      }
+     },
+     {
+      "month": 10,
+      "fonas": "",
+      "text": "Spalis bus vėsesnis ir jautresnis. Spalio 1 d. saugokite jį nuo peršalimo: aprenkite sluoksniais, o grįžę namo iškart pakeiskite sušlapusius drabužius. Trumpėjant dienoms daugiau žaiskite viduje – kaladėlės, puodai su šaukštais, slėpynės po antklode. Mėnesio pabaiga bus ramesnė.",
+      "why": "",
+      "best_day": {
+       "date": "2027-10-08",
+       "text": "jaukiems svečiams ar trumpam pasivaikščiojimui"
+      }
+     },
+     {
+      "month": 11,
+      "fonas": "",
+      "text": "Lapkritis bus jaukus ir palankus. Ilgi vakarai tiks knygelėms su paveikslėliais, dainelėms ir žaidimui su žibintuvėliu. Lapkričio 9 d. išbandykite ką nors naujo – mažylių baseiną ar bibliotekos vaikų kampelį.",
+      "why": "",
+      "best_day": {
+       "date": "2027-11-09",
+       "text": "naujai patirčiai – baseinui ar bibliotekai"
+      }
+     },
+     {
+      "month": 12,
+      "fonas": "",
+      "text": "Gruodis bus šviesus ir palankus. Gruodžio 7 d. aplankykite kalėdinę mugę ar pasikvieskite artimuosius – lemputės ir eglutė jį užburs. Kūčios bus ramios: Marius greičiausiai noriai sėdės prie stalo ir stebės žvakių liepsneles. Švenčių pabaigoje, kai svečių daugės, saugokite jo popietės miegą, o paskutinį metų vakarą migdykite įprastu laiku.",
+      "why": "",
+      "best_day": {
+       "date": "2027-12-07",
+       "text": "kalėdinei mugei ar artimųjų apsilankymui"
+      }
+     }
+    ],
+    "key_days": [
+     {
+      "group": "self",
+      "date": "2027-01-03",
+      "text": "Geriausia metų diena išvykai"
+     },
+     {
+      "group": "heart",
+      "date": "2027-01-16",
+      "text": "Pirmasis gimtadienis – sulauks vienerių"
+     },
+     {
+      "group": "self",
+      "date": "2027-02-09",
+      "text": "Užgavėnių spalvos ir garsai"
+     },
+     {
+      "group": "heart",
+      "date": "2027-05-02",
+      "text": "Motinos diena kartu"
+     },
+     {
+      "group": "careful",
+      "date": "2027-06-01",
+      "text": "Laikykitės įprastos tvarkos"
+     },
+     {
+      "group": "careful",
+      "date": "2027-08-22",
+      "text": "Irzliausia metų diena – likite namie"
+     },
+     {
+      "group": "careful",
+      "date": "2027-10-01",
+      "text": "Saugokite nuo peršalimo"
+     },
+     {
+      "group": "heart",
+      "date": "2027-12-24",
+      "text": "Ramios Kūčios prie žvakių"
+     }
+    ],
+    "closing": "Į 2028-uosius Marius žengs didesnis, drąsesnis ir dar smalsesnis. Per šiuos metus jūs išmoksite skaityti jo nuotaikas kaip orų prognozę: kada jam reikia nuotykio, o kada – tylos ir glėbio. Šis įgūdis pravers ir toliau. Išsaugokite tai, kas veikė: migdymo ritualus, lėtus rytus, juoką prie stalo. Kokį vieną mažą šeimos įprotį norėtumėte, kad Marius prisimintų užaugęs?",
+    "motto": "Lėtai, smalsiai ir kartu"
+   },
+   "usage": {
+    "input_tokens": 20145,
+    "output_tokens": 15582,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+   },
+   "served_model": "claude-opus-5-5",
+   "requestedModel": "claude-opus-5-5",
+   "fellBack": false,
+   "violations": [],
+   "blocked": true,
+   "words": 953,
+   "ms": 153619,
+   "cost": 0.39222,
+   "draft": {
+    "headline": "Mariau, pasaulis šiemet taps didesnis, o kiekviena diena – mažu atradimu",
+    "glance": {
+     "word": "Smalsumas",
+     "strongest": "Žaidimai ir atradimai",
+     "careful": "Rugpjūtį–spalį saugokite dienos ritmą ir poilsį"
+    },
+    "overview": "Įsivaizduokite virtuvės spintelę, kurią Marius atidarys dešimtą kartą per dieną – ir kaskart nustebs, ką joje rado. Tokie bus jo 2027-ieji: kupini smalsumo, garsų, spalvų ir mažų pergalių. Sausio 16 d. jis sulauks vienerių, o pirmasis gimtadienis atvers šiltą žiemą ir palankų pavasarį – daug juoko, svečių ir naujų žaidimų. Vasara atneš daugiau įspūdžių, bet ir daugiau nuovargio: birželį dienos tvarka gali pasvirti. Nuo rugpjūčio iki spalio mažylis bus jautresnis, tad padės ramūs vakarai, pažįstami ritualai ir mažiau lėkimo. Metų gale vėl įsivyraus jaukumas – lapkritis ir gruodis bus palankūs, o švenčių šviesos ir artimųjų glėbys jį džiugins.",
+    "areas": [
+     {
+      "key": "love",
+      "text": "Geriausiai Marius jausis žiemos pabaigoje ir pavasarį – vasarį ir gegužę jis noriai šypsosis svečiams ir greitai pripras prie naujų veidų. Jautriausias laikotarpis – rugpjūtis ir rugsėjis: tada jam labiau reikės jūsų artumo, pažįstamo balso ir rankų. Neskubinkite jo pas nepažįstamus, leiskite iš pradžių apsidairyti iš jūsų glėbio."
+     },
+     {
+      "key": "work",
+      "text": "Kovas ir gegužė bus tyrinėjimų metas: dėžės, dangteliai, vanduo dubenyje ir smėlis rankose jam bus įdomesni už bet kokį žaislą. Leiskite tyrinėti saugiai, net jei po to teks pasišluoti. Spalį žaidimai greičiau baigsis ašaromis – tada mažiau žaislų ant grindų ir trumpesni žaidimai padės labiau nei nauji įspūdžiai."
+     },
+     {
+      "key": "health",
+      "text": "Ramiausiai Marius miegos sausį, lapkritį ir gruodį, kai vakarai tamsūs ir jaukūs. Sunkiausi ritmui bus birželis ir rugpjūtis: šviesūs vakarai, kelionės ir svečiai gali išmušti iš vėžių. Laikykitės to paties migdymo ritualo – vonia, knygelė, lopšinė – net atostogaudami. Pavargęs mažylis užmiega sunkiau, tad nelaukite, kol jis persistengs."
+     }
+    ],
+    "months": [
+     {
+      "month": 1,
+      "fonas": "",
+      "text": "Sausis bus palankus ir šventiškas. Sausio 3 d. – geriausia metų diena: pasikvieskite artimuosius ar nuvykite ten, kur Marius dar nebuvo. Sausio 16 d. jis sulauks vienerių – pirmasis gimtadienis! Šventę darykite trumpą ir jaukią, derinkite ją prie jo miego laiko, kad jubiliatas nepavargtų dar neišvydęs torto. Antroje mėnesio pusėje pasitaikys irzlesnių dienų – tada geriausias vaistas bus ramus vakaras namie.",
+      "why": "",
+      "best_day": {
+       "date": "2027-01-03",
+       "text": "išvykai ar svečiams – geriausia metų diena"
+      }
+     },
+     {
+      "month": 2,
+      "fonas": "",
+      "text": "Vasaris bus linksmas ir šviesus. Per Užgavėnes, vasario 9 d., išsiveskite Marių į kiemą ar miestelio šventę: spalvos, muzika ir blynų kvapas jam bus nauja patirtis. Tik kaukių prie jo veido nekiškite – tegu stebi iš saugaus atstumo. Apie vasario 16 d. nuotaika gali būti irzlesnė: planų nekraukite, užteks pasivaikščiojimo ir knygelės.",
+      "why": "",
+      "best_day": {
+       "date": "2027-02-09",
+       "text": "Užgavėnių šurmuliui ir naujiems įspūdžiams"
+      }
+     },
+     {
+      "month": 3,
+      "fonas": "",
+      "text": "Kovas bus palankus tyrinėjimams. Marius norės viską paliesti, pakelti ir paragauti – taip jis pažįsta pasaulį. Kovo 9 d. tinka išvykai: ūkis su gyvūnais ar tiesiog naujas parkas suteiks daugybę vaizdų. Per Velykas leiskite jam paliesti ir paridenti margutį ant kilimo – bus juoko. Mėnesio gale pasitaikys irzlesnių dienų, tad svečių ratą laikykite nedidelį.",
+      "why": "",
+      "best_day": {
+       "date": "2027-03-09",
+       "text": "išvykai į ūkį ar naują parką"
+      }
+     },
+     {
+      "month": 4,
+      "fonas": "",
+      "text": "Balandis bus ramus ir lygus. Daugiau laiko lauke: balos, šakelės ir paukščių balsai taps puikiais žaislais. Balandžio 5 d. tinka aplankyti senelius ar išbandyti naują pasivaikščiojimo taką.",
+      "why": "",
+      "best_day": {
+       "date": "2027-04-05",
+       "text": "apsilankymui pas senelius ar naujam takui"
+      }
+     },
+     {
+      "month": 5,
+      "fonas": "",
+      "text": "Gegužė bus šilta ir palanki. Gegužės 2 d. – Motinos diena: pradėkite ją lėtai, bendrais pusryčiais ir pasivaikščiojimu, o Marius bus gražiausia dovana mamai. Mėnesio viduryje jį sužavės smėlio dėžė, vandens dubuo kieme ir kamuolys. Apie gegužės 17 d. dienos ritmas gali kiek pasimesti – neskubėkite ir leiskite jam ilgiau pamiegoti dieną.",
+      "why": "",
+      "best_day": {
+       "date": "2027-05-02",
+       "text": "Motinos dienai ir šeimos išvykai"
+      }
+     },
+     {
+      "month": 6,
+      "fonas": "",
+      "text": "Birželis bus permainingas ir pareikalaus daugiau lankstumo. Birželio 1 d. Marius gali būti ypač neramus – tądien nekeiskite įprastos tvarkos, nedarykite didelių planų ir atidžiau stebėkite jį žaidimų aikštelėje. Šviesūs vakarai trukdys užmigti: užtamsinkite kambarį ir laikykitės įprasto migdymo. Per Jonines jis neturėtų budėti su suaugusiaisiais – paguldykite jį anksčiau, o laužo šviesą tegu pamato iš tolo.",
+      "why": "",
+      "best_day": {
+       "date": "2027-06-03",
+       "text": "išvykai į gamtą ar prie vandens"
+      }
+     },
+     {
+      "month": 7,
+      "fonas": "",
+      "text": "Liepa bus rami ir lygi – metas atsikvėpti po birželio. Liepos 1 d. tinka išvykai: ežero pakrantė ar močiutės sodas. Karštomis dienomis dažniau siūlykite gerti ir ieškokite pavėsio.",
+      "why": "",
+      "best_day": {
+       "date": "2027-07-01",
+       "text": "išvykai prie ežero ar į sodą"
+      }
+     },
+     {
+      "month": 8,
+      "fonas": "",
+      "text": "Rugpjūtis bus įtemptesnis. Kelionės, svečiai ir karštis Mariui gali būti per daug: jis greičiau pavargs ir dažniau prašysis ant rankų. Rugpjūčio 22 d. bus irzliausia metų diena – tądien likite namie, atidėkite svečius ir pasirūpinkite, kad jis išsimiegotų. Užuot vežioję jį iš vienos vietos į kitą, rinkitės vieną ramią išvyką per savaitę. Mėnesio pradžia bus lengvesnė.",
+      "why": "",
+      "best_day": {
+       "date": "2027-08-05",
+       "text": "trumpai išvykai ar ramiam svečių apsilankymui"
+      }
+     },
+     {
+      "month": 9,
+      "fonas": "",
+      "text": "Rugsėjis išbandys jūsų lankstumą. Rugsėjo 4 d. venkite skubėjimo: daugelis nesklandumų tądien kils lekiant pro duris, tad krepšį susidėkite iš vakaro ir išeikite anksčiau. Jei rudenį keisis įprasta dienos tvarka, naujoves įveskite pamažu. Rugsėjo 6 d. tinka ramiai išvykai – rudeniškas miškas ir lapai rankose jį sužavės.",
+      "why": "",
+      "best_day": {
+       "date": "2027-09-06",
+       "text": "ramiai išvykai į rudenišką mišką"
+      }
+     },
+     {
+      "month": 10,
+      "fonas": "",
+      "text": "Spalis bus vėsesnis ir jautresnis. Spalio 1 d. saugokite jį nuo peršalimo: aprenkite sluoksniais, o grįžę namo iškart pakeiskite sušlapusius drabužius. Trumpėjant dienoms daugiau žaiskite viduje – kaladėlės, puodai su šaukštais, slėpynės po antklode. Mėnesio pabaiga bus ramesnė.",
+      "why": "",
+      "best_day": {
+       "date": "2027-10-08",
+       "text": "jaukiems svečiams ar trumpam pasivaikščiojimui"
+      }
+     },
+     {
+      "month": 11,
+      "fonas": "",
+      "text": "Lapkritis bus jaukus ir palankus. Ilgi vakarai tiks knygelėms su paveikslėliais, dainelėms ir žaidimui su žibintuvėliu. Lapkričio 9 d. išbandykite ką nors naujo – mažylių baseiną ar bibliotekos vaikų kampelį.",
+      "why": "",
+      "best_day": {
+       "date": "2027-11-09",
+       "text": "naujai patirčiai – baseinui ar bibliotekai"
+      }
+     },
+     {
+      "month": 12,
+      "fonas": "",
+      "text": "Gruodis bus šviesus ir palankus. Gruodžio 7 d. aplankykite kalėdinę mugę ar pasikvieskite artimuosius – lemputės ir eglutė jį užburs. Kūčios bus ramios: Marius greičiausiai noriai sėdės prie stalo ir stebės žvakių liepsneles. Švenčių gale, kai svečių daugės, saugokite jo popietės miegą, o metų paskutinį vakarą migdykite įprastu laiku.",
+      "why": "",
+      "best_day": {
+       "date": "2027-12-07",
+       "text": "kalėdinei mugei ar artimųjų apsilankymui"
+      }
+     }
+    ],
+    "key_days": [
+     {
+      "group": "self",
+      "date": "2027-01-03",
+      "text": "Geriausia metų diena išvykai"
+     },
+     {
+      "group": "heart",
+      "date": "2027-01-16",
+      "text": "Pirmasis gimtadienis – sulauks vienerių"
+     },
+     {
+      "group": "self",
+      "date": "2027-02-09",
+      "text": "Užgavėnių spalvos ir garsai"
+     },
+     {
+      "group": "heart",
+      "date": "2027-05-02",
+      "text": "Motinos diena kartu"
+     },
+     {
+      "group": "careful",
+      "date": "2027-06-01",
+      "text": "Laikykitės įprastos tvarkos"
+     },
+     {
+      "group": "careful",
+      "date": "2027-08-22",
+      "text": "Irzliausia metų diena – likite namie"
+     },
+     {
+      "group": "careful",
+      "date": "2027-10-01",
+      "text": "Saugokite nuo peršalimo"
+     },
+     {
+      "group": "heart",
+      "date": "2027-12-24",
+      "text": "Ramios Kūčios prie žvakių"
+     }
+    ],
+    "closing": "Į 2028-uosius Marius žengs didesnis, drąsesnis ir dar smalsesnis. Per šiuos metus jūs išmoksite skaityti jo nuotaikas kaip orų prognozę: kada jam reikia nuotykio, o kada – tylos ir glėbio. Šis įgūdis pravers ir toliau. Išsaugokite tai, kas veikė: migdymo ritualus, lėtus rytus, juoką prie stalo. Kokį vieną mažą šeimos įprotį norėtumėte, kad Marius prisimintų užaugęs?",
+    "motto": "Lėtai, smalsiai ir kartu"
+   },
+   "draft_violations": [
+    {
+     "rule": "repetition",
+     "severity": "warning",
+     "match": "sausio 16 d jis sulauks vienerių",
+     "detail": "phrase repeated within the text"
+    },
+    {
+     "rule": "name_typo",
+     "severity": "error",
+     "match": "Mariau",
+     "detail": "possible misspelled name"
+    }
+   ],
+   "edited": true
+  }
+ ],
+ "summary": {
+  "claude-opus-5-5": {
+   "calls": 1,
+   "failed": 0,
+   "blocked": 1,
+   "errors": 1,
+   "warnings": 0,
+   "usage": {
+    "input_tokens": 20145,
+    "output_tokens": 15582,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+   },
+   "usd": 0.3922,
+   "fellBack": 0
+  }
+ }
+}

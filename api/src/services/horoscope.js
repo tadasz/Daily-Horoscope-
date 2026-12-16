@@ -1,7 +1,47 @@
 /**
  * Horoscope generator — builds prompts and calls Claude to generate personalized readings.
  */
-import { MODELS, generateJSON } from './llm.js';
+import { generateJSON } from '../llm.js';
+
+const HOROSCOPE_SCHEMA = {
+  type: 'object',
+  properties: {
+    subject: { type: 'string' },
+    preheader: { type: 'string' },
+    horoscope: { type: 'string' },
+  },
+  required: ['subject', 'preheader', 'horoscope'],
+  additionalProperties: false,
+};
+
+const NULLABLE_STRING = { anyOf: [{ type: 'string' }, { type: 'null' }] };
+
+const FOLLOWUP_SCHEMA = {
+  type: 'object',
+  properties: {
+    followup: { type: 'string' },
+    memories: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          content: { type: 'string' },
+          category: {
+            type: 'string',
+            enum: ['life_event', 'relationship', 'career', 'health', 'goal', 'feeling', 'preference', 'other'],
+          },
+          importance: { type: 'integer' },
+          event_date: NULLABLE_STRING, // YYYY-MM-DD
+          replaces: NULLABLE_STRING,   // ref of an existing memory, e.g. "m3"
+        },
+        required: ['content', 'category', 'importance', 'event_date', 'replaces'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['followup', 'memories'],
+  additionalProperties: false,
+};
 
 // Style voice definitions — each maps to a famous astrologer's tone
 const STYLE_VOICES = {
@@ -245,29 +285,21 @@ Rules:
 - End warmly — they should feel cared for
 - Reply in the same language they wrote in
 
-Then decide what to REMEMBER about this person for future readings.
+Then decide what to REMEMBER about this person for future readings ("memories").
 - Only durable, specific facts: life events, relationships, work, goals, feelings that persist, preferences about readings.
 - Skip small talk and anything already in "What I remember" unless it changed.
-- If a fact updates an existing memory (e.g. "interviewing" → "got the job"), set "replaces" to that memory's ref (e.g. "m3").
+- If a fact updates an existing memory (e.g. "interviewing" -> "got the job"), set "replaces" to that memory's ref (e.g. "m3"); otherwise null.
 - If the fact has a date (an upcoming interview, a wedding, a breakup last week), resolve it to YYYY-MM-DD using today's date; otherwise null.
 - Write each memory as one short third-person sentence in English (e.g. "Has a job interview at a design agency").
-- Return 0–3 memories. Return [] if nothing is worth remembering.
-- importance: 1 (minor) to 5 (life-defining).
-- category: one of life_event, relationship, career, health, goal, feeling, preference, other.
-
-Respond in this exact JSON format:
-{
-  "followup": "your warm response (under 100 words)",
-  "memories": [
-    { "content": "...", "category": "career", "importance": 3, "event_date": "YYYY-MM-DD or null", "replaces": "m1 or null" }
-  ]
-}`;
+- Return 0-3 memories; an empty list if nothing is worth remembering.
+- importance: 1 (minor) to 5 (life-defining).`;
 
 
 /**
  * @param {string} [memoryText] formatted memories (services/memory.js). Falls back to legacy profile_notes.
  */
 export async function generateDailyHoroscope(user, transitData, previousEmails = [], memoryText = '') {
+  // Payments set users.premium (checkout.js, creem-webhook.js); users.subscription is never updated
   const isPremium = !!user.premium;
   const isLithuanian = user.language === 'lt';
   
@@ -346,21 +378,25 @@ ${generateLabel}`;
     systemPrompt = buildSystemPrompt(userStyle, false, isPremium, wordLimit);
   }
 
-  // Opus for Lithuanian (best quality), Haiku for English (fast + cheap)
-  const result = await generateJSON({
-    model: isLithuanian ? MODELS.best : MODELS.fast,
+  const { data: generated } = await generateJSON({
+    role: isLithuanian ? 'lt_writer' : 'en_writer',
     system: systemPrompt,
-    prompt,
+    user: prompt,
+    schema: HOROSCOPE_SCHEMA,
+    effort: 'medium',
   });
+  let result = generated;
 
-  // Lithuanian grammar review pass
+  // Lithuanian grammar review pass (lt_editor role)
   if (isLithuanian) {
     try {
       const reviewInput = `Antraštė: ${result.subject}\nPreheader: ${result.preheader}\nTekstas: ${result.horoscope}`;
-      const reviewed = await generateJSON({
-        model: MODELS.balanced,
+      const { data: reviewed } = await generateJSON({
+        role: 'lt_editor',
         system: GRAMMAR_REVIEW_LT,
-        prompt: reviewInput,
+        user: reviewInput,
+        schema: HOROSCOPE_SCHEMA,
+        effort: 'low',
       });
       if (reviewed.horoscope) result.horoscope = reviewed.horoscope;
       if (reviewed.subject) result.subject = reviewed.subject;
@@ -396,13 +432,15 @@ Their reply: "${replyText}"
 
 Generate a warm follow-up and decide what to remember.`;
 
-  const parsed = await generateJSON({
-    model: user.language === 'lt' ? MODELS.balanced : MODELS.fast,
+  const { data } = await generateJSON({
+    role: 'followup',
     system: SYSTEM_FOLLOWUP,
-    prompt,
+    user: prompt,
+    schema: FOLLOWUP_SCHEMA,
+    effort: 'low',
   });
   return {
-    followup: parsed.followup,
-    memories: Array.isArray(parsed.memories) ? parsed.memories : [],
+    followup: data.followup,
+    memories: Array.isArray(data.memories) ? data.memories : [],
   };
 }
