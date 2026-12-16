@@ -1,0 +1,120 @@
+# Deploys to the VPS over SSH on every push to main, or on demand
+# (Actions tab → Deploy → Run workflow), with an option to wipe the database.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   DEPLOY_HOST        server IP or hostname                       (required)
+#   DEPLOY_USER        SSH user, e.g. root                         (required)
+#   DEPLOY_SSH_KEY     private SSH key allowed to log in as that user (required)
+#   DEPLOY_PATH        folder of the git checkout on the server    (required)
+#   ADMIN_TOKEN        admin password for /admin and /test/daily, letters+digits only (strongly recommended)
+#   ANTHROPIC_API_KEY  written to the server's .env if set         (optional)
+# Other app settings stay in the server's existing .env file.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      reset_database:
+        description: 'DELETE the database and rebuild it from migrations'
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          test -n "$SSH_KEY" && test -n "$HOST" || { echo "::error::DEPLOY_SSH_KEY and DEPLOY_HOST secrets are required"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Deploy on server
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER_NAME: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RESET_DB: ${{ inputs.reset_database && '1' || '0' }}
+        run: |
+          # Build the remote script locally; values are shell-quoted so special characters survive
+          umask 077
+          {
+            printf 'DEPLOY_PATH=%q\n' "$DEPLOY_PATH"
+            printf 'ADMIN_TOKEN=%q\n' "$ADMIN_TOKEN"
+            printf 'ANTHROPIC_API_KEY=%q\n' "$ANTHROPIC_API_KEY"
+            printf 'RESET_DB=%q\n' "$RESET_DB"
+            cat <<'REMOTE'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+
+          echo "== Updating code"
+          git fetch --quiet origin main
+          git reset --hard origin/main   # .env is git-ignored, so it is kept
+          git log --oneline -1
+
+          # Set or replace KEY=value in .env without printing the value
+          set_env() {
+            local key="$1" value="$2"
+            [ -n "$value" ] || return 0
+            touch .env
+            grep -v "^${key}=" .env > .env.tmp || true
+            printf '%s=%s\n' "$key" "$value" >> .env.tmp
+            mv .env.tmp .env
+            chmod 600 .env
+            echo "   set $key in .env"
+          }
+          set_env ADMIN_TOKEN "$ADMIN_TOKEN"
+          set_env ANTHROPIC_API_KEY "$ANTHROPIC_API_KEY"
+
+          if [ "$RESET_DB" = "1" ]; then
+            echo "== Deleting database (reset requested)"
+            docker compose down -v
+          fi
+
+          echo "== Building and starting"
+          docker compose up -d --build
+
+          echo "== Waiting for database"
+          for i in $(seq 1 30); do
+            docker compose exec -T db pg_isready -U horoscope -q && break
+            sleep 2
+          done
+
+          echo "== Applying migrations (all are idempotent)"
+          for f in $(ls api/migrations/*.sql | sort); do
+            echo "   $f"
+            docker compose exec -T db psql -q -v ON_ERROR_STOP=1 -U horoscope -d horoscope < "$f"
+          done
+
+          echo "== Health check"
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3001/health; then echo; echo "Deploy OK"; exit 0; fi
+            sleep 2
+          done
+          echo "Health check failed — last API logs:"
+          docker compose logs --tail 50 api
+          exit 1
+          REMOTE
+          } > deploy.sh
+          # Upload to a private temp file and run it from there (piping it to `bash -s` would let
+          # `docker compose exec` swallow the rest of the script); the file is removed afterwards.
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$USER_NAME@$HOST" \
+            'f=$(mktemp) && cat > "$f" && bash "$f"; rc=$?; rm -f "$f"; exit $rc' < deploy.sh

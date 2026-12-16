@@ -85,12 +85,7 @@ of your sister's wedding — want to talk it through?").
   `DELETE /api/settings/:token/memories` (forget everything, also clears legacy `profile_notes`).
 - **Legacy:** `users.profile_notes` is backfilled into memories by the migration and no longer written to.
 
-**Deploy:** migrations only auto-run when the database volume is empty.
-
-- *Wipe and rebuild* (fine while there's no real data): `docker compose down -v && docker compose up -d --build`
-  — runs `001` → `002` → `003` on the empty database.
-- *Keep the data:* `for f in api/migrations/00{2,3}_*.sql; do docker compose exec -T db psql -U horoscope -d horoscope < $f; done`
-  (both files are idempotent).
-
-`003_schema_sync.sql` adds the columns/tables that production gained by hand (`language`, `quiz_*`,
-`premium`, `email_events`, `feedback`…). Without it a fresh database breaks signups.
+**Deploy:** `.github/workflows/deploy.yml` deploys over SSH on every push to `main`
+(code update → `.env` secrets → `docker compose up -d --build` → all migrations → health check).
+To wipe the database: Actions → Deploy → Run workflow → tick "DELETE the database".
+Secrets it needs are listed at the top of the workflow file.
