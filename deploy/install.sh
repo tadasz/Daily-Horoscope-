@@ -20,9 +20,11 @@ main() {
       | head -1)"
   fi
   if [ -z "$app_dir" ]; then
-    app_dir=/opt/daily-horoscope
-    echo "No existing checkout found — cloning to $app_dir"
-    git clone --quiet "$repo_url" "$app_dir"
+    # Don't start a second stack next to other apps on this server (port clashes)
+    echo "Daily Horoscope is not installed on this server — nothing changed."
+    echo "Other apps here:"; docker ps --format '  {{.Names}}  {{.Ports}}' 2>/dev/null || true
+    echo "If it lives in a folder I missed, run:  curl -fsSL <same URL> | APP_DIR=/that/folder bash"
+    exit 1
   fi
   echo "App folder: $app_dir"
   cd "$app_dir"
