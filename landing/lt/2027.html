@@ -3,8 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GATO — Jūsų 2027-ieji metai</title>
+  <title>Jūsų 2027-ieji metai – Vakarinė</title>
   <meta name="description" content="Asmeninis 2027 metų horoskopas: visi metai mėnuo po mėnesio, geriausios dienos ir metų devizas. Sau, šeimai arba draugams.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vakarinė">
+  <meta property="og:url" content="{{APP_URL}}/2027">
+  <meta property="og:title" content="Kokie bus jūsų 2027-ieji?">
+  <meta property="og:description" content="Asmeninis horoskopas mėnuo po mėnesio pagal tikslią gimimo datą. Sau, šeimai ar draugams. Nemokamai.">
+  <meta property="og:image" content="{{APP_URL}}/og-2027.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="{{APP_URL}}/2027">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/lt/style.css">
   <style>
     .person { border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 14px 14px 4px; margin: 0 0 14px; }
@@ -21,16 +32,23 @@
     .field select:focus { outline: none; border-color: #6b4c9a; box-shadow: 0 0 0 3px rgba(107, 76, 154, 0.15); }
     .consent { flex-wrap: nowrap !important; align-items: flex-start !important; font-size: 15px; color: #c8bfe0; cursor: pointer; }
     .consent input { accent-color: #6b4c9a; width: 18px; height: 18px; flex: none; margin: 2px 0 0; }
-    .done { text-align: center; padding: 30px 10px; }
+    .logo-text { font-size: 28px; color: #f3d58a; }
+    .invited { background: rgba(243, 213, 138, .1); border: 1px solid rgba(243, 213, 138, .35); border-radius: 10px; padding: 12px 14px; color: #f3e6c4; font-size: 16px; margin-bottom: 20px; }
+    .trap { position: absolute; left: -9999px; }
+    .fine-print a { color: #b8a9d4; }
+    .invited a { color: #f3d58a; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div class="logo"><span class="logo-icon">🐱</span><span class="logo-text">GATO</span></div>
+      <div class="logo"><span class="logo-text">Vakarinė</span></div>
       <h1>Jūsų 2027-ieji metai</h1>
       <p class="desc">Visi metai mėnuo po mėnesio: kada drąsiai imtis darbų, kada pailsėti, geriausia kiekvieno mėnesio diena ir metų devizas. Datos apskaičiuojamos pagal jūsų gimimo duomenis.</p>
     </header>
+
+    <p id="my-order" class="invited hidden"><a href="#">Grįžti prie savo užsakymo</a></p>
+    <p id="invited" class="invited hidden">Patiko skaitinys? Dabar jūsų eilė: įrašykite savo žmones ir paskaitykite visi kartu.</p>
 
     <form id="yearly-form" class="signup-form" novalidate>
       <div id="errors" class="error-box hidden" role="alert"></div>
@@ -62,14 +80,12 @@
         <label class="consent"><input type="checkbox" id="consent" name="consent"> Turiu šių žmonių sutikimą naudoti jų gimimo duomenis</label>
       </div>
 
-      <button type="submit" class="cta">Gauti 2027-uosius</button>
-      <p class="fine-print">Gimimo laikas ir vieta neprivalomi. Su tiksliu laiku skaitinys tikslesnis.</p>
-    </form>
+      <div class="trap" aria-hidden="true"><label>Svetainė <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
 
-    <div id="done" class="done hidden">
-      <h2>Ačiū!</h2>
-      <p>Skaitinį ruošiame. Jis atkeliaus į jūsų el. paštą per kelias minutes.</p>
-    </div>
+      <button type="submit" class="cta">Gauti 2027-uosius nemokamai</button>
+      <p class="fine-print">Gimimo laikas ir vieta neprivalomi. Su tiksliu laiku skaitinys tikslesnis.</p>
+      <p class="fine-print">Tekstą pagal apskaičiuotas datas rašo dirbtinis intelektas. Tęsdami sutinkate su <a href="/privatumas" target="_blank" rel="noopener">privatumo nuostatomis ir sąlygomis</a>.</p>
+    </form>
   </div>
 
   <template id="person-tpl">
@@ -189,6 +205,9 @@
       birth_date: 'Patikrinkite gimimo datą (dd.mm.mmmm).',
       birth_time: 'Įrašykite tikslų gimimo laiką arba pasirinkite kitą variantą.',
       gender: 'Pasirinkite lytį – nuo jos priklauso, kaip į jus kreipsimės.',
+      name: 'Varde naudokite tik raides.',
+      group_name: 'Grupės pavadinime negali būti nuorodų.',
+      limit: 'Šiandien iš čia jau užsakyta daug skaitinių. Pabandykite rytoj.',
       server: 'Nepavyko išsiųsti. Pabandykite dar kartą po minutės.'
     };
     function showErrors(list) {
@@ -220,6 +239,8 @@
         group_name: document.getElementById('group_name').value.trim(),
         email: document.getElementById('email').value.trim(),
         consent: document.getElementById('consent').checked,
+        website: document.getElementById('website').value,
+        ref: ref,
         people: people
       };
       var btn = form.querySelector('button[type="submit"]');
@@ -227,13 +248,26 @@
       fetch('/api/yearly', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
         .then(function (r) {
-          btn.disabled = false;
-          if (!r.ok) return showErrors(r.j.fields || ['server']);
-          form.classList.add('hidden');
-          document.getElementById('done').classList.remove('hidden');
+          if (!r.ok) { btn.disabled = false; return showErrors(r.j.fields || ['server']); }
+          location.href = '/2027/o/' + r.j.id;
         })
         .catch(function () { btn.disabled = false; showErrors(['server']); });
     });
+
+    // from a shared reading: ?ref=<invite code>&kind=family
+    var params = new URLSearchParams(location.search);
+    if (/^(family|friends)$/.test(params.get('kind') || '')) form.querySelector('input[value="' + params.get('kind') + '"]').checked = true;
+    // people leave to ask for birth dates and come back without the code, so the browser keeps it
+    var ref = params.get('ref') || '';
+    try {
+      if (ref) localStorage.setItem('ref', ref); else ref = localStorage.getItem('ref') || '';
+      var mine = localStorage.getItem('order');
+      if (/^[0-9a-f-]{36}$/.test(mine || '')) {
+        document.querySelector('#my-order a').href = '/2027/o/' + mine;
+        document.getElementById('my-order').classList.remove('hidden');
+      }
+    } catch (e) { /* private mode */ }
+    if (params.get('ref') && kind() !== 'self') document.getElementById('invited').classList.remove('hidden');
 
     addPerson();
     setKind();

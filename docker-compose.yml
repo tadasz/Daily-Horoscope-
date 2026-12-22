@@ -19,8 +19,9 @@ services:
 
   astro:
     build: ./astro
+    # Only reachable from this server; the API uses the internal Docker network
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5000/health"]

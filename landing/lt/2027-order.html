@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Jūsų 2027-ųjų skaitiniai – Vakarinė</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/reading.css">
+</head>
+<body>
+  <header class="bar"><a class="brand" href="/2027">✦ Vakarinė</a></header>
+  <main>
+    <div aria-live="polite">
+      <h1 id="title">Rašome jūsų 2027-uosius</h1>
+      <p id="lead">Dažniausiai užtrunka 5–15 minučių. Išsisaugokite šio puslapio nuorodą: skaitiniai atsiras čia, atsiųsime juos ir el. paštu.</p>
+    </div>
+    <div id="progress"><div class="bar-track"><div class="bar-fill" id="fill"></div></div><p class="small" id="count"></p></div>
+
+    <section id="group" class="cta hidden">
+      <h2 id="group-title"></h2>
+      <p>Įmeskite nuorodą į bendrą pokalbį – visi galės skaityti kartu, registruotis nereikia.</p>
+      <p><button type="button" class="btn" id="group-share"></button></p>
+      <a id="group-open">Atverti skaitinį</a>
+    </section>
+
+    <section id="people-box" class="hidden">
+      <h2 id="people-title">Asmeniniai skaitiniai</h2>
+      <p class="small" id="people-note">Kiekvienas turi savo nuorodą. Siųskite ją tik tam, kam skaitinys skirtas.</p>
+      <ul class="people" id="people"></ul>
+    </section>
+
+    <section class="cta" id="invite">
+      <h2 id="invite-title">Kol laukiate, pakvieskite draugus</h2>
+      <p>Jie gaus savo 2027-uosius nemokamai. Jūsų skaitinio jie nematys.</p>
+      <p><button type="button" class="btn ghost" id="invite-share">Siųsti kvietimą</button></p>
+      <p id="add-family" class="small hidden"><a href="#">Arba sukurkite bendrą skaitinį savo šeimai</a></p>
+    </section>
+  </main>
+  <footer><a href="/privatumas">Privatumas ir sąlygos</a></footer>
+  <script src="/share.js"></script>
+  <script>
+  (function () {
+    var id = location.pathname.split('/').pop();
+    var $ = function (x) { return document.getElementById(x); };
+    var show = function (el, on) { el.classList.toggle('hidden', !on); };
+    var TEXT = {
+      in_progress: ['Rašome jūsų 2027-uosius', 'Dažniausiai užtrunka 5–15 minučių. Išsisaugokite šio puslapio nuorodą: skaitiniai atsiras čia, atsiųsime juos ir el. paštu.'],
+      queued: ['Jūsų skaitinys eilėje', 'Šiandien norinčiųjų daugiau, nei spėjame parašyti. Išsisaugokite šio puslapio nuorodą: skaitinys atsiras čia, atsiųsime jį ir el. paštu.'],
+      sent: ['Jūsų 2027-ieji paruošti', 'Skaitinius siunčiame ir el. paštu. Jei laiško nerandate, patikrinkite šlamšto aplanką arba išsisaugokite šio puslapio nuorodą.'],
+      partly_ready: ['Dalis skaitinių jau paruošta', 'Likusius dar peržiūri redaktorius. Atsiųsime juos el. paštu, kai tik bus paruošti.'],
+      delayed: ['Užtruksime ilgiau, nei planavome', 'Jūsų užsakymą išsaugojome, iš naujo pildyti nereikia. Skaitinį atsiųsime el. paštu.'],
+      missing: ['Tokio užsakymo neradome', 'Patikrinkite, ar nuoroda nukopijuota visa.']
+    };
+
+    function person(p) {
+      var li = document.createElement('li');
+      var name = document.createElement('span'); name.className = 'name'; name.textContent = p.name; li.appendChild(name);
+      var acts = document.createElement('span'); acts.className = 'acts';
+      if (p.url) {
+        var a = document.createElement('a'); a.className = 'btn'; a.href = p.url; a.textContent = 'Skaityti'; acts.appendChild(a);
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.textContent = 'Siųsti';
+        b.setAttribute('data-share', p.url); b.setAttribute('data-text', p.text); acts.appendChild(b);
+      } else { acts.className = 'small'; acts.textContent = 'dar rašome'; }
+      li.appendChild(acts);
+      return li;
+    }
+
+    var last = '';
+    function render(o) {
+      var key = JSON.stringify(o);
+      if (key === last) return;
+      last = key;
+      var solo = o.group_kind === 'self', friends = o.group_kind === 'friends';
+      var working = o.status === 'in_progress' || o.status === 'queued';
+      $('title').textContent = TEXT[o.status][0]; $('lead').textContent = TEXT[o.status][1];
+      show($('progress'), o.status === 'in_progress');
+      $('fill').style.width = Math.max(4, Math.round(100 * o.progress.ready / o.progress.total)) + '%';
+      $('count').textContent = o.progress.ready ? 'Parašyta dalių: ' + o.progress.ready + ' iš ' + o.progress.total : 'Skaičiuojame planetų padėtis…';
+      show($('group'), !!o.group);
+      if (o.group) {
+        $('group-title').textContent = friends ? 'Jūsų draugų 2027-ieji' : 'Jūsų šeimos 2027-ieji';
+        $('group-share').textContent = friends ? 'Siųsti draugams' : 'Siųsti šeimai';
+        $('group-share').removeAttribute('data-label');
+        $('group-share').setAttribute('data-share', o.group.url); $('group-share').setAttribute('data-text', o.group.text);
+        $('group-open').href = o.group.url;
+      }
+      show($('people-box'), o.people.some(function (p) { return p.url; }));
+      $('people-title').textContent = solo ? 'Jūsų skaitinys' : 'Asmeniniai skaitiniai';
+      show($('people-note'), !solo);
+      $('people').textContent = ''; o.people.forEach(function (p) { $('people').appendChild(person(p)); });
+      $('invite-title').textContent = working ? 'Kol laukiate, pakvieskite draugus' : 'Pakvieskite draugus';
+      $('invite-share').setAttribute('data-share', o.invite.url); $('invite-share').setAttribute('data-text', o.invite.text);
+      show($('add-family'), solo && !working); $('add-family').firstChild.href = o.invite.url + '&kind=family';
+    }
+
+    show($('invite'), false);
+    function poll() {
+      fetch('/api/yearly/' + encodeURIComponent(id)).then(function (r) {
+        if (r.status === 404) { $('title').textContent = TEXT.missing[0]; $('lead').textContent = TEXT.missing[1]; show($('progress'), false); return null; }
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (o) {
+        if (!o) return;
+        try { localStorage.setItem('order', id); } catch (e) { /* private mode */ }
+        show($('invite'), true); render(o);
+        if (o.status !== 'sent') setTimeout(poll, o.status === 'in_progress' ? 8000 : 60000);
+      }).catch(function () { setTimeout(poll, 15000); });
+    }
+    poll();
+  })();
+  </script>
+</body>
+</html>

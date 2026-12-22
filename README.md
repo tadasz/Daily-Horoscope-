@@ -82,6 +82,28 @@ horoscope/
 └── README.md
 ```
 
+## 2027 readings: sharing loop and launch settings
+
+The home page opens `/2027` (the daily-horoscope page is still at `/?lang=lt` and `/?lang=en`).
+
+1. Someone orders at `/2027` and lands on `/2027/o/<order id>`: progress, then links to share. This link is private to them.
+2. They send `/2027/g/<share code>` (group reading) to the family chat, or `/2027/r/<reading id>` to one person.
+3. Every reading page and email ends with "make one for your family" → `/2027?ref=<invite code>&kind=family`.
+4. The new order stores the invite code. An invite code never opens a reading.
+
+`GET /admin/yearly/stats?token=…` shows the launch checks, the share funnel (`invited_share` = part of orders that came from another person's link),
+today's AI budget and orders that need attention. `GET /admin/yearly/held` lists readings waiting for a human: approve with
+`POST /admin/yearly/<reading id>/approve`, or write them again with `POST /admin/yearly/orders/<order id>/retry`.
+
+Settings that must be right before launch (in `.env` on the server, then restart the API):
+
+| Setting | Why |
+|---|---|
+| `APP_URL` | Every email link and link preview uses it. Must be the public https address. |
+| `SWEEGO_API_KEY`, `SWEEGO_FROM_EMAIL`, `SWEEGO_FROM_NAME`, `SWEEGO_REPLY_EMAIL` | Without the key, emails are only logged. The sender domain must be verified in Sweego. |
+| `LEGAL_NAME`, `CONTACT_EMAIL` | Shown on `/privatumas` (privacy and terms). |
+| `YEARLY_DAILY_BUDGET_USD` (default 50) | Estimated AI spend per 24 h: about 14 families of 4. Later orders wait in line. |
+
 ## Environment Variables
 
 ```bash

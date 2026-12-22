@@ -1,4 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
 export default {
+  // Docker image: /app/landing · repo checkout: <repo>/landing
+  landingDir: [path.resolve(here, '../landing'), path.resolve(here, '../../landing')].find((d) => fs.existsSync(d)),
   db: process.env.DATABASE_URL || 'postgresql://horoscope:horoscope@db:5432/horoscope',
   port: parseInt(process.env.APP_PORT || '3001'),
   appUrl: process.env.APP_URL || 'http://localhost:3001',

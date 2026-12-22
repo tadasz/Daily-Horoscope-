@@ -5,8 +5,10 @@
  *   parseSignup(body)            pure: form/JSON → { order, people } or { errors }
  *   toPipeline(order, people)    pure: DB rows → generateYearly() input (explicit family/friends, country, time mode)
  *   createOrder(parsed)          DB insert; returns the order id
- *   processOrder(id)             generate, store draft + final, email the ready readings, hold the rest
+ *   processOrder(id)             generate (each reading is stored as it finishes; a re-run reuses them), then deliver
+ *   deliverOrder(id)             email what is ready and not sent yet; never calls the model
  *   approveReading(id)           a human released a held reading → email it
+ *   estimateUsd / budgetLeft     daily AI budget (YEARLY_DAILY_BUDGET_USD); over it, new orders wait as 'pending'
  *
  * DB, generation and sending are injectable (`deps`) so tests run without Postgres, the API or Sweego.
  */
@@ -26,6 +28,9 @@ export const BIRTH_TIME_MODES = {
 };
 export const GROUP_KINDS = ['self', 'family', 'friends'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Letters, spaces, hyphens, apostrophes, dots: names go into emails and shared pages, so no links or markup. */
+const NAME_RE = /^\p{L}[\p{L}\p{M} .'’-]*$/u;
+const REF_RE = /^[a-z0-9]{6,32}$/;
 
 /** "1986-06-24" | "24.06.1986" | "1986.06.24" → "1986-06-24" (valid calendar date) or null. */
 export function parseBirthDate(s) {
@@ -65,6 +70,7 @@ export function parseSignup(body = {}, { today = new Date().toISOString().slice(
 
   const people = raw.map((p, i) => {
     const name = String(p.name).trim().replace(/\s+/g, ' ').slice(0, 60);
+    if (!NAME_RE.test(name)) errors.push(`people[${i}].name`);
     const birth_date = parseBirthDate(p.birth_date);
     if (!birth_date || birth_date > today || birth_date < '1900-01-01') errors.push(`people[${i}].birth_date`);
     let mode = BIRTH_TIME_MODES[p.birth_time_mode] ? p.birth_time_mode : (p.birth_time ? 'exact' : 'unknown');
@@ -81,10 +87,13 @@ export function parseSignup(body = {}, { today = new Date().toISOString().slice(
     if (pe && !EMAIL_RE.test(pe)) errors.push(`people[${i}].email`);
     return { position: i, name, gender, birth_date, birth_time_mode: mode, birth_time, birth_place, country, email: pe || null };
   });
+  const group_name = String(body.group_name ?? '').trim().replace(/\s+/g, ' ').slice(0, 80) || null;
+  if (group_name && /[<>]|:\/\/|www\./i.test(group_name)) errors.push('group_name');
   if (errors.length) return { errors: [...new Set(errors)] };
+  const ref = String(body.ref ?? '').trim().toLowerCase();
   return {
     errors: [],
-    order: { email, lang, group_kind, group_name: String(body.group_name ?? '').trim().slice(0, 80) || null, consent },
+    order: { email, lang, group_kind, group_name, consent, ref: REF_RE.test(ref) ? ref : null },
     people,
   };
 }
@@ -131,8 +140,9 @@ export async function createOrder(parsed, deps = {}) {
   const { query } = { ...(await defaultDeps()), ...deps };
   const { order, people } = parsed;
   const o = await query(
-    `INSERT INTO yearly_orders (email, lang, group_kind, group_name, consent) VALUES ($1,$2,$3,$4,$5) RETURNING id`,
-    [order.email, order.lang, order.group_kind, order.group_name, order.consent],
+    `INSERT INTO yearly_orders (email, lang, group_kind, group_name, consent, ref)
+     VALUES ($1,$2,$3,$4,$5,(SELECT ref_code FROM yearly_orders WHERE ref_code = $6)) RETURNING id`,
+    [order.email, order.lang, order.group_kind, order.group_name, order.consent, order.ref || null],
   );
   const id = o.rows[0].id;
   for (const p of people) {
@@ -150,10 +160,34 @@ export const FAMILY_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 const GROUP_KINDS_JOB = new Set(['group_table', 'pair_connections', 'superlatives', 'family_month']);
 
+// ---------------------------------------------------------------------------
+// Daily AI budget
+// ---------------------------------------------------------------------------
+/** Expected model cost of an order, from the live runs of 2026-12-15 (HANDOFF §5a). */
+export function estimateUsd({ people, group }) {
+  return people * 0.46 + (group ? 0.4 + FAMILY_MONTHS.length * 0.1 : 0);
+}
+
+/** USD left in the rolling 24 h window. Estimates, not invoices: also set a spend limit in the Anthropic Console. */
+export async function budgetLeft(query, { limit = Number(process.env.YEARLY_DAILY_BUDGET_USD || 50) } = {}) {
+  const r = (await query(
+    `SELECT COUNT(*)::int AS people, COUNT(DISTINCT o.id) FILTER (WHERE o.group_kind <> 'self')::int AS groups
+     FROM yearly_orders o JOIN yearly_people p ON p.order_id = o.id WHERE o.started_at > NOW() - INTERVAL '24 hours'`,
+  )).rows[0];
+  const groups = r?.groups || 0;
+  return limit - estimateUsd({ people: r?.people || 0 }) - groups * estimateUsd({ people: 0, group: true });
+}
+
+// ---------------------------------------------------------------------------
+// Generate
+// ---------------------------------------------------------------------------
+/** Readings a visitor may see: passed the checks, released by a human, or already emailed. */
+export const VISIBLE = ['ready', 'approved', 'sent'];
+export const DELIVERY_ERROR = 'delivery:';
+
 /**
- * Generate one order and deliver it.
- * Personal readings go to the person's own email (if given) or the order email. The group pieces go to the
- * order email together, only when every group piece is ready. Held readings wait in the admin queue.
+ * Generate one order and deliver it. Readings are stored as they finish; when a run is interrupted (every
+ * deploy restarts the API) the next one reuses them instead of paying for and emailing them twice.
  * @param {string} orderId
  * @param {{query?:Function, send?:Function, generate?:Function, astro?:object, model?:string}} deps
  */
@@ -163,53 +197,73 @@ export async function processOrder(orderId, deps = {}) {
   const order = (await query('SELECT * FROM yearly_orders WHERE id = $1', [orderId])).rows[0];
   if (!order) throw new Error(`yearly order ${orderId} not found`);
   const people = (await query('SELECT * FROM yearly_people WHERE order_id = $1 ORDER BY position', [orderId])).rows;
-  await query(`UPDATE yearly_orders SET status = 'generating', updated_at = NOW() WHERE id = $1`, [orderId]);
+  const done = (await query('SELECT * FROM yearly_readings WHERE order_id = $1', [orderId])).rows;
+  await query(`UPDATE yearly_orders SET status = 'generating', started_at = COALESCE(started_at, NOW()), error = NULL, updated_at = NOW() WHERE id = $1`, [orderId]);
 
   let out;
   try {
-    const input = toPipeline(order, people);
-    out = await generateYearly({ ...input, familyMonths: FAMILY_MONTHS, astro: d.astro, generate: d.generate, model: d.model, kinds: d.kinds });
+    out = await generateYearly({
+      ...toPipeline(order, people), familyMonths: FAMILY_MONTHS, astro: d.astro, generate: d.generate, model: d.model, kinds: d.kinds,
+      reuse: new Map(done.map((r) => [r.job_key, { ...r, key: r.job_key }])),
+      onResult: (r, job, astro) => storeReading(query, orderId, r, job, astro),
+    });
   } catch (e) {
     await query(`UPDATE yearly_orders SET status = 'failed', error = $2, updated_at = NOW() WHERE id = $1`, [orderId, `${e.name}: ${e.message}`]);
     throw e;
   }
+  await query('UPDATE yearly_orders SET usage = $2, updated_at = NOW() WHERE id = $1', [orderId, json(out.usage)]);
+  return { ...(await deliverOrder(orderId, d)), usage: out.usage };
+}
 
-  const jobsByKey = new Map(out.jobs.map((j) => [j.key, j]));
-  const rows = [];
-  for (const r of out.results) {
-    const job = jobsByKey.get(r.key);
-    const personId = r.kind === 'personal_page' ? r.key.split(':')[1] : null;
-    const row = (await query(
-      `INSERT INTO yearly_readings (order_id, person_id, job_key, kind, lang, status, attempts, data, draft, violations, draft_violations,
-         history, input, astro, error, model, usage)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
-       ON CONFLICT (order_id, job_key) DO UPDATE SET status = EXCLUDED.status, attempts = EXCLUDED.attempts, data = EXCLUDED.data,
-         draft = EXCLUDED.draft, violations = EXCLUDED.violations, draft_violations = EXCLUDED.draft_violations, history = EXCLUDED.history,
-         input = EXCLUDED.input, astro = EXCLUDED.astro, error = EXCLUDED.error, model = EXCLUDED.model, usage = EXCLUDED.usage, updated_at = NOW()
-       RETURNING id`,
-      [orderId, personId, r.key, r.kind, r.lang, r.status, r.attempts, json(r.data), json(r.draft ?? null), json(r.violations || []),
-        json(r.draft_violations || []), json(r.history || []), json(job?.input ?? null),
-        json(personId ? out.astro.people[personId] : null), r.error || r.editor_error || null, r.model || null, json(r.usage)],
-    )).rows[0];
-    rows.push({ id: row.id, ...r, personId });
-  }
+async function storeReading(query, orderId, r, job, astro) {
+  const personId = r.kind === 'personal_page' ? r.key.split(':')[1] : null;
+  await query(
+    `INSERT INTO yearly_readings (order_id, person_id, job_key, kind, lang, status, attempts, data, draft, violations, draft_violations,
+       history, input, astro, error, model, usage)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+     ON CONFLICT (order_id, job_key) DO UPDATE SET status = EXCLUDED.status, attempts = EXCLUDED.attempts, data = EXCLUDED.data,
+       draft = EXCLUDED.draft, violations = EXCLUDED.violations, draft_violations = EXCLUDED.draft_violations, history = EXCLUDED.history,
+       input = EXCLUDED.input, astro = EXCLUDED.astro, error = EXCLUDED.error, model = EXCLUDED.model, usage = EXCLUDED.usage, updated_at = NOW()
+     RETURNING id`,
+    [orderId, personId, r.key, r.kind, r.lang, r.status, r.attempts, json(r.data), json(r.draft ?? null), json(r.violations || []),
+      json(r.draft_violations || []), json(r.history || []), json(job?.input ?? null),
+      json(personId ? astro.people[personId] : null), r.error || r.editor_error || null, r.model || null, json(r.usage)],
+  );
+}
 
-  // deliver
-  const premium = await isPremium(query, order.email);
-  const tech = technicalMode({ premium });
-  for (const r of rows.filter((x) => x.kind === 'personal_page' && x.status === 'ready')) {
-    const p = people.find((x) => String(x.id) === r.personId);
-    await deliverPersonal(d, { order, person: p, readingId: r.id, data: r.data, brief: jobsByKey.get(r.key).input, astroP: out.astro.people[r.personId], technical: tech });
+// ---------------------------------------------------------------------------
+// Deliver
+// ---------------------------------------------------------------------------
+/**
+ * Email everything that is ready and not sent yet. Personal readings go to the person's own email (if given) or
+ * the order email; the group pieces go together, only when every one of them is ready. Held readings wait in the
+ * admin queue. A failed send leaves the reading unsent and the order 'failed' with a `delivery:` error, so it can
+ * be sent again later without generating anything.
+ */
+export async function deliverOrder(orderId, deps = {}) {
+  const d = { ...(await defaultDeps()), ...deps };
+  const { query } = d;
+  const order = (await query('SELECT * FROM yearly_orders WHERE id = $1', [orderId])).rows[0];
+  if (!order) throw new Error(`yearly order ${orderId} not found`);
+  const people = (await query('SELECT * FROM yearly_people WHERE order_id = $1 ORDER BY position', [orderId])).rows;
+  const rows = (await query('SELECT * FROM yearly_readings WHERE order_id = $1', [orderId])).rows;
+  const technical = technicalMode({ premium: await isPremium(query, order.email) });
+  const errors = [];
+  const attempt = async (fn) => { try { await fn(); } catch (e) { errors.push(e.message); console.error(`yearly order ${orderId}: email failed:`, e.message); } };
+
+  const unsent = (r) => r.status === 'ready' || r.status === 'approved';
+  for (const p of people) {
+    const r = rows.find((x) => x.kind === 'personal_page' && String(x.person_id) === String(p.id));
+    if (r && unsent(r)) await attempt(() => deliverPersonal(d, { order, person: p, reading: r, technical }));
   }
-  const groupRows = rows.filter((x) => GROUP_KINDS_JOB.has(x.kind));
-  if (groupRows.length && groupRows.every((x) => x.status === 'ready')) {
-    await deliverGroup(d, { order, rows: groupRows });
-  }
+  const group = rows.filter((x) => GROUP_KINDS_JOB.has(x.kind));
+  if (group.some(unsent) && group.every((x) => VISIBLE.includes(x.status))) await attempt(() => deliverGroup(d, { order, rows: group }));
 
   const held = rows.filter((x) => x.status === 'held').length;
-  const status = held === 0 ? 'sent' : held === rows.length ? 'held' : 'partly_held';
-  await query(`UPDATE yearly_orders SET status = $2, usage = $3, updated_at = NOW() WHERE id = $1`, [orderId, status, json(out.usage)]);
-  return { status, held, total: rows.length, usage: out.usage };
+  const status = errors.length ? 'failed' : held === 0 ? 'sent' : held === rows.length ? 'held' : 'partly_held';
+  await query('UPDATE yearly_orders SET status = $2, error = $3, updated_at = NOW() WHERE id = $1',
+    [orderId, status, errors.length ? `${DELIVERY_ERROR} ${errors[0]}` : null]);
+  return { status, held, total: rows.length };
 }
 
 /** A human released a held reading (optionally after editing `data`): email it now. */
@@ -220,34 +274,44 @@ export async function approveReading(readingId, { data = null, note = null } = {
   if (!r) throw new Error(`reading ${readingId} not found`);
   if (!['held', 'ready'].includes(r.status)) throw new Error(`reading ${readingId} is ${r.status}`);
   const finalData = data || r.data;
+  if (!finalData) throw new Error(`reading ${readingId} has no text (generation failed): retry the order instead`);
   await query(`UPDATE yearly_readings SET status = 'approved', data = $2, reviewer_note = $3, updated_at = NOW() WHERE id = $1`, [readingId, json(finalData), note]);
-  const order = (await query('SELECT * FROM yearly_orders WHERE id = $1', [r.order_id])).rows[0];
-  if (r.kind === 'personal_page') {
-    const person = (await query('SELECT * FROM yearly_people WHERE id = $1', [r.person_id])).rows[0];
-    await deliverPersonal(d, { order, person, readingId, data: finalData, brief: r.input, astroP: r.astro, technical: technicalMode({ premium: await isPremium(query, order.email) }) });
-  } else {
-    const rows = (await query('SELECT * FROM yearly_readings WHERE order_id = $1 AND person_id IS NULL', [r.order_id])).rows;
-    if (rows.every((x) => ['ready', 'approved'].includes(x.status))) await deliverGroup(d, { order, rows });
-  }
-  const left = (await query(`SELECT COUNT(*)::int AS n FROM yearly_readings WHERE order_id = $1 AND status = 'held'`, [r.order_id])).rows[0].n;
-  if (!left) await query(`UPDATE yearly_orders SET status = 'sent', updated_at = NOW() WHERE id = $1`, [r.order_id]);
-  return { ok: true };
+  return { ok: true, ...(await deliverOrder(r.order_id, d)) };
 }
 
-async function deliverPersonal(d, { order, person, readingId, data, brief, astroP, technical }) {
-  const appUrl = process.env.APP_URL || '';
-  const rendered = renderYearlyEmail({ data, brief: brief || buildBrief(person, astroP, { year: YEAR }), astroP, lang: order.lang, technical,
-    upgradeUrl: appUrl ? `${appUrl}/premium?from=yearly` : '' });
-  await d.send({ email: person?.email || order.email, name: person?.name }, rendered, { lang: order.lang, readingId: String(readingId) });
-  await d.query(`UPDATE yearly_readings SET status = 'sent', sent_at = NOW(), updated_at = NOW() WHERE id = $1`, [readingId]);
+/** Links for emails and pages. APP_URL must be the public address, or every link points to the wrong site. */
+export function links(order, appUrl = process.env.APP_URL || '') {
+  const base = appUrl.replace(/\/+$/, '');
+  return {
+    order: `${base}/2027/o/${order.id}`,
+    group: `${base}/2027/g/${order.share_code}`,
+    personal: (readingId) => `${base}/2027/r/${readingId}`,
+    invite: `${base}/2027?ref=${order.ref_code}`,
+    privacy: `${base}/privatumas`,
+  };
+}
+
+/** Group rows → renderGroupEmail() input (also used by the group web page). */
+export function groupContent(order, rows) {
+  const one = (k) => rows.find((x) => x.kind === k)?.data || null;
+  const months = rows.filter((x) => x.kind === 'family_month')
+    .map((x) => ({ month: +String(x.job_key).split(':')[2], ...x.data })).sort((a, b) => a.month - b.month);
+  return { kind: order.group_kind, name: order.group_name, lang: order.lang,
+    table: one('group_table'), connections: one('pair_connections'), superlatives: one('superlatives'), months };
+}
+
+async function deliverPersonal(d, { order, person, reading, technical }) {
+  const L = links(order);
+  const rendered = renderYearlyEmail({ data: reading.data, brief: reading.input || buildBrief(person, reading.astro, { year: YEAR }),
+    astroP: reading.astro, lang: order.lang, technical, upgradeUrl: process.env.YEARLY_UPGRADE_URL || '',
+    share: { page: L.personal(reading.id), invite: `${L.invite}&kind=family`, solo: order.group_kind === 'self', privacy: L.privacy } });
+  await d.send({ email: person?.email || order.email, name: person?.name }, rendered, { lang: order.lang, readingId: String(reading.id) });
+  await d.query(`UPDATE yearly_readings SET status = 'sent', sent_at = NOW(), updated_at = NOW() WHERE id = $1`, [reading.id]);
 }
 
 async function deliverGroup(d, { order, rows }) {
-  const one = (k) => rows.find((x) => x.kind === k)?.data || null;
-  const months = rows.filter((x) => x.kind === 'family_month')
-    .map((x) => ({ month: +String(x.job_key || x.key).split(':')[2], ...x.data })).sort((a, b) => a.month - b.month);
-  const rendered = renderGroupEmail({ kind: order.group_kind, name: order.group_name, lang: order.lang,
-    table: one('group_table'), connections: one('pair_connections'), superlatives: one('superlatives'), months });
+  const L = links(order);
+  const rendered = renderGroupEmail({ ...groupContent(order, rows), share: { page: L.group, invite: L.invite, privacy: L.privacy } });
   await d.send({ email: order.email }, rendered, { lang: order.lang, readingId: String(order.id) });
   for (const x of rows) await d.query(`UPDATE yearly_readings SET status = 'sent', sent_at = NOW(), updated_at = NOW() WHERE id = $1`, [x.id]);
 }

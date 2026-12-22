@@ -857,6 +857,8 @@ export async function runJobWithRetry(job, { retries = 1, editor, ...opts } = {}
  *   astro: precomputed fetchAstro() result (skips the astro service); generate: test double for generateJSON.
  *   kinds: only these job kinds (e.g. ['family_month'] for a cheaper re-run).
  *   Family months of a group are written in order; each prompt lists the months already written.
+ *   reuse: Map(job key → finished result) from an interrupted run; those jobs are not paid for again.
+ *   onResult(result, job, astro): called as each new reading finishes, so it can be stored right away.
  *   Without groups, all people form one group (when >1). products defaults to both.
  * @returns {Promise<{astro, jobs:object[], results:object[], ready:object[], held:object[], violations:object[], usage:object}>}
  *   Each result has status 'ready' | 'held'; `draft` and `data` (final) are both kept for storage.
@@ -864,13 +866,15 @@ export async function runJobWithRetry(job, { retries = 1, editor, ...opts } = {}
 export async function generateYearly({
   people, groups, lang = 'lt', model, effort = process.env.YEARLY_EFFORT || 'medium', editor, retries = 1,
   astroUrl, astro, products = ['personal', 'group'], concurrency = 4, generate, familyMonths, kinds,
+  reuse = new Map(), onResult = async () => {},
 } = {}) {
   const ps = people.map((p, i) => ({ ...p, id: personId(p, i) }));
   const gs = (groups?.length ? groups : (ps.length > 1 ? [{ id: 'group', memberIds: ps.map((p) => p.id) }] : []))
     .map((g, i) => ({ ...g, id: g.id || `group-${i}`, members: g.memberIds.map((id) => ps.find((p) => p.id === id)) }));
   const pairs = [...new Set(gs.flatMap((g) => g.members.flatMap((a, i) => g.members.slice(i + 1).map((b) => pairKey(a.id, b.id)))))]
     .map((k) => k.split('|'));
-  astro = astro || await fetchAstro(ps, { astroUrl, pairs });
+  // named, so callers can tell "nothing was generated or paid for yet" from every later failure
+  astro = astro || await fetchAstro(ps, { astroUrl, pairs }).catch((e) => { throw Object.assign(new Error(e.message), { name: 'AstroError' }); });
 
   let jobs = buildJobs({ people: ps, groups: gs, astro, langs: [lang], products, ...(familyMonths ? { familyMonths } : {}) });
   if (kinds) jobs = jobs.filter((j) => kinds.includes(j.kind));
@@ -886,12 +890,18 @@ export async function generateYearly({
     chains.get(g).push(j);
   }
   const byKey = new Map();
+  const run = async (j) => {
+    if (reuse.has(j.key)) return reuse.get(j.key);
+    const r = await runJobWithRetry(j, opts);
+    await onResult(r, j, astro);
+    return r;
+  };
   await mapLimit(tasks, concurrency, async (t) => {
-    if (!t.chain) { byKey.set(t.key, await runJobWithRetry(t, opts)); return; }
+    if (!t.chain) { byKey.set(t.key, await run(t)); return; }
     const written = [];
     for (const j0 of chains.get(t.chain).sort((a, b) => a.meta.month - b.meta.month)) {
       const j = withEarlierMonths(j0, written);
-      const r = await runJobWithRetry(j, opts);
+      const r = await run(j);
       byKey.set(j.key, r);
       const idx = jobs.indexOf(j0);
       if (idx >= 0) jobs[idx] = j; // keep the prompt that was actually used
@@ -905,7 +915,7 @@ export async function generateYearly({
     results,
     ready: results.filter((r) => r.status === 'ready'),
     held: results.filter((r) => r.status === 'held'),
-    violations: results.flatMap((r) => r.violations.map((v) => ({ key: r.key, ...v }))),
+    violations: results.flatMap((r) => (r.violations || []).map((v) => ({ key: r.key, ...v }))),
     usage: sumUsage(results.map((r) => r.usage)),
   };
 }

@@ -372,6 +372,7 @@ export async function sendYearlyEmail({ email, name }, rendered, { lang = 'lt', 
     'message-html': rendered.html,
     'message-txt': rendered.text,
     'campaign-type': 'transac',
-    headers: { 'Reply-To': config.sweego.replyEmail },
+    // to a person: the automatic reply address only knows daily subscribers and ignores everyone else
+    headers: { 'Reply-To': process.env.CONTACT_EMAIL || config.sweego.replyEmail },
   }, { emailType: 'yearly-2027', language: lang, userId: readingId });
 }

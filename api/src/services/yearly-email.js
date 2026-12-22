@@ -39,6 +39,8 @@ export const LABELS = {
     subject: (name, y) => `${name}, jūsų ${y}-ieji metai`,
     preheader: 'Visi metai mėnuo po mėnesio, geriausios dienos ir metų devizas.',
     footer: 'Datos ir skaičiai apskaičiuoti pagal jūsų gimimo duomenis. Tekstas – orientyras, ne likimo nuosprendis.',
+    sharePage: 'Skaitinys internete', shareNote: 'Šią asmeninę nuorodą galite išsisaugoti arba persiųsti žmogui, kuriam skaitinys skirtas.',
+    inviteSolo: 'Pridėkite savo šeimą', inviteSoloNote: 'Sužinokite, kokie metai laukia jūsų artimųjų ir kada jums kartu seksis geriausiai. Tai nemokama.',
   },
   en: {
     glance: 'At a glance', word: 'Word of the year', strongest: 'Strongest area', careful: 'Take care', bestMonths: 'Best months',
@@ -56,8 +58,22 @@ export const LABELS = {
     subject: (name, y) => `${name}, your ${y}`,
     preheader: 'The whole year month by month, your best days and a motto.',
     footer: 'Dates and numbers are computed from your birth data. The text is a guide, not a verdict.',
+    sharePage: 'Read it online', shareNote: 'Keep this personal link, or forward it to the person this reading is for.',
+    inviteSolo: 'Add your family', inviteSoloNote: 'See what the year holds for your people and when you do best together. It is free.',
   },
 };
+
+/** Call-to-action box used in the emails. Text comes from LABELS, urls from links() – never from the model. */
+const ctaBox = ({ url, label, note }) => `<div style="margin:24px 0;padding:18px;background:#f0eafb;border-radius:10px;text-align:center">`
+  + `<p style="margin:0 0 12px;line-height:1.5;font-size:15px">${esc(note)}</p>`
+  + `<a href="${esc(url)}" style="display:inline-block;background:#5b3f9e;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold">${esc(label)}</a></div>`;
+export const BRAND = 'Vakarinė';
+const PRIVACY = { lt: 'Privatumas', en: 'Privacy' };
+/** Full email document around the reading body. */
+const emailDoc = ({ lang, preheader, top = '', body, bottom = '', privacy }) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>`
+  + `<body style="margin:0;background:#faf8ff"><div style="display:none;max-height:0;overflow:hidden">${esc(preheader)}</div>`
+  + `<div style="max-width:620px;margin:0 auto;padding:24px 16px;font-family:Georgia,'Times New Roman',serif;color:#222;font-size:16px">${top}${body}${bottom}`
+  + `<p style="margin:12px 0 0;font-size:12px;color:#888">${BRAND}${privacy ? ` · <a href="${esc(privacy)}" style="color:#888">${PRIVACY[lang] || PRIVACY.lt}</a>` : ''}</p></div></body></html>`;
 
 const monthName = (m, lang) => (lang === 'lt' ? cap(MONTHS_LT.nom[m - 1]) : MONTHS_EN[m - 1]);
 
@@ -122,10 +138,11 @@ export function technicalAppendix(astroP, { lang = 'lt', year = 2027 } = {}) {
  * @param {object} [args.astroP]   fetchAstro().people[id] – for the technical appendix
  * @param {'lt'|'en'} [args.lang]
  * @param {'full'|'teaser'|'none'} [args.technical]
- * @param {string} [args.upgradeUrl]  link for the teaser
- * @returns {{subject:string, preheader:string, html:string, text:string}}
+ * @param {string} [args.upgradeUrl]  link for the teaser; without it the teaser is left out (nothing to offer yet)
+ * @param {{page:string, invite:string, solo?:boolean, privacy?:string}} [args.share]  links for the email's share block
+ * @returns {{subject:string, preheader:string, html:string, text:string, body:string}}  body = the reading only (web page)
  */
-export function renderYearlyEmail({ data, brief, astroP = null, lang = 'lt', technical = 'teaser', upgradeUrl = '' }) {
+export function renderYearlyEmail({ data, brief, astroP = null, lang = 'lt', technical = 'teaser', upgradeUrl = '', share = null }) {
   const L = LABELS[lang] || LABELS.lt;
   const y = brief.year;
   const d = (iso) => formatDate(iso, lang);
@@ -207,18 +224,23 @@ export function renderYearlyEmail({ data, brief, astroP = null, lang = 'lt', tec
       H.push(`<p style="margin:0 0 6px">${b(L.eclipses)}</p><ul style="margin:0 0 12px;padding-left:20px;line-height:1.5;font-size:14px">${tech.eclipses.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>`);
       T.push(L.eclipses, ...tech.eclipses.map((x) => `- ${x.text}`), '');
     }
-  } else if (technical === 'teaser') {
-    p(`${b(`${L.technical}.`)} ${esc(L.teaser)}${upgradeUrl ? ` <a href="${esc(upgradeUrl)}" style="color:#6b4fb0">${esc(L.teaserCta)} →</a>` : ''}`,
-      `${L.technical}. ${L.teaser}${upgradeUrl ? ` ${L.teaserCta}: ${upgradeUrl}` : ''}`);
+  } else if (technical === 'teaser' && upgradeUrl) {
+    p(`${b(`${L.technical}.`)} ${esc(L.teaser)} <a href="${esc(upgradeUrl)}" style="color:#6b4fb0">${esc(L.teaserCta)} →</a>`,
+      `${L.technical}. ${L.teaser} ${L.teaserCta}: ${upgradeUrl}`);
   }
 
   H.push(`<p style="margin:28px 0 0;font-size:12px;color:#888">${esc(L.footer)}</p>`);
   T.push('', L.footer);
 
-  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>`
-    + `<body style="margin:0;background:#faf8ff"><div style="display:none;max-height:0;overflow:hidden">${esc(L.preheader)}</div>`
-    + `<div style="max-width:620px;margin:0 auto;padding:24px 16px;font-family:Georgia,'Times New Roman',serif;color:#222;font-size:16px">${H.join('\n')}</div></body></html>`;
-  return { subject: L.subject(brief.name, y), preheader: L.preheader, html, text: T.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
+  const cta = [];
+  if (share) {
+    cta.push({ url: share.page, label: L.sharePage, note: L.shareNote });
+    if (share.solo) cta.push({ url: share.invite, label: L.inviteSolo, note: L.inviteSoloNote });
+    for (const c of cta) T.push('', c.note, `${c.label}: ${c.url}`);
+  }
+  const body = H.join('\n');
+  const html = emailDoc({ lang, preheader: L.preheader, body, bottom: cta.map(ctaBox).join(''), privacy: share?.privacy });
+  return { subject: L.subject(brief.name, y), preheader: L.preheader, html, body, text: T.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
 }
 
 const GROUP_LABELS = {
@@ -228,6 +250,8 @@ const GROUP_LABELS = {
     month: { family: 'Šeimos mėnuo', friends: 'Draugų mėnuo' },
     preheader: 'Visas stalas, ryšiai ir metų titulai – skaitykite kartu.',
     footer: 'Datos apskaičiuotos pagal gimimo duomenis. Asmeniniai skaitiniai siunčiami atskirai.',
+    share: { family: 'Atverti ir siųsti šeimai', friends: 'Atverti ir siųsti draugams' },
+    shareNote: 'Nuorodą įmeskite į bendrą pokalbį – visi galės skaityti kartu, registruotis nereikia.',
   },
   en: {
     subject: { family: (n) => `${n || 'Your family'}: 2027`, friends: (n) => `${n || 'Your friends'}: 2027` },
@@ -235,6 +259,8 @@ const GROUP_LABELS = {
     month: { family: 'Family month', friends: 'Friends’ month' },
     preheader: 'The whole table, connections and titles – read them together.',
     footer: 'Dates are computed from birth data. Personal readings are sent separately.',
+    share: { family: 'Open and send to the family', friends: 'Open and send to your friends' },
+    shareNote: 'Drop the link into your group chat: everyone can read it, no sign-up needed.',
   },
 };
 
@@ -242,7 +268,7 @@ const GROUP_LABELS = {
  * Group pieces → one email (table, connections, titles, family/friends months).
  * @param {{kind:'family'|'friends', name?:string, lang?:'lt'|'en', table?:object, connections?:object, superlatives?:object, months?:object[]}} args
  */
-export function renderGroupEmail({ kind = 'family', name = null, lang = 'lt', table = null, connections = null, superlatives = null, months = [] }) {
+export function renderGroupEmail({ kind = 'family', name = null, lang = 'lt', table = null, connections = null, superlatives = null, months = [], share = null }) {
   const G = GROUP_LABELS[lang] || GROUP_LABELS.lt;
   const k = kind === 'friends' ? 'friends' : 'family';
   const t = (s) => fixDates(s, lang);
@@ -272,8 +298,10 @@ export function renderGroupEmail({ kind = 'family', name = null, lang = 'lt', ta
   }
   H.push(`<p style="margin:28px 0 0;font-size:12px;color:#888">${esc(G.footer)}</p>`);
   T.push('', G.footer);
-  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>`
-    + `<body style="margin:0;background:#faf8ff"><div style="display:none;max-height:0;overflow:hidden">${esc(G.preheader)}</div>`
-    + `<div style="max-width:620px;margin:0 auto;padding:24px 16px;font-family:Georgia,'Times New Roman',serif;color:#222;font-size:16px">${H.join('\n')}</div></body></html>`;
-  return { subject: G.subject[k](name), preheader: G.preheader, html, text: T.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
+  // The group link goes first: the reading is long, and sending it to the family chat is the point of this email.
+  const box = share ? { url: share.page, label: G.share[k], note: G.shareNote } : null;
+  if (box) T.unshift(box.note, `${box.label}: ${box.url}`, '');
+  const body = H.join('\n');
+  const html = emailDoc({ lang, preheader: G.preheader, top: box ? ctaBox(box) : '', body, bottom: box ? ctaBox(box) : '', privacy: share?.privacy });
+  return { subject: G.subject[k](name), preheader: G.preheader, html, body, text: T.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
 }

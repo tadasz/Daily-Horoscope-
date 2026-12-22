@@ -14,28 +14,41 @@ import adminRouter from './routes/admin.js';
 import feedbackRouter from './routes/feedback.js';
 import checkoutRouter from './routes/checkout.js';
 import creemWebhookRouter from './routes/creem-webhook.js';
-import { yearlyRouter, yearlyAdminRouter, resumeYearlyOrders } from './routes/yearly.js';
+import { yearlyRouter, yearlyAdminRouter, yearlyPagesRouter, startYearlySweep } from './routes/yearly.js';
+import { rateLimit, clientIp } from './rate-limit.js';
 import { setupDailyCron } from './cron/dailyHoroscope.js';
 import path from 'path';
-import { fileURLToPath } from 'url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Serve landing page
-const landingDir = path.resolve(__dirname, '../landing');
+const { landingDir } = config;
+// The 2027 reading is what we launch with, so the home page goes there (query kept: invite codes, campaign tags).
+// The daily-horoscope page is still at /?lang=lt and /?lang=en.
+app.get('/', (req, res, next) => {
+  if (req.query.lang) return next();
+  const i = req.originalUrl.indexOf('?');
+  res.redirect(302, `/2027${i < 0 ? '' : req.originalUrl.slice(i)}`);
+});
+app.use(yearlyPagesRouter); // before the static files, which hold the raw page templates
 app.use(express.static(landingDir));
 app.get('/', (req, res) => res.sendFile('index.html', { root: landingDir }));
 
 // Serve Lithuanian page
-app.use('/lt', express.static(path.resolve(__dirname, '../landing/lt')));
+app.use('/lt', express.static(path.join(landingDir, 'lt')));
 app.get('/lt', (req, res) => res.redirect('/?lang=lt'));
 
 // API routes
-app.post('/subscribe', subscribeRoute);
+// Every daily signup costs a welcome reading now and an email a day after that
+const subscribePerIp = rateLimit({ max: parseInt(process.env.DAILY_SIGNUPS_PER_IP_HOUR || '5', 10), windowMs: 60 * 60 * 1000 });
+const subscribeTotal = rateLimit({ max: parseInt(process.env.DAILY_SIGNUPS_PER_DAY || '50', 10), windowMs: 24 * 60 * 60 * 1000 });
+app.post('/subscribe', (req, res, next) => {
+  if (!subscribePerIp(clientIp(req)) || !subscribeTotal('all')) return res.status(429).json({ error: 'Too many signups right now. Please try again later.' });
+  next();
+}, subscribeRoute);
 app.post('/webhook/email', webhookRoute);
 app.use('/webhook', webhookRouter);
 app.use('/admin/yearly', yearlyAdminRouter);
@@ -53,9 +66,6 @@ app.get('/api/settings/:token/memories', listMemoriesRoute);
 app.delete('/api/settings/:token/memories', deleteAllMemoriesRoute);
 app.delete('/api/settings/:token/memories/:id', deleteMemoryRoute);
 app.get('/api/welcome-status/:token', welcomeStatusRoute);
-
-// 2027 yearly signup page
-app.get('/2027', (req, res) => res.sendFile('2027.html', { root: path.resolve(__dirname, '../landing/lt') }));
 
 // Quiz
 app.get('/quiz', (req, res) => {
@@ -104,5 +114,5 @@ app.get('/health', async (req, res) => {
 app.listen(config.port, () => {
   console.log(`🔮 Horoscope API running on port ${config.port}`);
   setupDailyCron();
-  resumeYearlyOrders();
+  startYearlySweep();
 });

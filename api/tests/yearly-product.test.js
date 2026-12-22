@@ -9,7 +9,11 @@ import { fileURLToPath } from 'node:url';
 import { buildJobs, runJobWithRetry, generateYearly, monthRepetition, familyMonthFacts, holidayTrips, homeHolidayDays, checkOutput } from '../src/services/yearly.js';
 import { buildBrief, holidays } from '../src/services/yearly-brief.js';
 import { renderYearlyEmail, renderGroupEmail, technicalAppendix, fixDates } from '../src/services/yearly-email.js';
-import { parseSignup, parseBirthDate, toPipeline, processOrder, approveReading, FAMILY_MONTHS } from '../src/services/yearly-orders.js';
+import {
+  parseSignup, parseBirthDate, toPipeline, processOrder, deliverOrder, approveReading, budgetLeft, estimateUsd, links, FAMILY_MONTHS,
+} from '../src/services/yearly-orders.js';
+import { personalPage, groupPage, groupRows, orderView, privacyPage, SHARE_TEXT } from '../src/services/yearly-pages.js';
+import { rateLimit, clientIp } from '../src/rate-limit.js';
 import { mockGenerateFor } from '../../eval/run.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -162,9 +166,9 @@ function fakeDb(order, ppl) {
     if (s.startsWith('SELECT * FROM yearly_orders WHERE id')) return { rows: db.orders.filter((o) => o.id === params[0]) };
     if (s.startsWith('SELECT * FROM yearly_people WHERE order_id')) return { rows: db.people };
     if (s.startsWith('SELECT * FROM yearly_people WHERE id')) return { rows: db.people.filter((p) => p.id === params[0]) };
-    if (s.startsWith('UPDATE yearly_orders SET status = $2')) { Object.assign(db.orders[0], { status: params[1] }); return { rows: [] }; }
+    if (s.startsWith('UPDATE yearly_orders SET status = $2')) { Object.assign(db.orders[0], { status: params[1], error: params[2] }); return { rows: [] }; }
+    if (s.startsWith('UPDATE yearly_orders SET usage = $2')) { db.orders[0].usage = JSON.parse(params[1]); return { rows: [] }; }
     if (s.startsWith("UPDATE yearly_orders SET status = 'generating'")) { db.orders[0].status = 'generating'; return { rows: [] }; }
-    if (s.startsWith("UPDATE yearly_orders SET status = 'sent'")) { db.orders[0].status = 'sent'; return { rows: [] }; }
     if (s.startsWith('INSERT INTO yearly_readings')) {
       const [order_id, person_id, job_key, kind, lang, status, attempts, data, draft, violations, , , input, astroP] = params;
       const row = { id: `r${db.readings.length + 1}`, order_id, person_id, job_key, kind, lang, status, attempts, data: JSON.parse(data),
@@ -175,16 +179,27 @@ function fakeDb(order, ppl) {
     if (s.startsWith("UPDATE yearly_readings SET status = 'sent'")) { db.readings.find((r) => r.id === params[0]).status = 'sent'; return { rows: [] }; }
     if (s.startsWith("UPDATE yearly_readings SET status = 'approved'")) { Object.assign(db.readings.find((r) => r.id === params[0]), { status: 'approved', data: JSON.parse(params[1]) }); return { rows: [] }; }
     if (s.startsWith('SELECT * FROM yearly_readings WHERE id')) return { rows: db.readings.filter((r) => r.id === params[0]) };
-    if (s.startsWith('SELECT * FROM yearly_readings WHERE order_id')) return { rows: db.readings.filter((r) => !r.person_id) };
-    if (s.startsWith('SELECT COUNT(*)::int AS n FROM yearly_readings')) return { rows: [{ n: db.readings.filter((r) => r.status === 'held').length }] };
+    if (s.startsWith('SELECT * FROM yearly_readings WHERE order_id')) return { rows: db.readings.map((r) => ({ ...r })) };
     if (s.startsWith('SELECT premium FROM users')) return { rows: [] };
     throw new Error(`fakeDb: unexpected SQL: ${s.slice(0, 80)}`);
   };
   return { db, query };
 }
 
+const CODES = { share_code: 'a'.repeat(32), ref_code: 'ref1234567' };
+/** Family order of Tomas and Gintarė with the jobs generateYearly will build, so the mock can answer each prompt. */
+function familyOrder(extra = {}) {
+  const order = { id: 'o1', email: 'creator@x.lt', lang: 'lt', group_kind: 'family', group_name: null, status: 'pending', ...CODES, ...extra };
+  const ppl = ['tomas', 'gintare'].map((id, i) => ({ id, position: i, name: P(id).name, gender: P(id).gender, birth_date: P(id).birth_date,
+    birth_time_mode: P(id).birth_time ? 'exact' : 'unknown', birth_time: P(id).birth_time || null, birth_place: P(id).city, country: 'LT', email: null }));
+  const input = toPipeline(order, ppl);
+  const jobs = buildJobs({ people: input.people, groups: input.groups.map((g) => ({ ...g, members: g.memberIds.map((id) => input.people.find((p) => p.id === id)) })), astro, langs: ['lt'], familyMonths: FAMILY_MONTHS });
+  return { order, ppl, jobs, ...fakeDb(order, ppl) };
+}
+const quiet = async (fn) => { const e = console.error; console.error = () => {}; try { return await fn(); } finally { console.error = e; } };
+
 test('processOrder: ready readings are emailed, a held one waits; approval sends it', async () => {
-  const order = { id: 'o1', email: 'creator@x.lt', lang: 'lt', group_kind: 'family', group_name: null };
+  const order = { id: 'o1', email: 'creator@x.lt', lang: 'lt', group_kind: 'family', group_name: null, ...CODES };
   const ids = ['tomas', 'gintare'];
   const ppl = ids.map((id, i) => ({ id, position: i, name: P(id).name, gender: P(id).gender, birth_date: P(id).birth_date,
     birth_time_mode: P(id).birth_time ? 'exact' : 'unknown', birth_time: P(id).birth_time || null, birth_place: P(id).city, country: 'LT',
@@ -291,4 +306,133 @@ test('travel windows are not trips; no trip is suggested on Kūčios, Christmas,
   const fm = buildJobs({ people: members, groups: [{ id: 'g', kind: 'family', members }], astro, langs: ['lt'], products: ['group'], familyMonths: [12] })
     .find((j) => j.kind === 'family_month');
   assert.ok(checkOutput(fm, { text: 'Gruodžio 22–24 d. Tomas ir Matas kartu išvyks.' }).some((x) => x.rule === 'holiday_trip' && x.severity === 'error'));
+});
+
+test('an email outage costs nothing extra: readings are kept, only the unsent ones go out later', async () => {
+  const { db, query, jobs } = familyOrder();
+  const generate = mockGenerate(jobs);
+  const sent = [];
+  let down = true;
+  const send = async (to, r) => { if (down && sent.length >= 1) throw new Error('Sweego error 500'); sent.push(r.subject); };
+  const first = await quiet(() => processOrder('o1', { query, send, generate, astro }));
+  assert.equal(first.status, 'failed');
+  assert.match(db.orders[0].error, /^delivery: Sweego error 500/);
+  assert.equal(sent.length, 1);
+  assert.ok(db.readings.every((r) => ['ready', 'sent'].includes(r.status)), 'finished readings are kept');
+  // the creator can still read everything on the web while email is down
+  const view = orderView(db.orders[0], db.people, db.readings);
+  assert.equal(view.status, 'sent');
+  assert.ok(view.group && view.people.every((p) => p.url));
+
+  down = false;
+  const calls = generate.calls.length;
+  const second = await deliverOrder('o1', { query, send });
+  assert.equal(second.status, 'sent');
+  assert.equal(generate.calls.length, calls, 'nothing generated again');
+  assert.equal(sent.length, 3); // two personal readings + one group email
+  assert.equal(new Set(sent).size, 3, 'nobody gets the same email twice');
+});
+
+test('an interrupted order (deploy, crash) reuses finished readings instead of paying for them again', async () => {
+  const { db, query, jobs } = familyOrder();
+  const generate = mockGenerate(jobs);
+  const send = async () => {};
+  await processOrder('o1', { query, send, generate, astro });
+  // as if the API had stopped before the last three months were written
+  db.readings.splice(0, db.readings.length, ...db.readings.filter((r) => !/family_month:o1:1[0-2]:/.test(r.job_key)).map((r) => ({ ...r, status: 'ready' })));
+  db.orders[0].status = 'generating';
+  const again = mockGenerate(jobs);
+  const res = await processOrder('o1', { query, send, generate: again, astro });
+  assert.equal(res.status, 'sent');
+  assert.deepEqual([...new Set(again.calls.filter((c) => c.step === 'draft').map((c) => c.key))],
+    ['family_month:o1:10:lt', 'family_month:o1:11:lt', 'family_month:o1:12:lt']);
+  assert.equal(db.readings.length, jobs.length);
+});
+
+test('daily budget: counts people and groups started in the last 24 h', async () => {
+  assert.ok(Math.abs(estimateUsd({ people: 1 }) - 0.46) < 1e-9);
+  assert.ok(Math.abs(estimateUsd({ people: 4, group: true }) - 3.44) < 1e-9);
+  const query = async () => ({ rows: [{ people: 10, groups: 2 }] });
+  assert.ok(Math.abs(await budgetLeft(query, { limit: 50 }) - (50 - 4.6 - 3.2)) < 1e-9);
+  assert.ok(await budgetLeft(query, { limit: 5 }) < 0);
+});
+
+test('signup: invite code is kept, junk is dropped; no links or markup in names', () => {
+  const base = { email: 'a@b.lt', people: [{ name: 'Ona-Marija', birth_date: '1990-01-01' }] };
+  assert.equal(parseSignup({ ...base, ref: 'Ref1234567' }).order.ref, 'ref1234567');
+  assert.equal(parseSignup({ ...base, ref: '<script>' }).order.ref, null);
+  for (const name of ['Visit http://spam.lt', '<b>Ona</b>', 'Ona 777']) {
+    assert.ok(parseSignup({ ...base, people: [{ name, birth_date: '1990-01-01' }] }).errors.includes('people[0].name'), name);
+  }
+  assert.ok(parseSignup({ ...base, group_name: 'www.spam.lt' }).errors.includes('group_name'));
+  assert.deepEqual(parseSignup({ ...base, group_name: 'Petraičiai & Co 2' }).errors, []);
+});
+
+test('sharing: an invite link never opens a reading, and the group page does not list personal ones', async () => {
+  const { db, query, jobs } = familyOrder();
+  const mails = [];
+  process.env.APP_URL = 'https://v.test/';
+  await processOrder('o1', { query, send: async (to, r) => mails.push(r), generate: mockGenerate(jobs), astro });
+  delete process.env.APP_URL;
+  const [order] = db.orders;
+  const L = links(order, 'https://v.test');
+  assert.equal(L.invite, 'https://v.test/2027?ref=ref1234567');
+  assert.ok(!L.invite.includes(order.id) && !L.invite.includes(order.share_code));
+
+  const groupMail = mails.find((m) => /šeimos/.test(m.subject));
+  assert.ok(groupMail.html.includes(L.group) && groupMail.text.includes(L.group), 'group email carries the family chat link');
+  const personal = db.readings.filter((r) => r.kind === 'personal_page');
+  for (const r of personal) assert.ok(mails.some((m) => m.html.includes(L.personal(r.id))), 'personal email carries its own link');
+  assert.ok(mails.every((m) => !m.html.includes('/premium')), 'no dead upgrade link');
+
+  const page = groupPage({ order, people: db.people, rows: db.readings.filter((r) => r.kind !== 'personal_page'), appUrl: 'https://v.test' });
+  assert.ok(page.includes('noindex') && page.includes('https://v.test/og-2027.png'));
+  assert.ok(page.includes('/2027?ref=ref1234567&amp;kind=family'), 'reader can become the next creator');
+  for (const secret of [order.id, order.email, ...personal.map((r) => `/2027/r/${r.id}`)]) assert.ok(!page.includes(`"${secret}`) && !page.includes(`>${secret}`), secret);
+  const mine = personalPage({ order, person: db.people[0], reading: personal[0], appUrl: 'https://v.test' });
+  assert.ok(!mine.includes(order.share_code) && !mine.includes(order.email));
+});
+
+test('pages escape everything written by users or the model', async () => {
+  const { db, query, jobs } = familyOrder({ group_name: '"><script>alert(1)</script>' });
+  await processOrder('o1', { query, send: async () => {}, generate: mockGenerate(jobs), astro });
+  const table = db.readings.find((r) => r.kind === 'group_table');
+  table.data.title = '"><img src=x onerror=alert(2)>';
+  const page = groupPage({ order: db.orders[0], people: db.people, rows: db.readings.filter((r) => r.kind !== 'personal_page'), appUrl: '' });
+  assert.ok(!page.includes('<script>alert') && !page.includes('<img src=x'));
+});
+
+test('order page: queue, progress, partly held and failed states', () => {
+  const order = { id: 'o1', group_kind: 'family', ...CODES };
+  const ppl = [{ id: 'a', name: 'Tomas', gender: 'm', birth_date: '1964-11-03' }, { id: 'b', name: 'Marius', gender: 'm', birth_date: '2025-06-01' }];
+  assert.equal(orderView({ ...order, status: 'pending' }, ppl, [], { queued: true }).status, 'queued');
+  const v = orderView({ ...order, status: 'generating' }, ppl, [{ id: 'r1', kind: 'personal_page', person_id: 'a', status: 'ready' }]);
+  assert.deepEqual(v.progress, { ready: 1, total: 17 });
+  assert.deepEqual([v.people[0].url, v.people[1].url, v.group], ['/2027/r/r1', null, null]);
+  const rows = [{ id: 'r1', kind: 'personal_page', person_id: 'a', status: 'sent' }, { id: 'g', kind: 'group_table', status: 'held' }];
+  const p = orderView({ ...order, status: 'partly_held' }, ppl, rows);
+  assert.deepEqual([p.status, p.group], ['partly_ready', null]);
+  // a held month does not hide the family's link; it is left out until a human releases it
+  const table = { id: 'g', kind: 'group_table', status: 'ready' }; const heldMonth = { id: 'm', kind: 'family_month', status: 'held' };
+  assert.equal(orderView({ ...order, status: 'partly_held' }, ppl, [table, heldMonth]).group.url, `/2027/g/${CODES.share_code}`);
+  assert.deepEqual(groupRows([table, heldMonth, rows[0]]), [table]);
+  assert.equal(orderView({ ...order, status: 'failed', error: 'Error: astro' }, ppl, []).status, 'delayed');
+  assert.match(SHARE_TEXT.personal(ppl[0]), /^Tomai, /);
+  assert.match(SHARE_TEXT.personal(ppl[1]), /mažylio.*tėveliams/); // a baby's reading speaks to the parents
+});
+
+test('rate limit and visitor address', () => {
+  let t = 0;
+  const allow = rateLimit({ max: 2, windowMs: 100, now: () => t });
+  assert.deepEqual([allow('a'), allow('a'), allow('a'), allow('b')], [true, true, false, true]);
+  t = 101;
+  assert.equal(allow('a'), true);
+  const req = (remoteAddress, headers = {}) => ({ socket: { remoteAddress }, headers });
+  assert.equal(clientIp(req('203.0.113.9', { 'cf-connecting-ip': '1.1.1.1', 'x-forwarded-for': '2.2.2.2' })), '203.0.113.9'); // direct: headers can be faked
+  assert.equal(clientIp(req('::ffff:172.18.0.1', { 'cf-connecting-ip': '1.1.1.1', 'x-forwarded-for': '1.1.1.1, 104.21.0.1' })), '1.1.1.1');
+  assert.equal(clientIp(req('127.0.0.1', { 'x-forwarded-for': '9.9.9.9, 2.2.2.2' })), '2.2.2.2');
+});
+
+test('privacy page names the contact', () => {
+  assert.match(privacyPage({ name: 'Testas', email: 'labas@x.lt' }), /Testas[\s\S]*mailto:labas@x\.lt/);
 });

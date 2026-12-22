@@ -38,7 +38,8 @@ console.log(`Estimated cost ≈ $${est.toFixed(2)} (a retry can at most double o
 if (!confirm) { console.log('Add --confirm to run.'); process.exit(0); }
 
 // in-memory tables
-const order = { id: `order-${groupId}`, email: 'creator@example.invalid', lang: 'lt', group_kind: kind, group_name: g.name === 'Šeima' ? null : g.name, status: 'pending' };
+const order = { id: `order-${groupId}`, email: 'creator@example.invalid', lang: 'lt', group_kind: kind, group_name: g.name === 'Šeima' ? null : g.name, status: 'pending',
+  share_code: 'eval', ref_code: 'eval' };
 const people = members.map((p, i) => ({ id: p.id, order_id: order.id, position: i, name: p.name, gender: p.gender, birth_date: p.birth_date,
   birth_time_mode: p.birth_time ? 'exact' : 'unknown', birth_time: p.birth_time || null, birth_place: p.city || null, country: p.country || 'LT', email: null }));
 const readings = [];
@@ -47,12 +48,15 @@ async function query(sql, params = []) {
   if (s.startsWith('SELECT * FROM yearly_orders WHERE id')) return { rows: [order] };
   if (s.startsWith('SELECT * FROM yearly_people WHERE order_id')) return { rows: people };
   if (s.startsWith('UPDATE yearly_orders SET status = $2')) { order.status = params[1]; return { rows: [] }; }
+  if (s.startsWith('UPDATE yearly_orders SET usage = $2')) { order.usage = JSON.parse(params[1]); return { rows: [] }; }
+  if (s.startsWith('SELECT * FROM yearly_readings WHERE order_id')) return { rows: readings.map((r) => ({ ...r })) };
   if (s.startsWith("UPDATE yearly_orders SET status = 'generating'")) { order.status = 'generating'; return { rows: [] }; }
   if (s.startsWith("UPDATE yearly_orders SET status = 'failed'")) { order.status = 'failed'; order.error = params[1]; return { rows: [] }; }
   if (s.startsWith('INSERT INTO yearly_readings')) {
-    const [, person_id, job_key, kind_, lang, status, attempts, data, draft, violations, draft_violations, history, , , error, model, usage] = params;
+    const [, person_id, job_key, kind_, lang, status, attempts, data, draft, violations, draft_violations, history, input, astroP, error, model, usage] = params;
     const row = { id: `r${readings.length + 1}`, person_id, job_key, kind: kind_, lang, status, attempts, data: JSON.parse(data), draft: JSON.parse(draft),
-      violations: JSON.parse(violations), draft_violations: JSON.parse(draft_violations), history: JSON.parse(history), error, model, usage: JSON.parse(usage) };
+      violations: JSON.parse(violations), draft_violations: JSON.parse(draft_violations), history: JSON.parse(history), error, model, usage: JSON.parse(usage),
+      input: JSON.parse(input), astro: JSON.parse(astroP) };
     readings.push(row);
     return { rows: [row] };
   }
@@ -87,7 +91,7 @@ md.push('## Frazės, pasikartojančios tarp mėnesių (6 žodžių sekos)', '');
 for (const [k, vs] of overlap) for (const v of vs) md.push(`- ${k.split(':')[2]} mėn.: ${v.detail.replace(/family_month:[^:]+:(\d+):lt/, '$1 mėn.')} – „${v.match}“`);
 if (!overlap.size) md.push('- nėra');
 fs.writeFileSync(path.join(dir, 'family-months.md'), md.join('\n'));
-fs.writeFileSync(path.join(dir, 'readings.json'), JSON.stringify(readings, null, 1));
+fs.writeFileSync(path.join(dir, 'readings.json'), JSON.stringify(readings.map(({ input, astro: _a, ...r }) => r), null, 1));
 const summary = { group: groupId, kind, order_status: order.status, result: res, seconds: Math.round(ms / 1000), usd: +total.toFixed(4), costs,
   errors: readings.flatMap((r) => r.violations.filter((v) => v.severity === 'error').map((v) => ({ key: r.job_key, ...v }))),
   warnings_by_rule: readings.flatMap((r) => r.violations.filter((v) => v.severity === 'warning')).reduce((m, v) => ({ ...m, [v.rule]: (m[v.rule] || 0) + 1 }), {}),

@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Landing page', () => {
 
-  test('/ loads with signup form', async ({ page }) => {
-    await page.goto('/');
+  test('/lt/ loads with signup form', async ({ page }) => {
+    await page.goto('/lt/');
 
     // Should show the GATO title and signup form
     await expect(page.locator('.logo-text')).toContainText('GATO');
@@ -29,7 +29,7 @@ test.describe('Landing page', () => {
   });
 
   test('form submission works (mocked)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/lt/');
 
     // Fill in the form
     await page.fill('#name', 'Test Landing');
