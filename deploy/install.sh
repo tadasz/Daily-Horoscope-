@@ -16,8 +16,8 @@ main() {
   if [ -z "$app_dir" ]; then
     # Look for an existing checkout of this repo (it has api/ and astro/ next to docker-compose.yml)
     app_dir="$(find / -xdev -maxdepth 5 -name docker-compose.yml 2>/dev/null \
-      | while read -r f; do d="$(dirname "$f")"; [ -d "$d/api" ] && [ -d "$d/astro" ] && echo "$d"; done \
-      | head -1)"
+      | while read -r f; do d="$(dirname "$f")"; if [ -d "$d/api" ] && [ -d "$d/astro" ]; then echo "$d"; fi; done \
+      | sed -n 1p || true)"  # find/no-match errors must not trip set -e
   fi
   if [ -z "$app_dir" ]; then
     # Don't start a second stack next to other apps on this server (port clashes)
