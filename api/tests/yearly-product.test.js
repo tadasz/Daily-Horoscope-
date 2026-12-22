@@ -10,10 +10,11 @@ import { buildJobs, runJobWithRetry, generateYearly, monthRepetition, familyMont
 import { buildBrief, holidays } from '../src/services/yearly-brief.js';
 import { renderYearlyEmail, renderGroupEmail, technicalAppendix, fixDates } from '../src/services/yearly-email.js';
 import {
-  parseSignup, parseBirthDate, toPipeline, processOrder, deliverOrder, approveReading, budgetLeft, estimateUsd, links, FAMILY_MONTHS,
+  parseSignup, parseBirthDate, toPipeline, processOrder, deliverOrder, approveReading, budgetLeft, estimateUsd, pieceUsd, links, FAMILY_MONTHS,
 } from '../src/services/yearly-orders.js';
 import { personalPage, groupPage, groupRows, orderView, privacyPage, SHARE_TEXT } from '../src/services/yearly-pages.js';
 import { rateLimit, clientIp } from '../src/rate-limit.js';
+import { partsOf, locateFlag, withEdits } from '../../landing/admin-yearly.js';
 import { mockGenerateFor } from '../../eval/run.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -23,7 +24,7 @@ const astro = fx('astro.json');
 const P = (id) => people.find((p) => p.id === id);
 
 /** A generate() double for a set of jobs: drafts via the eval mock, editor calls return the text unchanged. */
-function mockGenerate(jobs, { breakDraft = () => false } = {}) {
+function mockGenerate(jobs, { breakDraft = () => false, tweak = (job, data) => data } = {}) {
   const byUser = new Map(jobs.map((j) => [j.prompt.user, j]));
   const calls = [];
   const gen = async (args) => {
@@ -35,6 +36,7 @@ function mockGenerate(jobs, { breakDraft = () => false } = {}) {
       calls.push({ key: j.key, step: 'draft' });
       const r = await mockGenerateFor(j, 'mock')(args);
       if (breakDraft(j, calls.filter((c) => c.key === j.key && c.step === 'draft').length)) r.data = { ...r.data, months: [] };
+      r.data = tweak(j, r.data);
       return r;
     }
     const i = args.user.lastIndexOf('TEKSTAS (JSON):\n');
@@ -235,6 +237,35 @@ test('processOrder: ready readings are emailed, a held one waits; approval sends
   assert.equal(db.orders[0].status, 'sent');
 });
 
+test('admin release: an edited family month goes out in the one group email; never while the order is still being written', async () => {
+  const { db, query, jobs } = familyOrder();
+  const sent = [];
+  const send = async (to, r) => { sent.push(r); };
+  const tweak = (j, data) => (j.key === 'family_month:o1:3:lt' ? { text: `${data.text} Susitikite 2027-03-05 prie jūros.` } : data);
+  await processOrder('o1', { query, send, generate: mockGenerate(jobs, { tweak }), astro });
+  const march = db.readings.find((r) => r.job_key === 'family_month:o1:3:lt');
+  assert.equal(march.status, 'held');
+  assert.ok(march.violations.some((v) => v.rule === 'iso_date' && v.match === '2027-03-05'));
+  assert.equal(sent.filter((m) => /šeimos/.test(m.subject)).length, 0, 'one held month holds back the group email');
+
+  for (const [status, error] of [['generating', null], ['failed', 'AstroError: unreachable']]) {
+    Object.assign(db.orders[0], { status, error });
+    await assert.rejects(approveReading(march.id, {}, { query, send }), /not written yet/);
+    assert.equal(march.status, 'held');
+  }
+  Object.assign(db.orders[0], { status: 'failed', error: 'delivery: Sweego error 500' }); // only an email failed: all is written
+
+  // the same steps as the admin page: find the flagged words, edit that text, send the whole reading back
+  const parts = partsOf(march.data);
+  const { at } = locateFlag(march.violations.find((v) => v.rule === 'iso_date'), parts, march.kind);
+  const data = withEdits(march.data, at.map((i) => ({ path: parts[i].path, value: parts[i].value.replace('2027-03-05', 'kovo 5 d.') })));
+  const res = await approveReading(march.id, { data }, { query, send });
+  assert.deepEqual([res.status, res.held, db.orders[0].status], ['sent', 0, 'sent']);
+  const group = sent.filter((m) => /šeimos/.test(m.subject));
+  assert.equal(group.length, 1);
+  assert.ok(group[0].text.includes('Susitikite kovo 5 d. prie jūros.') && !group[0].text.includes('2027-03-05'));
+});
+
 test('family months: a recurring pair window is used only in its first month of the year', () => {
   const ids = ['gintare', 'tomas', 'ona', 'matas'];
   const members = ids.map(P);
@@ -350,6 +381,9 @@ test('an interrupted order (deploy, crash) reuses finished readings instead of p
 });
 
 test('daily budget: counts people and groups started in the last 24 h', async () => {
+  // the price of single pieces (shown before "Write again") adds up to the price of the order
+  const pieces = ['personal_page', 'group_table', 'pair_connections', 'superlatives', ...FAMILY_MONTHS.map(() => 'family_month')];
+  assert.ok(Math.abs(pieces.reduce((sum, k) => sum + pieceUsd(k), 0) - estimateUsd({ people: 1, group: true })) < 1e-9);
   assert.ok(Math.abs(estimateUsd({ people: 1 }) - 0.46) < 1e-9);
   assert.ok(Math.abs(estimateUsd({ people: 4, group: true }) - 3.44) < 1e-9);
   const query = async () => ({ rows: [{ people: 10, groups: 2 }] });

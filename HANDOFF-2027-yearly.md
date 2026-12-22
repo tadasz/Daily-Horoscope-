@@ -129,7 +129,7 @@ Built, tested offline (`node --test api/tests/yearly.test.js api/tests/yearly-pr
 | Errors → draft again once → hold for a human; warnings only go to the editor | `runJobWithRetry` in `services/yearly.js` | done |
 | Orders, people, readings tables | `api/migrations/003_yearly.sql` (runs only on a fresh DB volume via initdb – apply by hand on the live DB) | done |
 | Signup → order → generation queue → email | `routes/yearly.js` (`POST /api/yearly`), `services/yearly-orders.js` | done |
-| Hold queue for a human | `GET /admin/yearly/held`, `POST /admin/yearly/:id/approve` (optional edited `data`), `/reject`, `/orders/:id/retry` (all `?token=ADMIN_TOKEN`) | API only, no UI |
+| Hold queue for a human | `GET /admin/yearly/held`, `POST /admin/yearly/:id/approve` (optional edited `data`), `/reject`, `/orders/:id/retry` (all `?token=ADMIN_TOKEN`) | Page: `/admin/yearly/dashboard?token=…` (`landing/admin-yearly.html`, logic in `admin-yearly.js`) |
 | Full-reading email, labels „Platesnis kontekstas“ / „Metų devizas“, dates „rugpjūčio 30 d.“ | `services/yearly-email.js` (`renderYearlyEmail`, `renderGroupEmail`) | done |
 | Code appendix: days table + numbers (always); technical astrology (signs, transits, eclipses) | `YEARLY_TECHNICAL_APPENDIX=full|teaser|none`; premium users get full; teaser links to `${APP_URL}/premium?from=yearly` | done; paywall page itself not built |
 | Signup form | `landing/lt/2027.html`, served at `/2027` | done |

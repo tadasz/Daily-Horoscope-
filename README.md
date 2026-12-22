@@ -74,7 +74,8 @@ horoscope/
 │   ├── welcome.html          # Progress page after signup
 │   ├── settings.html         # User preferences
 │   ├── premium-welcome.html  # Post-payment invite page
-│   └── admin.html            # Admin dashboard
+│   ├── admin.html            # Admin dashboard
+│   └── admin-yearly.html/.js # Held 2027 readings: fix and release
 ├── astro/
 │   ├── server.py             # Flask ephemeris API
 │   └── Dockerfile
@@ -94,6 +95,10 @@ The home page opens `/2027` (the daily-horoscope page is still at `/?lang=lt` an
 `GET /admin/yearly/stats?token=…` shows the launch checks, the share funnel (`invited_share` = part of orders that came from another person's link),
 today's AI budget and orders that need attention. `GET /admin/yearly/held` lists readings waiting for a human: approve with
 `POST /admin/yearly/<reading id>/approve`, or write them again with `POST /admin/yearly/orders/<order id>/retry`.
+
+`/admin/yearly/dashboard?token=…` is the page for all of this, made for a phone: the numbers, then each held reading with the flagged
+words marked, its texts to edit, "Release" (emails it) and "Write again" (rewrites **every** held piece of that order and costs AI money,
+so it asks first). A piece can be released only once the rest of its order is written. Edited texts are not checked again.
 
 Settings that must be right before launch (in `.env` on the server, then restart the API):
 

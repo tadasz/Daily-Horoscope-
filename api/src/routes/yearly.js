@@ -7,6 +7,7 @@
  *   GET  /privatumas                    privacy and terms
  *   POST /api/yearly                    signup (JSON or form) → order; generation starts in the background
  *   GET  /api/yearly/:id                order status and links for the order page
+ *   GET  /admin/yearly/dashboard?token=…  the page for all of the below (landing/admin-yearly.html)
  *   GET  /admin/yearly/stats?token=…    share funnel, today's AI budget, held readings, launch checks
  *   GET  /admin/yearly/held?token=…     readings held for a human (errors after one retry)
  *   POST /admin/yearly/:readingId/approve?token=…   {data?, note?} → email it
@@ -23,7 +24,7 @@ import config from '../config.js';
 import { query } from '../db.js';
 import { rateLimit, clientIp } from '../rate-limit.js';
 import {
-  parseSignup, createOrder, processOrder, deliverOrder, approveReading, budgetLeft, estimateUsd, DELIVERY_ERROR, VISIBLE,
+  parseSignup, createOrder, processOrder, deliverOrder, approveReading, budgetLeft, estimateUsd, pieceUsd, DELIVERY_ERROR, VISIBLE,
 } from '../services/yearly-orders.js';
 import { personalPage, groupPage, groupRows, privacyPage, notFoundPage, orderView, esc } from '../services/yearly-pages.js';
 
@@ -196,6 +197,11 @@ yearlyPagesRouter.get(['/privatumas', '/privacy'], (req, res) => res.type('html'
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'gato-admin-2026';
 yearlyAdminRouter.use((req, res, next) => (req.query.token === ADMIN_TOKEN ? next() : res.status(401).json({ error: 'Unauthorized' })));
 
+// The token is in the address: keep the page out of caches and search engines, and the address out of Referer.
+yearlyAdminRouter.get('/dashboard', (req, res) => res
+  .set({ 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'private, no-store' })
+  .sendFile('admin-yearly.html', { root: config.landingDir, cacheControl: false }));
+
 /** Settings that break the launch when wrong. Never prints secret values. */
 function launchChecks() {
   const checks = {
@@ -221,7 +227,10 @@ yearlyAdminRouter.get('/stats', async (req, res) => {
     const ev = Object.fromEntries((await query(`
       SELECT event || CASE WHEN event = 'signup_view' AND ref IS NOT NULL THEN '_from_invite' ELSE '' END AS k, COUNT(*)::int AS n
       FROM yearly_events GROUP BY 1`)).rows.map((r) => [r.k, r.n]));
-    const problems = (await query(`SELECT id, status, error, created_at FROM yearly_orders WHERE status IN ('failed', 'held', 'partly_held') ORDER BY created_at DESC LIMIT 20`)).rows;
+    const problems = (await query(`
+      SELECT o.id, o.status, o.error, o.created_at, o.email, o.group_kind, (SELECT COUNT(*)::int FROM yearly_people p WHERE p.order_id = o.id) AS people
+      FROM yearly_orders o WHERE o.status IN ('failed', 'held', 'partly_held') ORDER BY o.created_at DESC LIMIT 20`)).rows
+      .map((o) => ({ ...o, max_usd: estimateUsd({ people: o.people, group: o.group_kind !== 'self' }) }));
     res.json({
       launch: launchChecks(),
       // Open this from two networks after a deploy. The same or a private address both times = the proxy hides visitors.
@@ -242,14 +251,15 @@ yearlyAdminRouter.get('/stats', async (req, res) => {
   }
 });
 
-yearlyAdminRouter.get('/held', async (req, res) => {
+yearlyAdminRouter.get('/held', wrap(async (req, res) => {
   const r = await query(`
     SELECT r.id, r.order_id, r.job_key, r.kind, r.lang, r.attempts, r.violations, r.history, r.error, r.data, r.draft, r.created_at,
-           o.email, p.name
+           o.email, o.status AS order_status, o.group_kind, o.group_name, p.name,
+           ARRAY(SELECT x.name FROM yearly_people x WHERE x.order_id = o.id ORDER BY x.position) AS people
     FROM yearly_readings r JOIN yearly_orders o ON o.id = r.order_id LEFT JOIN yearly_people p ON p.id = r.person_id
     WHERE r.status = 'held' ORDER BY r.created_at`);
-  res.json(r.rows.map((x) => ({ ...x, errors: (x.violations || []).filter((v) => v.severity === 'error') })));
-});
+  res.json(r.rows.map((x) => ({ ...x, errors: (x.violations || []).filter((v) => v.severity === 'error'), est_usd: pieceUsd(x.kind) })));
+}));
 
 yearlyAdminRouter.post('/:readingId/approve', async (req, res) => {
   try {
@@ -265,7 +275,7 @@ yearlyAdminRouter.post('/:readingId/reject', async (req, res) => {
   res.json({ ok: true });
 });
 
-yearlyAdminRouter.post('/orders/:id/retry', async (req, res) => {
+yearlyAdminRouter.post('/orders/:id/retry', wrap(async (req, res) => {
   const { id } = req.params;
   if (active.has(id)) return res.status(409).json({ error: 'already running' });
   const r = await query(`UPDATE yearly_orders SET status = 'pending', started_at = NULL, error = NULL, updated_at = NOW()
@@ -274,4 +284,4 @@ yearlyAdminRouter.post('/orders/:id/retry', async (req, res) => {
   await query(`DELETE FROM yearly_readings WHERE order_id = $1 AND status = 'held'`, [id]);
   enqueue(id);
   res.json({ ok: true });
-});
+}));

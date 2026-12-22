@@ -163,9 +163,14 @@ const GROUP_KINDS_JOB = new Set(['group_table', 'pair_connections', 'superlative
 // ---------------------------------------------------------------------------
 // Daily AI budget
 // ---------------------------------------------------------------------------
-/** Expected model cost of an order, from the live runs of 2026-12-15 (HANDOFF §5a). */
+/** Expected model cost, from the live runs of 2026-12-15 (HANDOFF §5a). `shared` = table, connections and titles together. */
+const USD = { person: 0.46, shared: 0.4, month: 0.1 };
 export function estimateUsd({ people, group }) {
-  return people * 0.46 + (group ? 0.4 + FAMILY_MONTHS.length * 0.1 : 0);
+  return people * USD.person + (group ? USD.shared + FAMILY_MONTHS.length * USD.month : 0);
+}
+/** Expected cost of writing one piece again (shown before the admin confirms it). */
+export function pieceUsd(kind) {
+  return kind === 'personal_page' ? USD.person : kind === 'family_month' ? USD.month : USD.shared / 3;
 }
 
 /** USD left in the rolling 24 h window. Estimates, not invoices: also set a spend limit in the Anthropic Console. */
@@ -273,6 +278,10 @@ export async function approveReading(readingId, { data = null, note = null } = {
   const r = (await query('SELECT * FROM yearly_readings WHERE id = $1', [readingId])).rows[0];
   if (!r) throw new Error(`reading ${readingId} not found`);
   if (!['held', 'ready'].includes(r.status)) throw new Error(`reading ${readingId} is ${r.status}`);
+  // Pieces are stored as they finish: delivering now would email the family a reading with months missing.
+  const order = (await query('SELECT * FROM yearly_orders WHERE id = $1', [r.order_id])).rows[0];
+  const stopped = order?.status === 'failed' && !String(order.error || '').startsWith(DELIVERY_ERROR);
+  if (stopped || ['pending', 'generating'].includes(order?.status)) throw new Error('the rest of this order is not written yet: release this piece when it is');
   const finalData = data || r.data;
   if (!finalData) throw new Error(`reading ${readingId} has no text (generation failed): retry the order instead`);
   await query(`UPDATE yearly_readings SET status = 'approved', data = $2, reviewer_note = $3, updated_at = NOW() WHERE id = $1`, [readingId, json(finalData), note]);
