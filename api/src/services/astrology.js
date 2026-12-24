@@ -33,3 +33,14 @@ export async function getCurrentSky() {
   const data = await res.json();
   return data.sky;
 }
+
+/** Planet signs, Moon sign per day and dated events for the local days start..end (the same for everyone). */
+export async function getSkyPeriod({ start, end, tz }) {
+  const res = await fetch(`${ASTRO}/sky-period`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ start, end, tz }),
+  });
+  if (!res.ok) throw new Error(`Astro service error: ${res.status}`);
+  return (await res.json()).sky;
+}

@@ -1,0 +1,274 @@
+/**
+ * Public sign horoscopes: write, check, store and keep up to date.
+ *
+ *   writeEdition   one call writes all 12 signs → LT editor pass → checks per sign; only failed signs are written again
+ *   sweep          fills every edition that should exist now (wantedEditions) – runs at start and every 20 minutes
+ *   loadView       what a page shows: the current text per sign, and the next period when it is ready
+ *
+ * A sign's text is published only when it has no 'error' findings. Failed texts stay in `held` for a human.
+ *
+ *   SIGN_HOROSCOPES=off   stop writing new ones (pages keep working)
+ *   SIGN_LANGS=lt,en      languages to write and serve
+ *   SIGN_EFFORT=medium    writer effort; "low" halves the cost, the texts get a little plainer
+ */
+import Anthropic from '@anthropic-ai/sdk';
+import config from '../config.js';
+import { query as dbQuery } from '../db.js';
+import { generateJSON } from '../llm.js';
+import { checkContent, checkStyle, checkGrammarLT, checkGenderLT, hasErrors } from '../prompts/rules.js';
+import { editorPass } from '../prompts/yearly.js';
+import { signsPrompt, signsBrief, WORDS, FIELDS } from '../prompts/signs.js';
+import { MONTHS_LT, MONTHS_EN } from '../i18n/astro-lt.js';
+import { SIGN_KEYS, LANG_TZ, weekday, wantedEditions, periodOf, nextPeriod, localDay, addDays, notableEvents } from './sign-brief.js';
+import { getSkyPeriod } from './astrology.js';
+
+export const MAX_ATTEMPTS = 3;
+const PROSE = FIELDS.filter((f) => f !== 'why');
+
+export const signLangs = () => (process.env.SIGN_LANGS || 'lt,en').split(',').map((s) => s.trim()).filter((l) => LANG_TZ[l]);
+const enabled = () => (process.env.SIGN_HOROSCOPES || 'on') !== 'off' && !!config.anthropicApiKey;
+
+// ---------------------------------------------------------------- checks
+// Texts are published ahead of time and stay up under "tomorrow", so "today" would be wrong half of the time.
+const RELATIVE_DAY = {
+  lt: /(?<![\p{L}])(šiandien\p{L}*|rytoj\p{L}*|vakar|poryt|užvakar)(?![\p{L}])/iu,
+  en: /\b(today|tomorrow|yesterday|tonight)\b/i,
+};
+const PLANET_RE = {
+  lt: { Sun: 'saul', Moon: 'mėnul|jaunat|pilnat|delči|priešpiln', Mercury: 'merkurij', Venus: 'vener', Mars: 'mars', Jupiter: 'jupiter', Saturn: 'saturn', Uranus: 'uran', Neptune: 'neptūn', Pluto: 'pluton' },
+  en: { Sun: 'sun\\b', Moon: 'moon', Mercury: 'mercury', Venus: 'venus', Mars: 'mars\\b', Jupiter: 'jupiter', Saturn: 'saturn', Uranus: 'uranus', Neptune: 'neptune', Pluto: 'pluto' },
+};
+const SIGN_RE = {
+  lt: { aries: 'avin', taurus: 'jau[tč]', gemini: 'dvyni', cancer: 'vėž', leo: 'liūt', virgo: 'mergel', libra: 'svarstykl', scorpio: 'skorpion', sagittarius: 'šaul', capricorn: 'ožiarag', aquarius: 'vanden', pisces: 'žuv' },
+  en: Object.fromEntries(SIGN_KEYS.map((k) => [k, k])),
+};
+const mentions = (map, text) => Object.keys(map).filter((k) => new RegExp(`(?<![\\p{L}])(?:${map[k]})`, 'iu').test(text));
+
+/** The reason line may only name planets and signs that go together in this period's sky. */
+function checkReason(why, { sky, key, cadence, lang }) {
+  const where = {}; // planet → signs it is in during the period
+  const put = (p, s) => (where[p] ||= new Set()).add(String(s).toLowerCase());
+  for (const p of sky.planets) put(p.planet, p.sign);
+  for (const d of sky.days) { put('Moon', d.moon_sign); if (d.moon_enters) put('Moon', d.moon_enters.sign); }
+  for (const e of notableEvents(sky, cadence)) if (e.sign) put(e.planet || (e.type === 'eclipse' && e.kind === 'solar' ? 'Sun' : 'Moon'), e.sign);
+  const planets = mentions(PLANET_RE[lang], why);
+  const out = [];
+  if (!planets.length) out.push({ rule: 'reason_without_planet', severity: 'warning', match: '', detail: 'the "why" line names no sky event' });
+  for (const s of mentions(SIGN_RE[lang], why)) {
+    if (s === key || planets.some((p) => where[p]?.has(s))) continue;
+    out.push({ rule: 'reason_not_in_sky', severity: 'error', match: s, detail: `none of ${planets.join(', ') || 'the planets named'} is in ${s} in this period`, sentence: why });
+  }
+  return out;
+}
+
+const WEEKDAY_RE = {
+  lt: '(pirmadien|antradien|trečiadien|ketvirtadien|penktadien|šeštadien|sekmadien)\\p{L}*',
+  en: '(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)',
+};
+/** "trečiadienį, gruodžio 23 d." / "January 24 (Sunday)": the weekday must be the real one. */
+function checkWeekdays(text, { lang, sky }) {
+  const month = lang === 'lt' ? MONTHS_LT.gen : MONTHS_EN;
+  const date = `(${month.join('|')})\\s+(\\d{1,2})(?!\\d)(?:\\s*d\\.)?`;
+  const found = [
+    ...[...text.matchAll(new RegExp(`${WEEKDAY_RE[lang]},?\\s+${date}`, 'giu'))].map((m) => [m[0], m[1], m[2], m[3]]),
+    ...[...text.matchAll(new RegExp(`${date},?\\s*[–(]?\\s*(?:\\p{L}+\\s+)?${WEEKDAY_RE[lang]}`, 'giu'))].map((m) => [m[0], m[3], m[1], m[2]]),
+  ];
+  return found.flatMap(([match, day, m, d]) => {
+    const md = `-${String(month.indexOf(m.toLowerCase()) + 1 || month.indexOf(m) + 1).padStart(2, '0')}-${d.padStart(2, '0')}`;
+    const real = sky.days.find((x) => x.date.endsWith(md)); // other dates are reported by checkContent
+    if (!real || weekday(real.date, lang).toLowerCase().startsWith(day.toLowerCase())) return [];
+    return [{ rule: 'wrong_weekday', severity: 'error', match, detail: `${real.date} is ${weekday(real.date, lang)}` }];
+  });
+}
+
+const words = (s) => (String(s ?? '').match(/[\p{L}\d]+/gu) || []).length;
+
+/** Findings for one sign's text. 'error' = not published. */
+export function checkSign(d, { lang, cadence, sky, key }) {
+  const v = [];
+  const allowedDates = sky.days.map((x) => x.date);
+  const W = WORDS[cadence];
+  for (const f of FIELDS) {
+    const [min, max] = W[f] || W.area;
+    const n = words(d?.[f]);
+    if (n < min * 0.6) v.push({ rule: 'too_short', severity: 'error', match: f, detail: `${n} words, at least ${min} needed` });
+    else if (n > max * 1.4) v.push({ rule: 'too_long', severity: 'warning', match: f, detail: `${n} words, at most ${max}` });
+  }
+  const prose = PROSE.map((f) => d?.[f] || '').join('\n');
+  const all = `${prose}\n${d?.why || ''}`;
+  // Ambiguous banned words are only warnings; the LT editor settles those. English has no editor, so there they block.
+  v.push(...checkContent(all, { lang, allowedDates }).map((x) => (lang === 'en' && x.rule === 'banned_topic' ? { ...x, severity: 'error' } : x)));
+  v.push(...checkStyle(prose, { lang }), ...checkReason(d?.why || '', { sky, key, cadence, lang }));
+  v.push(...checkWeekdays(all, { lang, sky }));
+  const rel = all.match(RELATIVE_DAY[lang]);
+  if (rel) v.push({ rule: 'relative_day', severity: 'error', match: rel[1], detail: 'published ahead of time: name the day instead' });
+  if (lang === 'lt') v.push(...checkGrammarLT(all), ...checkGenderLT(prose));
+  return v;
+}
+
+/** The intro is about everyone: planets and "retrograde" (the prompt gives it as a sky event) are welcome, the other rules stay. */
+export function checkIntro(intro, { lang, cadence, sky }) {
+  const v = [...checkContent(intro, { lang, allowedDates: sky.days.map((x) => x.date) }), ...checkWeekdays(intro, { lang, sky }),
+    ...checkStyle(intro, { lang, allowPlanets: true }).filter((x) => !(x.rule === 'jargon' && /^retrograd/i.test(x.match)))];
+  if (words(intro) < WORDS[cadence].intro[0] * 0.6) v.push({ rule: 'too_short', severity: 'error', match: 'intro', detail: `${words(intro)} words` });
+  const rel = intro.match(RELATIVE_DAY[lang]);
+  if (rel) v.push({ rule: 'relative_day', severity: 'error', match: rel[1], detail: 'published ahead of time' });
+  return v;
+}
+
+/** Phrases used for more than one sign: 12 texts that read alike are the main risk of a page like this. */
+const crossSign = (signs, lang) => checkStyle(Object.values(signs).map((d) => PROSE.map((f) => d[f]).join('\n')).join('\n'), { lang })
+  .filter((x) => ['repetition', 'overused', 'tic_ne_o'].includes(x.rule));
+
+// ---------------------------------------------------------------- writing
+/** Opus 5.5 list price per token. An estimate for the admin page, not an invoice. */
+const usdOf = (u) => ((u?.input_tokens || 0) * 4 + (u?.output_tokens || 0) * 20) / 1e6;
+
+const bySign = (data) => Object.fromEntries((data.signs || []).map(({ sign, ...d }) => [sign, d]));
+
+/**
+ * Write the texts for `keys`. Signs with errors get one more try with the errors named.
+ * @returns {{intro:string, signs:object, held:object, usd:number}}
+ */
+export async function writeEdition({ lang, cadence, sky, keys = SIGN_KEYS, previous = {}, withIntro = true, generate = generateJSON, rounds = 2 }) {
+  const out = { intro: '', signs: {}, held: {}, usd: 0 };
+  let todo = [...keys];
+  let notes = {};
+  for (let round = 0; round < rounds && todo.length; round++) {
+    const needIntro = withIntro && !out.intro;
+    const p = signsPrompt({ lang, cadence, sky, keys: todo, previous, notes, withIntro: needIntro });
+    let draft;
+    try {
+      draft = await generate({ role: `${lang}_writer`, ...p, effort: process.env.SIGN_EFFORT || 'medium', maxTokens: 64000 });
+    } catch (err) {
+      if (!round) throw err;
+      console.warn(`signs: second try failed, keeping the first: ${err.message}`);
+      break;
+    }
+    out.usd += usdOf(draft.usage);
+    let data = draft.data;
+
+    if (lang === 'lt') {
+      const texts = bySign(data);
+      const findings = todo.flatMap((key) => checkSign(texts[key], { lang, cadence, sky, key }).map((x) => ({ ...x, detail: `[${key}] ${x.detail}` })));
+      if (needIntro) findings.push(...checkIntro(data.intro, { lang, cadence, sky }).map((x) => ({ ...x, detail: `[intro] ${x.detail}` })));
+      try {
+        const e = editorPass({ lang, data, findings: [...findings, ...crossSign(texts, lang)], schema: p.schema, brief: signsBrief({ lang, cadence, sky, keys: [] }) });
+        const edited = await generate({ role: 'lt_editor', ...e, effort: 'low', maxTokens: 64000 });
+        out.usd += usdOf(edited.usage);
+        data = edited.data;
+      } catch (err) {
+        console.warn(`signs: editor pass failed, keeping the draft: ${err.message}`);
+      }
+    }
+
+    if (needIntro && !hasErrors(checkIntro(data.intro, { lang, cadence, sky }))) out.intro = data.intro.trim();
+    notes = {};
+    const texts = bySign(data);
+    for (const key of todo) {
+      const d = texts[key];
+      const findings = checkSign(d, { lang, cadence, sky, key });
+      const errors = findings.filter((x) => x.severity === 'error');
+      if (!errors.length) {
+        out.signs[key] = Object.fromEntries(FIELDS.map((f) => [f, d[f].trim()]));
+        delete out.held[key];
+      } else {
+        out.held[key] = { ...d, findings: errors };
+        notes[key] = errors.map((x) => `${x.match} (${x.detail})`);
+      }
+    }
+    todo = todo.filter((k) => out.held[k]);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- storage
+const REMEMBER = { daily: 4, weekly: 2, monthly: 1 };
+/** Earlier summaries per sign, newest first, so the writer does not repeat itself. */
+async function earlier({ lang, cadence, start }, query) {
+  const rows = (await query(`SELECT data->'signs' AS signs FROM sign_editions WHERE lang = $1 AND cadence = $2 AND period_start < $3
+    ORDER BY period_start DESC LIMIT $4`, [lang, cadence, start, REMEMBER[cadence]])).rows;
+  return Object.fromEntries(SIGN_KEYS.map((k) => [k, rows.map((r) => r.signs?.[k]?.summary).filter(Boolean)]));
+}
+
+const missingSigns = (row) => SIGN_KEYS.filter((k) => !row?.data?.signs?.[k]);
+
+/** Write what is missing from one edition and save it. Returns null when there is nothing to do. */
+export async function fillEdition(want, { query = dbQuery, getSky = getSkyPeriod, generate = generateJSON } = {}) {
+  const { lang, cadence, start, end } = want;
+  const row = (await query('SELECT * FROM sign_editions WHERE lang = $1 AND cadence = $2 AND period_start = $3', [lang, cadence, start])).rows[0];
+  const keys = missingSigns(row);
+  if (!keys.length || (row?.attempts || 0) >= MAX_ATTEMPTS) return null;
+
+  const sky = row?.sky || await getSky({ start, end, tz: LANG_TZ[lang] });
+  // The attempt is counted before the call, so a crash in the middle cannot turn into an endless paid loop.
+  await query(`INSERT INTO sign_editions (lang, cadence, period_start, period_end, sky, attempts) VALUES ($1, $2, $3, $4, $5, 1)
+    ON CONFLICT (lang, cadence, period_start) DO UPDATE SET attempts = sign_editions.attempts + 1`, [lang, cadence, start, end, JSON.stringify(sky)]);
+  let res;
+  try {
+    res = await writeEdition({ lang, cadence, sky, keys, previous: await earlier(want, query), withIntro: !row?.data?.intro, generate });
+  } catch (e) {
+    // the API was unreachable or refused the call: nothing was written or paid for, so try again later
+    if (e instanceof Anthropic.APIError) {
+      await query('UPDATE sign_editions SET attempts = attempts - 1 WHERE lang = $1 AND cadence = $2 AND period_start = $3', [lang, cadence, start]);
+    }
+    throw e;
+  }
+  const data = { intro: row?.data?.intro || res.intro, signs: { ...row?.data?.signs, ...res.signs } };
+  await query(`UPDATE sign_editions SET data = $4, held = $5, usd = usd + $6, updated_at = NOW()
+    WHERE lang = $1 AND cadence = $2 AND period_start = $3`, [lang, cadence, start, JSON.stringify(data), JSON.stringify(res.held), res.usd.toFixed(4)]);
+  return { written: Object.keys(res.signs).length, held: Object.keys(res.held), usd: res.usd };
+}
+
+let sweeping = false;
+export async function sweep({ now = new Date(), ...deps } = {}) {
+  if (sweeping) return;
+  sweeping = true;
+  try {
+    for (const want of wantedEditions(now, signLangs())) {
+      const name = `${want.lang} ${want.cadence} ${want.start}`;
+      try {
+        const r = await fillEdition(want, deps);
+        if (r) console.log(`♈ signs ${name}: ${r.written} written${r.held.length ? `, held: ${r.held.join(', ')}` : ''} ($${r.usd.toFixed(2)})`);
+      } catch (e) {
+        console.error(`♈ signs ${name} failed: ${e.message}`);
+      }
+    }
+  } finally {
+    sweeping = false;
+  }
+}
+
+export function startSignSweep() {
+  if (!enabled()) return console.log('♈ Sign horoscopes: writing is off (SIGN_HOROSCOPES=off or no API key)');
+  console.log(`♈ Sign horoscopes: ${signLangs().join(', ')}, checked every 20 minutes`);
+  setTimeout(sweep, 60 * 1000).unref(); // a deploy starts the API first and runs the migrations after it
+  setInterval(sweep, 20 * 60 * 1000).unref();
+}
+
+// ---------------------------------------------------------------- reading
+const period = (r) => ({ start: r.period_start, end: r.period_end });
+const entry = (r, key) => ({ ...r.data.signs[key], period: period(r), sky: r.sky, updated: r.updated_at });
+
+/**
+ * What the pages of one cadence show today.
+ * @returns {{period, next, sky, intro, signs: Object<string, entry>, nextSigns: Object<string, entry>}|null}
+ *   A sign whose current text is missing keeps its latest earlier one, with that text's own dates.
+ */
+export async function loadView(lang, cadence, { now = new Date(), query = dbQuery } = {}) {
+  const current = periodOf(cadence, localDay(LANG_TZ[lang], now));
+  const next = nextPeriod(cadence, current);
+  const rows = (await query(`SELECT * FROM sign_editions WHERE lang = $1 AND cadence = $2 AND period_start BETWEEN $3 AND $4
+    ORDER BY period_start DESC`, [lang, cadence, addDays(current.start, cadence === 'monthly' ? -62 : -14), next.start])).rows;
+  const upToNow = rows.filter((r) => r.period_start <= current.start);
+  const cur = upToNow.find((r) => r.period_start === current.start);
+  const nxt = rows.find((r) => r.period_start === next.start);
+  const signs = {}; const nextSigns = {};
+  for (const k of SIGN_KEYS) {
+    const r = upToNow.find((x) => x.data?.signs?.[k]);
+    if (r) signs[k] = entry(r, k);
+    if (nxt?.data?.signs?.[k]) nextSigns[k] = entry(nxt, k);
+  }
+  if (!Object.keys(signs).length) return null;
+  return { lang, cadence, period: current, next, sky: cur?.sky || null, intro: cur?.data?.intro || '', updated: cur?.updated_at || null, signs, nextSigns };
+}

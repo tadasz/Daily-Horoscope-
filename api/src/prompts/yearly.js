@@ -233,6 +233,9 @@ export const SUPERLATIVES_SCHEMA = {
 // ---------------------------------------------------------------------------
 // Shared language blocks (rulebook §4)
 // ---------------------------------------------------------------------------
+/** Also used by the public sign horoscopes (prompts/signs.js). */
+export const CALQUES_LINE_LT = `- VENKITE VERTALŲ: „tam tikras“ (→ „lyg“), „atsakinga už“ (→ „susijusi su“), „kris ant“, „po du kartus“ (→ „dukart“), „iš emocijų“ (→ „pasidavę akimirkos nuotaikai“), „duos rezultatą“ (→ „duos vaisių“), „nebus abstraktus“, „momentas“ (→ „akimirka“), „skaičiuojasi“, „visomis prasmėmis“ (→ „visais atžvilgiais“), „priimti asmeniškai“ (→ „imti į širdį“), „be kaltės jausmo“ (→ „ramia sąžine“), „paimti vairą“ (→ „paimti reikalus į savo rankas“), „skaičiai sako“ (→ „pagal numerologiją“), „visata kviečia“, „bus klausiamasi“ (→ „įsiklausys“), „derinamasi“, „pinigai seksis“ (→ „su pinigais seksis“).`;
+
 export const LANGUAGE_LT = `KALBA (privaloma)
 - Rašote lietuviškai iš karto, ne verčiate. Tekstas turi skambėti kaip geros lietuvių žurnalistės, ne kaip vertimas.
 - Kreipkitės „jūs“: „jūsų metai“, „pajusite“. Niekada „tu“, „tavo“, „tau“, „tave“. Giminę derinkite pagal duomenis (pavargęs / pavargusi).
@@ -241,7 +244,7 @@ export const LANGUAGE_LT = `KALBA (privaloma)
 - Datos: „sausio 22 d.“, „per Jonines“, „Vasario 16-ąją“. Kabutės „…“, brūkšnys su tarpais ( – ).
 - Trumpi, aiškūs sakiniai; konkretūs daiktavardžiai; vienas ryškus vaizdas geriau nei trys bendros frazės. Patarlę ar posakį naudokite tik tą, kuris duotas duomenyse (POSAKIS), ir tik kartą; jei jo nėra – posakių nereikia.
 - Kartojimas: tą pačią mintį sakykite vieną kartą, vėliau tik trumpai priminkite. Nekartokite to paties žodžio per dažnai (ypač „pabaiga“, „darbe“, „pagaliau“, „kantrybė“). „Ne X, o Y“ – ne daugiau kaip kartą per visą tekstą. Mėnesių vertinimą sakykite vis kitaip („bus palankus“, „pareikalaus ištvermės“, „bus nelengvas“, „bus ramus ir lygus“); „lemtingas“ – tik tikrai sunkiam mėnesiui.
-- VENKITE VERTALŲ: „tam tikras“ (→ „lyg“), „atsakinga už“ (→ „susijusi su“), „kris ant“, „po du kartus“ (→ „dukart“), „iš emocijų“ (→ „pasidavę akimirkos nuotaikai“), „duos rezultatą“ (→ „duos vaisių“), „nebus abstraktus“, „momentas“ (→ „akimirka“), „skaičiuojasi“, „visomis prasmėmis“ (→ „visais atžvilgiais“), „priimti asmeniškai“ (→ „imti į širdį“), „be kaltės jausmo“ (→ „ramia sąžine“), „paimti vairą“ (→ „paimti reikalus į savo rankas“), „skaičiai sako“ (→ „pagal numerologiją“), „visata kviečia“, „bus klausiamasi“ (→ „įsiklausys“), „derinamasi“, „pinigai seksis“ (→ „su pinigais seksis“).`;
+${CALQUES_LINE_LT}`;
 
 export const LANGUAGE_EN = `LANGUAGE
 - Address the reader as "you"; future tense about the year. Natural, warm, specific English.

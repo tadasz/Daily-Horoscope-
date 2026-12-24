@@ -1,0 +1,36 @@
+/* Public sign horoscopes (/horoskopai, /horoscopes). Loaded after reading.css. */
+.signs .crumbs { font-size: 14px; color: #5f5673; margin-bottom: 14px; }
+.signs h1 { margin: 0 0 18px; text-wrap: balance; }
+.signs h2 { font-size: 20px; line-height: 1.3; margin: 28px 0 6px; color: #2a1d44; }
+.signs .cta h2 { margin-top: 0; }
+.signs h3 { font-size: 16px; margin: 20px 0 4px; color: #3b2a5a; }
+.signs p { margin: 0 0 14px; }
+.signs ul { padding-left: 20px; }
+.signs .lead { font-size: 20px; line-height: 1.5; color: #2a1d44; }
+.signs .days { margin-bottom: 6px; }
+.signs small { font-weight: normal; font-size: 14px; color: #5f5673; }
+.glyph { color: #5b3f9e; font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Sans Symbols2', 'Noto Sans Symbols', serif; }
+.signs a .glyph { display: inline-block; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.signs .tabs > * { padding: 9px 16px; border: 1px solid #cdbfec; border-radius: 999px; font-size: 15px; line-height: 1.3; text-decoration: none; background: #fff; }
+.signs .tabs > a:hover { background: #f0eafb; }
+.signs .tabs > [aria-current] { background: #5b3f9e; border-color: #5b3f9e; color: #fff; }
+.signs .sign { margin-top: 22px; padding-top: 18px; border-top: 1px solid #e2d9f5; }
+.signs .sign h2 { margin: 0 0 6px; }
+.signs .sign h2 a { text-decoration: none; }
+.signs .more { white-space: nowrap; }
+.signs .next { padding: 20px; border: 1px solid #e2d9f5; border-radius: 14px; background: #fff; }
+.signs .next h2 { margin-top: 0; }
+.signs .next .lead { font-size: 18px; }
+.signs .next p:last-child { margin-bottom: 0; }
+.about { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 28px 0 0; }
+.about dt { font-size: 14px; color: #5f5673; }
+.about dd { margin: 0; }
+.signs .grid, .signs .matrix { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.signs .grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); }
+.signs .grid a { display: flex; align-items: center; gap: 8px; padding: 11px 12px; border: 1px solid #e2d9f5; border-radius: 10px; background: #fff; text-decoration: none; font-size: 16px; }
+.signs .grid a:hover { border-color: #5b3f9e; }
+.signs .matrix { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.signs .matrix li { display: flex; gap: 12px; padding: 14px; border: 1px solid #e2d9f5; border-radius: 10px; background: #fff; }
+.signs .matrix .glyph { font-size: 26px; line-height: 1.2; }
+.signs + footer { max-width: 640px; margin: 0 auto; color: #5f5673; }

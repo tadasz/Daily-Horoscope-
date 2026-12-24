@@ -109,6 +109,36 @@ Settings that must be right before launch (in `.env` on the server, then restart
 | `LEGAL_NAME`, `CONTACT_EMAIL` | Shown on `/privatumas` (privacy and terms). |
 | `YEARLY_DAILY_BUDGET_USD` (default 50) | Estimated AI spend per 24 h: about 14 families of 4. Later orders wait in line. |
 
+## Public sign horoscopes (SEO and AI assistants)
+
+Free daily, weekly and monthly horoscopes for all 12 signs, in Lithuanian and English. They bring in readers from search and
+AI assistants and send them to the personal reading.
+
+| Page | Lithuanian | English |
+|---|---|---|
+| Overview and method | `/horoskopai` | `/horoscopes` |
+| All 12 signs | `/horoskopai/dienos`, `/savaites`, `/menesio` | `/horoscopes/daily`, `/weekly`, `/monthly` |
+| One sign | `/horoskopai/dienos/avinas` | `/horoscopes/daily/aries` |
+
+Also `/sitemap.xml`, `/robots.txt`, `/llms.txt`, and a Markdown version of every page at the same address plus `.md`.
+
+How it works:
+
+1. `startSignSweep` (`services/sign-horoscopes.js`) checks at start and every 20 minutes which editions should exist: the current
+   day, week and month, plus the next one ahead of time (tomorrow from noon, next week from Thursday, next month from the 20th).
+   The day turns at midnight in Vilnius for Lithuanian and in UTC for English.
+2. `POST /sky-period` (astro service) computes the sky. `services/sign-brief.js` turns it into plain facts for each sign.
+3. One Claude call writes all 12 signs, so they stay different. Lithuanian then goes through the editor pass. Every text is checked
+   (dates, safety rules, jargon, "why" line against the real sky). A sign that fails is written once more, then held.
+4. Texts are stored in `sign_editions`. Addresses never change, only the text on them. A page whose new text is missing shows the
+   earlier one with its real date and asks search engines not to index it.
+
+Texts publish without a human reading them first. `GET /admin/signs?token=…` lists the editions, held texts and AI cost.
+`POST /admin/signs/<id>/rewrite?token=…` with `{"signs": ["leo"]}` takes a text down and writes it again (all 12 without a body).
+
+After the first deploy: check that `APP_URL` is the public address (canonical links and the sitemap use it), add the site to Google
+Search Console and Bing Webmaster Tools, submit `/sitemap.xml`, and make sure Cloudflare does not block AI crawlers.
+
 ## Environment Variables
 
 ```bash
@@ -124,6 +154,9 @@ DATABASE_URL=postgresql://horoscope:horoscope@db:5432/horoscope
 # Optional
 ADMIN_TOKEN=...                  # For /admin access
 GOOGLE_MAPS_API_KEY=...          # For geocoding (or use fallback)
+SIGN_HOROSCOPES=off              # Stop writing public sign horoscopes (pages keep working)
+SIGN_LANGS=lt,en                 # Languages to write and serve
+SIGN_EFFORT=low                  # Default medium; low halves the cost, the texts get a little plainer
 ```
 
 ## Running Locally

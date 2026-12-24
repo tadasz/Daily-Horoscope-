@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, date
 from astro_service import calculate_natal_chart, calculate_daily_transits, get_current_sky
+from sky import calculate_sky_period
 from yearly import calculate_yearly_transits, calculate_day_scores, calculate_pair_connections
 
 app = FastAPI(title="Horoscope Astrology Service")
@@ -129,5 +130,20 @@ def current_sky():
     try:
         sky = get_current_sky()
         return {"status": "ok", "sky": sky}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+class SkyPeriodRequest(BaseModel):
+    start: str  # ISO date, first local day
+    end: str    # ISO date, last local day (inclusive)
+    tz: str = "UTC"
+
+
+@app.post("/sky-period")
+def sky_period(data: SkyPeriodRequest):
+    """Planet signs, Moon sign per day and dated events for a period (the same for everyone)."""
+    try:
+        return {"status": "ok", "sky": calculate_sky_period(data.start, data.end, data.tz)}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))

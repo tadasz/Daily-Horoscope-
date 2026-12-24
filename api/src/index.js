@@ -15,6 +15,8 @@ import feedbackRouter from './routes/feedback.js';
 import checkoutRouter from './routes/checkout.js';
 import creemWebhookRouter from './routes/creem-webhook.js';
 import { yearlyRouter, yearlyAdminRouter, yearlyPagesRouter, startYearlySweep } from './routes/yearly.js';
+import { signPagesRouter, signAdminRouter } from './routes/signs.js';
+import { startSignSweep } from './services/sign-horoscopes.js';
 import { rateLimit, clientIp } from './rate-limit.js';
 import { setupDailyCron } from './cron/dailyHoroscope.js';
 import path from 'path';
@@ -34,6 +36,7 @@ app.get('/', (req, res, next) => {
   res.redirect(302, `/2027${i < 0 ? '' : req.originalUrl.slice(i)}`);
 });
 app.use(yearlyPagesRouter); // before the static files, which hold the raw page templates
+app.use(signPagesRouter);
 app.use(express.static(landingDir));
 app.get('/', (req, res) => res.sendFile('index.html', { root: landingDir }));
 
@@ -52,6 +55,7 @@ app.post('/subscribe', (req, res, next) => {
 app.post('/webhook/email', webhookRoute);
 app.use('/webhook', webhookRouter);
 app.use('/admin/yearly', yearlyAdminRouter);
+app.use('/admin/signs', signAdminRouter);
 app.use('/admin', adminRouter);
 app.use('/api/yearly', yearlyRouter);
 app.use('/api/feedback', feedbackRouter);
@@ -115,4 +119,5 @@ app.listen(config.port, () => {
   console.log(`🔮 Horoscope API running on port ${config.port}`);
   setupDailyCron();
   startYearlySweep();
+  startSignSweep();
 });
