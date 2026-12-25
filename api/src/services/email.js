@@ -163,6 +163,7 @@ export async function sendFollowupEmail(user, followupText) {
 
 
 export async function sendPaywallReply(user) {
+  const offerUrl = `${config.appUrl}/chat/${user.unsub_token}`; // shows the Premium offer to people without Premium
   const htmlBody = `
     <div style="font-family: Georgia, 'Times New Roman', serif; max-width: 520px; margin: 0 auto; padding: 20px; color: #2d2d2d;">
       <p style="font-size: 17px; line-height: 1.7;">
@@ -173,7 +174,7 @@ export async function sendPaywallReply(user) {
         deeply personal — referencing your real life, your decisions, your patterns.
       </p>
       <p style="font-size: 17px; line-height: 1.7;">
-        <a href="${config.appUrl}/premium" style="color: #6b4c9a; font-weight: bold;">✨ Unlock Premium →</a>
+        <a href="${offerUrl}" style="color: #6b4c9a; font-weight: bold;">✨ Unlock Premium →</a>
       </p>
       <p style="font-size: 15px; color: #888; margin-top: 20px;">
         <em>Your stars are waiting to get personal.</em>
@@ -188,7 +189,7 @@ export async function sendPaywallReply(user) {
     from: { email: config.sweego.fromEmail, name: config.sweego.fromName },
     subject: `✨ Let me get to know you better`,
     'message-html': htmlBody,
-    'message-txt': 'With Premium, I actually read and remember everything you tell me. Your horoscopes become deeply personal.',
+    'message-txt': `With Premium, I actually read and remember everything you tell me. Your horoscopes become deeply personal.\n\nUnlock Premium: ${offerUrl}`,
     'campaign-type': 'transac',
     headers: { 'Reply-To': config.sweego.replyEmail },
   }, { emailType: 'paywall', language: user.language || 'en', userId: user.id });

@@ -29,7 +29,8 @@ export default {
   // Creem (EU billing)
   creem: {
     apiKey: process.env.CREEM_API_KEY || '',
-    webhookSecret: process.env.CREEM_WEBHOOK_SECRET || '',
+    // The old placeholder from .env.example is public, so it counts as not set
+    webhookSecret: (process.env.CREEM_WEBHOOK_SECRET || '').trim().replace(/^your_creem_webhook_secret$/, ''),
     productId: process.env.CREEM_PRODUCT_ID || '',
   },
 

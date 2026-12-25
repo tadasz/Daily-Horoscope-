@@ -28,6 +28,12 @@ router.post('/', async (req, res) => {
       return res.json({ status: 'already_premium' });
     }
 
+    // Without the secret the payment confirmation is refused: do not take money for Premium we cannot turn on
+    if (!config.creem.webhookSecret) {
+      console.error('❌ Checkout refused: CREEM_WEBHOOK_SECRET is not set');
+      return res.status(500).json({ error: 'Failed to create checkout' });
+    }
+
     const appUrl = config.appUrl.includes('localhost')
       ? 'https://gato.app'
       : config.appUrl;
@@ -71,28 +77,11 @@ router.post('/', async (req, res) => {
   }
 });
 
-// GET /checkout/success — handle redirect after successful payment
-router.get('/success', async (req, res) => {
-  const { token, checkout_id, customer_id, subscription_id } = req.query;
-
-  if (token) {
-    // Update user to premium (webhook will also do this, but belt & suspenders)
-    try {
-      await query(
-        `UPDATE users SET premium = TRUE, premium_since = NOW(),
-         creem_customer_id = COALESCE($2, creem_customer_id),
-         creem_subscription_id = COALESCE($3, creem_subscription_id)
-         WHERE unsub_token = $1`,
-        [token, customer_id || null, subscription_id || null]
-      );
-      console.log(`⭐ User upgraded to premium via checkout redirect: ${token}`);
-    } catch (e) {
-      console.error('Error updating premium status:', e);
-    }
-  }
-
-  // Redirect to a nice success page
-  res.redirect(`/premium/welcome?token=${token || ''}`);
+// GET /checkout/success — where Creem sends people after paying. Anyone can open this address, so it proves nothing:
+// Premium is turned on by the signed webhook (creem-webhook.js), and the page waits for it.
+router.get('/success', (req, res) => {
+  const { token } = req.query;
+  res.redirect(`/premium/welcome?token=${typeof token === 'string' ? encodeURIComponent(token) : ''}`);
 });
 
 export default router;

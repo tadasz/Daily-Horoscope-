@@ -24,6 +24,7 @@ import path from 'path';
 
 const app = express();
 
+app.use('/webhook/creem', creemWebhookRouter); // before express.json(): the signature covers the raw body
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -62,7 +63,6 @@ app.use('/api/yearly', yearlyRouter);
 app.use('/api/feedback', feedbackRouter);
 app.use('/api/chat', chatRouter);
 app.use('/checkout', checkoutRouter);
-app.use('/webhook/creem', creemWebhookRouter);
 app.get('/unsubscribe/:token', unsubscribeRoute);
 app.post('/test/daily', testDailyRoute);
 app.get('/api/settings/:token', getSettingsRoute);

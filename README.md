@@ -55,6 +55,7 @@ horoscope/
 │   │   ├── routes/
 │   │   │   ├── subscribe.js  # POST /subscribe (quiz completion)
 │   │   │   ├── checkout.js   # POST /checkout (Creem)
+│   │   │   ├── creem-webhook.js # Payment confirmations: Premium on/off
 │   │   │   ├── settings.js   # GET/PUT/DELETE /api/settings/:token
 │   │   │   └── ...
 │   │   ├── services/
@@ -155,6 +156,15 @@ person's own horoscope. The link is in every daily email, on the settings page a
 Limits are per rolling 24 hours: `CHAT_PER_DAY` (20), `CHAT_FREE_PER_DAY` (0, so people without Premium see the offer) and
 `CHAT_DAILY_BUDGET_USD` (20) for everyone together. One question costs about $0.02 with Claude Opus 5.5. `MODEL_CHAT` changes the model.
 
+## Payments (Creem)
+
+`POST /checkout` opens a Creem checkout. Only Creem's signed webhook, `POST /webhook/creem`, turns Premium on or off; the page
+after payment waits for it. The signature is checked with `CREEM_WEBHOOK_SECRET`; if that is not set, webhooks are refused and
+the checkout does not open, so nobody pays for Premium they cannot get.
+
+Setup: in Creem, Developers > Webhook, add `<APP_URL>/webhook/creem` with at least `checkout.completed`, `subscription.paid`,
+`subscription.canceled` and `subscription.expired`, and copy its secret to `.env`. Test mode and live mode have separate webhooks and secrets.
+
 ## Environment Variables
 
 ```bash
@@ -163,6 +173,7 @@ ANTHROPIC_API_KEY=sk-ant-...
 SWEEGO_API_KEY=...
 CREEM_API_KEY=creem_test_...     # or creem_live_...
 CREEM_PRODUCT_ID=prod_...
+CREEM_WEBHOOK_SECRET=...         # See "Payments"; without it the checkout stays closed
 
 # Database (docker default)
 DATABASE_URL=postgresql://horoscope:horoscope@db:5432/horoscope
@@ -249,7 +260,7 @@ Key tables:
 - Landing page (conversion-focused)
 
 🔄 Partially done:
-- Creem payments (checkout works, webhooks need live testing)
+- Creem payments (signed webhook built and tested with made-up events; needs one live test)
 - Premium features (length works, more could be added)
 
 📋 Future ideas:
