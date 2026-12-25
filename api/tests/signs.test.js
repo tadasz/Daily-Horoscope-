@@ -6,8 +6,8 @@ import fs from 'node:fs';
 import Anthropic from '@anthropic-ai/sdk';
 
 import { SIGN_KEYS, periodOf, nextPeriod, wantedEditions, dayStart, periodLabel, areaOf, signFacts, signDays, skyFacts, toneOf, periodHolidays } from '../src/services/sign-brief.js';
-import { signsPrompt, signsSchema, FIELDS } from '../src/prompts/signs.js';
-import { checkSign, checkIntro, writeEdition, fillEdition, loadView, MAX_ATTEMPTS } from '../src/services/sign-horoscopes.js';
+import { signsPrompt, signsSchema, correctionsPass, applyCorrections, FIELDS, SIGN_DAT_LT } from '../src/prompts/signs.js';
+import { checkSign, checkIntro, writeEdition, fillEdition, loadView, setupFor, SETUPS, MAX_ATTEMPTS } from '../src/services/sign-horoscopes.js';
 import { signPage, cadencePage, rootPage, signMarkdown, cadenceMarkdown, sitemap, robots, llmsTxt, signPath, cadenceOf, signOf } from '../src/services/sign-pages.js';
 
 const SKY = JSON.parse(fs.readFileSync(new URL('./fixtures/sky.json', import.meta.url)));
@@ -136,6 +136,19 @@ test('checks: “jautresni” and “jaučiami” (sensitive, felt) are not the 
   assert.equal(why('Pilnatis Jaučio ženkle apšvies namų, šeimos ir šaknų sritį, todėl namuose bus daugiau šurmulio.'), 1);
 });
 
+test('checks: “may leave you tired” is harmless, a partner leaving is not', () => {
+  const hit = (t) => errors(good('aries', { text: `${fill(50)} ${t}` })).includes('banned_topic');
+  for (const t of ['Tension may leave you tired.', 'Feelings may run high and then leave you sleepy.', 'Notice which people leave you calmer.', 'Break up long sitting with a walk.', 'A walk can break up the day.']) assert.equal(hit(t), false, t);
+  for (const t of ['Your partner may leave you.', 'They could leave you for someone else.', 'You may break up.', 'You may break up with your partner.', 'It may leave you tired, and he may leave you.']) assert.equal(hit(t), true, t);
+});
+
+test('checks: the Lithuanian summary must name the sign correctly', () => {
+  const v = (key, summary) => checkSign({ ...good(key), summary }, { lang: 'lt', cadence: 'daily', sky: SKY.day, key }).some((x) => x.rule === 'sign_name');
+  for (const k of SIGN_KEYS) assert.equal(v(k, `${SIGN_DAT_LT[k]} diena bus rami.`), false);
+  assert.equal(v('taurus', 'Jautams diena palanki pokalbiams.'), true);
+  assert.equal(v('aquarius', 'Vandenims Kūčios bus ramios.'), true);
+});
+
 test('checks: a weekday next to a date must be the real one', () => {
   const lt = (text) => errors({ ...good('aries'), text: `${fill(50, 'ram')} ${text}` }, { lang: 'lt', cadence: 'weekly', sky: SKY.week }).filter((r) => r === 'wrong_weekday').length;
   assert.equal(lt('Trečiadienį, gruodžio 23 d., susitikite.'), 0);
@@ -185,6 +198,42 @@ test('writing: Lithuanian goes through the editor; if the editor fails, the draf
   assert.deepEqual(roles, ['lt_writer', 'lt_editor']);
 });
 
+test('writing: the editor returns only corrections, and an unclear one is skipped', async () => {
+  const data = { intro: 'Diena bus rami.', signs: [{ ...good('aries'), love: 'gerai ir gerai' }] };
+  const r = applyCorrections(data, [
+    { sign: 'intro', field: 'intro', old: 'rami', new: 'šviesi $&' }, { sign: 'aries', field: 'love', old: 'gerai', new: 'puikiai' },
+    { sign: 'leo', field: 'love', old: 'x', new: 'y' }, { sign: 'aries', field: 'text', old: 'nėra', new: 'y' }]);
+  assert.deepEqual([r.data.intro, r.data.signs[0].love, r.skipped, data.intro], ['Diena bus šviesi $&.', 'gerai ir gerai', 3, 'Diena bus rami.']);
+  const p = correctionsPass({ data, findings: [], brief: '' });
+  assert.match(p.system, /TIK PATAISYMUS/);
+  assert.doesNotMatch(p.system, /TĄ PATĮ JSON|tą pačią schemą/);
+
+  const lt = SIGN_KEYS.map((k) => ({ ...good(k), summary: k === 'taurus' ? 'Jautams diena bus rami.' : `${SIGN_DAT_LT[k]} diena bus rami.` }));
+  const out = await writeEdition({ lang: 'lt', cadence: 'daily', sky: SKY.day, rounds: 1, generate: async (o) => (o.role === 'lt_writer' ? reply(lt)
+    : { data: { changes: [{ sign: 'taurus', field: 'summary', old: 'Jautams', new: 'Jaučiams' }] }, usage: {}, model: o.model }) });
+  assert.equal(out.held.taurus?.summary ?? out.signs.taurus.summary, 'Jaučiams diena bus rami.');
+});
+
+test('setups: own settings per language, “today” keeps the earlier setup, a typo is refused', async () => {
+  const seen = async (lang, env = {}) => {
+    const calls = [];
+    Object.assign(process.env, env);
+    try {
+      const r = await writeEdition({ lang, cadence: 'daily', sky: SKY.day, rounds: 1, generate: async (o) => {
+        calls.push([o.model, o.effort, !!o.schema.properties.changes]);
+        return { ...reply(SIGN_KEYS.map((k) => good(k))), model: o.model, ...(o.schema.properties.changes && { data: { changes: [] } }) };
+      } });
+      return { calls, usd: +r.usd.toFixed(4) };
+    } finally { for (const k of Object.keys(env)) delete process.env[k]; }
+  };
+  assert.deepEqual(await seen('lt'), { calls: [['claude-opus-5-6', 'low', false], ['claude-opus-5-5', 'medium', true]], usd: 0.048 });
+  assert.deepEqual(await seen('en'), { calls: [['claude-sonnet-5-6', 'medium', false]], usd: 0.012 });
+  assert.deepEqual(await seen('lt', { SIGN_SETUP_LT: 'today' }), { calls: [['claude-opus-5-5', 'medium', false], ['claude-opus-5-5', 'low', false]], usd: 0.048 });
+  assert.deepEqual((await seen('en', { SIGN_SETUP_LT: 'today' })).calls[0][0], 'claude-sonnet-5-6');
+  await assert.rejects(seen('lt', { SIGN_SETUP_LT: 'opus' }), /is unknown/);
+  assert.equal(setupFor('en'), SETUPS.sonnet56);
+});
+
 test('storing: missing signs are filled in later; complete or given-up editions cost nothing', async () => {
   const want = { lang: 'en', cadence: 'daily', start: '2026-12-24', end: '2026-12-24' };
   const db = fakeDb([edition('2026-12-24', SIGN_KEYS.slice(0, 11))]);
@@ -207,6 +256,12 @@ test('storing: an unreachable API does not use up an attempt, a bad answer does'
   };
   assert.equal(await run(new Anthropic.APIConnectionError({ message: 'offline' })), 0);
   assert.equal(await run(new Error('invalid JSON')), 1);
+  process.env.SIGN_SETUP_EN = 'opuss';
+  try {
+    const db = fakeDb();
+    await assert.rejects(fillEdition(want, { query: db.query, getSky: async () => SKY.day, generate: async () => assert.fail('called') }), /is unknown/);
+    assert.equal(db.rows.length, 0);
+  } finally { delete process.env.SIGN_SETUP_EN; }
 });
 
 // ---------------------------------------------------------------- pages

@@ -29,8 +29,10 @@ export const MODELS = Object.freeze({
 // Models that accept the server-side `fallbacks` parameter. Others (e.g. Haiku 5.5)
 // must not send it, so env overrides to such models silently skip fallback.
 const SERVER_FALLBACK_MODELS = new Set([
+  'claude-opus-5-6',
   'claude-opus-5-5',
   'claude-opus-5',
+  'claude-sonnet-5-6',
   'claude-sonnet-5-5',
   'claude-fable-5-1',
   'claude-fable-5-2',
@@ -133,6 +135,10 @@ export async function generateJSON({
       `Claude output hit max_tokens (${maxTokens}) before finishing; JSON is incomplete`,
       { model: servedModel, usage },
     );
+  }
+
+  if (response.stop_reason === 'schema_enforcement_failed') {
+    throw new Error('Claude output did not match the JSON schema; it was discarded');
   }
 
   const text = response.content

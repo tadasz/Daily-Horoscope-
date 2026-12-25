@@ -15,7 +15,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { client } from '../api/src/llm.js';
 import { writeEdition, checkSign, checkIntro } from '../api/src/services/sign-horoscopes.js';
-import { FIELDS } from '../api/src/prompts/signs.js';
+import { applyCorrections } from '../api/src/prompts/signs.js';
 import { spellAvailable } from '../api/src/prompts/rules.js';
 
 const PRICE = { 'claude-opus-5-5': [4, 20], 'claude-opus-5-6': [4, 20], 'claude-sonnet-5-6': [2, 10], 'claude-haiku-5-5': [0.1, 0.5] };
@@ -93,81 +93,34 @@ function call(params, tag) {
   return inFlight.get(id);
 }
 
-// ---------------------------------------------------------------- editor that returns only the changes
-function swap(s, a, b) {
-  if (!s.includes(a)) throw new Error(`editor prompt changed: ${a}`);
-  return s.replace(a, b);
-}
-const str = { type: 'string' };
-const patchSchema = (keys) => ({
-  type: 'object',
-  additionalProperties: false,
-  required: ['changes'],
-  properties: {
-    changes: {
-      type: 'array',
-      items: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['sign', 'field', 'old', 'new'],
-        properties: { sign: { ...str, enum: ['intro', ...keys] }, field: { ...str, enum: ['intro', ...FIELDS] }, old: str, new: str },
-      },
-    },
-  },
-});
-const patchSystem = (s) => swap(
-  swap(s, 'Jūsų darbas – grąžinti TĄ PATĮ JSON, pataisytą:', 'Jūsų darbas – grąžinti TIK PATAISYMUS (sąrašą „changes“), ne visą tekstą:'),
-  'Atsakykite tik pataisytu JSON objektu pagal tą pačią schemą.',
-  'Atsakykite tik JSON objektu su sąrašu „changes“. Kiekvienas įrašas: „sign“ ir „field“ – kur taisote (įžangai abu „intro“); „old“ – tiksli ištrauka iš to lauko, nukopijuota raidė į raidę, pakankamai ilga, kad lauke būtų vienintelė; „new“ – kuo ją pakeisti. Vienas įrašas – vienas pataisymas; ištraukos nesikerta. Ko taisyti nereikia, to neminėkite.',
-);
-function applyPatch(data, changes, stats) {
-  const out = structuredClone(data);
-  for (const c of changes) {
-    const at = c.sign === 'intro' ? out : out.signs.find((x) => x.sign === c.sign);
-    const f = c.sign === 'intro' ? 'intro' : c.field;
-    if (typeof at?.[f] !== 'string' || !c.old || at[f].split(c.old).length !== 2) {
-      stats.missed++;
-      continue;
-    }
-    at[f] = at[f].replace(c.old, () => c.new);
-    stats.applied++;
-  }
-  return out;
-}
-
 // ---------------------------------------------------------------- one arm on one edition
 async function run(name, arm) {
   const ed = EDITIONS[name];
   const [w, e] = arm.split('+').map((x) => x.split(':'));
   const calls = [];
   const stats = { applied: 0, missed: 0 };
-  const generate = async ({ role, system, user, schema, effort, maxTokens }) => {
-    const editor = role === 'lt_editor';
-    const patch = editor && e[1] === 'patch';
-    const model = `claude-${editor ? e[0] : w[0]}`;
-    const data = patch ? JSON.parse(user.slice(user.indexOf('TEKSTAS (JSON):\n') + 16)) : null;
-    const params = {
-      model,
-      max_tokens: maxTokens,
-      system: patch ? patchSystem(system) : system,
-      messages: [{ role: 'user', content: user }],
-      output_config: { format: { type: 'json_schema', schema: patch ? patchSchema(data.signs.map((x) => x.sign)) : schema }, effort: editor ? e[2] || effort : w[1] },
-    };
+  const setup = { model: `claude-${w[0]}`, effort: w[1], editor: e && { model: `claude-${e[0]}`, full: e[1] === 'full', effort: e[2] || 'low' } };
+  const generate = async ({ role, model, system, user, schema, effort, maxTokens }) => {
+    const params = { model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }], output_config: { format: { type: 'json_schema', schema }, effort } };
     const { message: m, seconds } = await call(params, `${name}|${role}`);
     const u = m.usage;
     const [pi, po] = PRICE[model];
     const c = { role, model, in: u.input_tokens, out: u.output_tokens, thinking: u.output_tokens_details?.thinking_tokens ?? null, seconds,
-      stop: m.stop_reason, usd: (u.input_tokens * pi + u.output_tokens * po) / 1e6, signs: schema.properties.signs.items.properties.sign.enum.length };
+      stop: m.stop_reason, usd: (u.input_tokens * pi + u.output_tokens * po) / 1e6 };
     calls.push(c);
     if (m.stop_reason !== 'end_turn') throw new Error(`stop_reason ${m.stop_reason}`);
     const parsed = JSON.parse(m.content.filter((b) => b.type === 'text').map((b) => b.text).join(''));
-    if (patch) c.changes = parsed.changes;
-    else c.data = parsed;
-    return { data: patch ? applyPatch(data, parsed.changes, stats) : parsed, usage: u };
+    if (parsed.changes) {
+      c.changes = parsed.changes;
+      stats.missed += applyCorrections(calls.at(-2).data, parsed.changes).skipped;
+      stats.applied = stats.applied + parsed.changes.length;
+    } else c.data = parsed;
+    c.signs = (parsed.signs || calls.at(-2).data.signs).length;
+    return { data: parsed, usage: u, model };
   };
   const total = () => calls.reduce((t, c) => t + c.usd, 0);
   try {
-    const res = await writeEdition({ ...ed, generate });
+    const res = await writeEdition({ ...ed, generate, setup });
     const warnings = {};
     for (const [key, d] of Object.entries(res.signs)) {
       for (const v of checkSign(d, { ...ed, key })) warnings[v.rule] = (warnings[v.rule] || 0) + 1;
@@ -191,7 +144,7 @@ await Promise.all(editionArg.split(',').flatMap((ed) => armArg.split(',').map(as
   all[`${ed}|${arm}`] = r;
   fs.writeFileSync(file, JSON.stringify(all, null, 1));
   const c = r.calls.map((x) => `${x.role.slice(3)}(${x.signs}) ${x.in}/${x.out} think ${x.thinking}`).join('; ');
-  console.log(`${ed} ${arm}: $${r.usd.toFixed(3)} ${r.error || ''} held ${Object.keys(r.held || {}).length} patch ${r.stats?.applied}/${r.stats?.missed} | ${c} | ${JSON.stringify(r.warnings)}`);
+  console.log(`${ed} ${arm}: $${r.usd.toFixed(3)} ${r.error || ''} held ${Object.keys(r.held || {}).length} patch ${r.stats?.applied} asked, ${r.stats?.missed} missed | ${c} | ${JSON.stringify(r.warnings)}`);
 })));
 const paid = fs.readdirSync(path.join(dir, 'calls')).reduce((t, f) => {
   const { message: m } = JSON.parse(fs.readFileSync(path.join(dir, 'calls', f), 'utf8'));

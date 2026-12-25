@@ -9,7 +9,8 @@
  *
  *   SIGN_HOROSCOPES=off   stop writing new ones (pages keep working)
  *   SIGN_LANGS=lt,en      languages to write and serve
- *   SIGN_EFFORT=medium    writer effort; "low" halves the cost, the texts get a little plainer
+ *   SIGN_SETUP_LT=opus56  who writes and edits each language, see SETUPS ("today" = the setup used until the switch)
+ *   SIGN_SETUP_EN=sonnet56
  */
 import Anthropic from '@anthropic-ai/sdk';
 import config from '../config.js';
@@ -17,7 +18,7 @@ import { query as dbQuery } from '../db.js';
 import { generateJSON } from '../llm.js';
 import { checkContent, checkStyle, checkGrammarLT, checkGenderLT, hasErrors } from '../prompts/rules.js';
 import { editorPass } from '../prompts/yearly.js';
-import { signsPrompt, signsBrief, WORDS, FIELDS } from '../prompts/signs.js';
+import { signsPrompt, signsBrief, correctionsPass, applyCorrections, WORDS, FIELDS, SIGN_DAT_LT } from '../prompts/signs.js';
 import { MONTHS_LT, MONTHS_EN } from '../i18n/astro-lt.js';
 import { SIGN_KEYS, LANG_TZ, weekday, wantedEditions, periodOf, nextPeriod, localDay, addDays, notableEvents } from './sign-brief.js';
 import { getSkyPeriod } from './astrology.js';
@@ -27,6 +28,23 @@ const PROSE = FIELDS.filter((f) => f !== 'why');
 
 export const signLangs = () => (process.env.SIGN_LANGS || 'lt,en').split(',').map((s) => s.trim()).filter((l) => LANG_TZ[l]);
 const enabled = () => (process.env.SIGN_HOROSCOPES || 'on') !== 'off' && !!config.anthropicApiKey;
+
+// ---------------------------------------------------------------- who writes
+const CORRECTIONS = { model: 'claude-opus-5-5', effort: 'medium', full: false };
+/** Writer and Lithuanian editor. Only for the sign horoscopes: the MODEL_* settings of personal and yearly readings don't apply. */
+export const SETUPS = {
+  today: { model: 'claude-opus-5-5', effort: 'medium', editor: { model: 'claude-opus-5-5', effort: 'low', full: true } },
+  opus55: { model: 'claude-opus-5-5', effort: 'low', editor: CORRECTIONS },
+  opus56: { model: 'claude-opus-5-6', effort: 'low', editor: CORRECTIONS },
+  sonnet56: { model: 'claude-sonnet-5-6', effort: 'medium', editor: CORRECTIONS },
+  haiku55: { model: 'claude-haiku-5-5', effort: 'low', editor: CORRECTIONS },
+};
+const DEFAULT_SETUP = { lt: 'opus56', en: 'sonnet56' };
+export function setupFor(lang) {
+  const name = process.env[`SIGN_SETUP_${lang.toUpperCase()}`] || DEFAULT_SETUP[lang];
+  if (!Object.hasOwn(SETUPS, name)) throw new Error(`SIGN_SETUP_${lang.toUpperCase()}=${name} is unknown, use one of: ${Object.keys(SETUPS).join(', ')}`);
+  return SETUPS[name];
+}
 
 // ---------------------------------------------------------------- checks
 // Texts are published ahead of time and stay up under "tomorrow", so "today" would be wrong half of the time.
@@ -82,6 +100,16 @@ function checkWeekdays(text, { lang, sky }) {
   });
 }
 
+/**
+ * "may leave you tired" and "break up long sitting" are not about separation. They are taken out before the topic check;
+ * "leave you" at the end of a clause or before for / behind / alone … stays, and so does any other "break up".
+ */
+const HARMLESS_EN = [
+  /\bleave you(?=\s+(?!(?:for|behind|alone|and|or|but|this|that|in|on|at|by|after|before|if|when|soon|again|once|without|because)\b)[a-z])/gi,
+  /\bbreak up (?=(?:long|the (?:day|week|month|morning|afternoon|evening|routine)|your (?:day|week|month|morning|afternoon|evening|routine))\b)/gi,
+];
+const topicText = (text, lang) => (lang === 'en' ? HARMLESS_EN.reduce((t, re) => t.replace(re, ' '), text) : text);
+
 const words = (s) => (String(s ?? '').match(/[\p{L}\d]+/gu) || []).length;
 
 /** Findings for one sign's text. 'error' = not published. */
@@ -98,18 +126,24 @@ export function checkSign(d, { lang, cadence, sky, key }) {
   const prose = PROSE.map((f) => d?.[f] || '').join('\n');
   const all = `${prose}\n${d?.why || ''}`;
   // Ambiguous banned words are only warnings; the LT editor settles those. English has no editor, so there they block.
-  v.push(...checkContent(all, { lang, allowedDates }).map((x) => (lang === 'en' && x.rule === 'banned_topic' ? { ...x, severity: 'error' } : x)));
+  v.push(...checkContent(topicText(all, lang), { lang, allowedDates }).map((x) => (lang === 'en' && x.rule === 'banned_topic' ? { ...x, severity: 'error' } : x)));
   v.push(...checkStyle(prose, { lang }), ...checkReason(d?.why || '', { sky, key, cadence, lang }));
   v.push(...checkWeekdays(all, { lang, sky }));
   const rel = all.match(RELATIVE_DAY[lang]);
   if (rel) v.push({ rule: 'relative_day', severity: 'error', match: rel[1], detail: 'published ahead of time: name the day instead' });
-  if (lang === 'lt') v.push(...checkGrammarLT(all), ...checkGenderLT(prose));
+  if (lang === 'lt') {
+    v.push(...checkGrammarLT(all), ...checkGenderLT(prose));
+    // seen: „Jautams“, „Vandenims“. Search engines quote this sentence alone, so the name must be there and be right.
+    if (!new RegExp(`(?<![\\p{L}])${SIGN_DAT_LT[key]}(?![\\p{L}])`, 'iu').test(d?.summary || '')) {
+      v.push({ rule: 'sign_name', severity: 'error', match: 'summary', detail: `summary must name the sign as „${SIGN_DAT_LT[key]}“`, sentence: d?.summary });
+    }
+  }
   return v;
 }
 
 /** The intro is about everyone: planets and "retrograde" (the prompt gives it as a sky event) are welcome, the other rules stay. */
 export function checkIntro(intro, { lang, cadence, sky }) {
-  const v = [...checkContent(intro, { lang, allowedDates: sky.days.map((x) => x.date) }), ...checkWeekdays(intro, { lang, sky }),
+  const v = [...checkContent(topicText(intro, lang), { lang, allowedDates: sky.days.map((x) => x.date) }), ...checkWeekdays(intro, { lang, sky }),
     ...checkStyle(intro, { lang, allowPlanets: true }).filter((x) => !(x.rule === 'jargon' && /^retrograd/i.test(x.match)))];
   if (words(intro) < WORDS[cadence].intro[0] * 0.6) v.push({ rule: 'too_short', severity: 'error', match: 'intro', detail: `${words(intro)} words` });
   const rel = intro.match(RELATIVE_DAY[lang]);
@@ -122,8 +156,12 @@ const crossSign = (signs, lang) => checkStyle(Object.values(signs).map((d) => PR
   .filter((x) => ['repetition', 'overused', 'tic_ne_o'].includes(x.rule));
 
 // ---------------------------------------------------------------- writing
-/** Opus 5.5 list price per token. An estimate for the admin page, not an invoice. */
-const usdOf = (u) => ((u?.input_tokens || 0) * 4 + (u?.output_tokens || 0) * 20) / 1e6;
+/** List price per million tokens, in / out. An estimate for the admin page, not an invoice. */
+const PRICE = [[/haiku/, 0.1, 0.5], [/sonnet/, 2, 10], [/./, 4, 20]];
+const usdOf = ({ usage: u, model = '' }, asked) => {
+  const [, input, output] = PRICE.find(([re]) => re.test(model || asked));
+  return ((u?.input_tokens || 0) * input + (u?.output_tokens || 0) * output) / 1e6;
+};
 
 const bySign = (data) => Object.fromEntries((data.signs || []).map(({ sign, ...d }) => [sign, d]));
 
@@ -131,7 +169,7 @@ const bySign = (data) => Object.fromEntries((data.signs || []).map(({ sign, ...d
  * Write the texts for `keys`. Signs with errors get one more try with the errors named.
  * @returns {{intro:string, signs:object, held:object, usd:number}}
  */
-export async function writeEdition({ lang, cadence, sky, keys = SIGN_KEYS, previous = {}, withIntro = true, generate = generateJSON, rounds = 2 }) {
+export async function writeEdition({ lang, cadence, sky, keys = SIGN_KEYS, previous = {}, withIntro = true, generate = generateJSON, rounds = 2, setup = setupFor(lang) }) {
   const out = { intro: '', signs: {}, held: {}, usd: 0 };
   let todo = [...keys];
   let notes = {};
@@ -140,13 +178,13 @@ export async function writeEdition({ lang, cadence, sky, keys = SIGN_KEYS, previ
     const p = signsPrompt({ lang, cadence, sky, keys: todo, previous, notes, withIntro: needIntro });
     let draft;
     try {
-      draft = await generate({ role: `${lang}_writer`, ...p, effort: process.env.SIGN_EFFORT || 'medium', maxTokens: 64000 });
+      draft = await generate({ role: `${lang}_writer`, ...p, model: setup.model, effort: setup.effort, maxTokens: 64000 });
     } catch (err) {
       if (!round) throw err;
       console.warn(`signs: second try failed, keeping the first: ${err.message}`);
       break;
     }
-    out.usd += usdOf(draft.usage);
+    out.usd += usdOf(draft, setup.model);
     let data = draft.data;
 
     if (lang === 'lt') {
@@ -154,10 +192,17 @@ export async function writeEdition({ lang, cadence, sky, keys = SIGN_KEYS, previ
       const findings = todo.flatMap((key) => checkSign(texts[key], { lang, cadence, sky, key }).map((x) => ({ ...x, detail: `[${key}] ${x.detail}` })));
       if (needIntro) findings.push(...checkIntro(data.intro, { lang, cadence, sky }).map((x) => ({ ...x, detail: `[intro] ${x.detail}` })));
       try {
-        const e = editorPass({ lang, data, findings: [...findings, ...crossSign(texts, lang)], schema: p.schema, brief: signsBrief({ lang, cadence, sky, keys: [] }) });
-        const edited = await generate({ role: 'lt_editor', ...e, effort: 'low', maxTokens: 64000 });
-        out.usd += usdOf(edited.usage);
-        data = edited.data;
+        const { model, effort, full } = setup.editor;
+        const ask = { data, findings: [...findings, ...crossSign(texts, lang)], brief: signsBrief({ lang, cadence, sky, keys: [] }) };
+        const e = full ? editorPass({ lang, ...ask, schema: p.schema }) : correctionsPass(ask);
+        const edited = await generate({ role: 'lt_editor', ...e, model, effort, maxTokens: 64000 });
+        out.usd += usdOf(edited, model);
+        if (full) data = edited.data;
+        else {
+          const r = applyCorrections(data, edited.data.changes);
+          if (r.skipped) console.warn(`signs: ${r.skipped} of ${edited.data.changes.length} corrections did not match the text`);
+          data = r.data;
+        }
       } catch (err) {
         console.warn(`signs: editor pass failed, keeping the draft: ${err.message}`);
       }
@@ -201,13 +246,14 @@ export async function fillEdition(want, { query = dbQuery, getSky = getSkyPeriod
   const keys = missingSigns(row);
   if (!keys.length || (row?.attempts || 0) >= MAX_ATTEMPTS) return null;
 
+  const setup = setupFor(lang); // a typo in the settings must stop here, before an attempt is counted
   const sky = row?.sky || await getSky({ start, end, tz: LANG_TZ[lang] });
   // The attempt is counted before the call, so a crash in the middle cannot turn into an endless paid loop.
   await query(`INSERT INTO sign_editions (lang, cadence, period_start, period_end, sky, attempts) VALUES ($1, $2, $3, $4, $5, 1)
     ON CONFLICT (lang, cadence, period_start) DO UPDATE SET attempts = sign_editions.attempts + 1`, [lang, cadence, start, end, JSON.stringify(sky)]);
   let res;
   try {
-    res = await writeEdition({ lang, cadence, sky, keys, previous: await earlier(want, query), withIntro: !row?.data?.intro, generate });
+    res = await writeEdition({ lang, cadence, sky, keys, previous: await earlier(want, query), withIntro: !row?.data?.intro, generate, setup });
   } catch (e) {
     // the API was unreachable or refused the call: nothing was written or paid for, so try again later
     if (e instanceof Anthropic.APIError) {

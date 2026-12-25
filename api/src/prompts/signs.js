@@ -4,7 +4,7 @@
  */
 import { sign, formatDate } from '../i18n/astro-lt.js';
 import { signFacts, periodHolidays, periodLabel, notableEvents, eventLabel, weekday, SIGN_KEYS } from '../services/sign-brief.js';
-import { CALQUES_LINE_LT } from './yearly.js';
+import { CALQUES_LINE_LT, editorPass } from './yearly.js';
 
 /** [min, max] words per field. */
 export const WORDS = {
@@ -134,7 +134,7 @@ export function signsBrief({ lang, cadence, sky, keys = SIGN_KEYS, previous = {}
   for (const key of keys) {
     const f = signFacts(sky, key, cadence, lang);
     const tone = (score) => (score >= 1 ? '+' : score <= -0.5 ? '−' : '·');
-    lines.push('', `${key} (${sign(key, lang)})`, `  ${L.tone}: ${TONE[lang][f.tone]}`);
+    lines.push('', `${key} (${sign(key, lang)}${lang === 'lt' ? `, „${SIGN_DAT_LT[key]}“` : ''})`, `  ${L.tone}: ${TONE[lang][f.tone]}`);
     if (cadence === 'daily') lines.push(`  ${L.moon}: ${f.moon[0].area}`);
     if (cadence === 'weekly') lines.push(`  ${L.moon}: ${groupMoon(f.moon).map((m) => `${m.days.map((d) => weekday(d, lang)).join(', ')} – ${m.area} (${tone(m.score)})`).join('; ')}`);
     lines.push(`  ${L.sun}: ${f.sunArea}`);
@@ -166,4 +166,42 @@ export function signsPrompt({ lang, cadence, sky, keys = SIGN_KEYS, previous, no
     user: signsBrief({ lang, cadence, sky, keys, previous, notes }),
     schema: signsSchema(keys, withIntro),
   };
+}
+
+// ---------------------------------------------------------------- the editor that returns only its corrections
+function swap(text, from, to) {
+  if (!text.includes(from)) throw new Error(`the editor prompt changed, missing: ${from}`);
+  return text.replace(from, () => to);
+}
+
+/** The usual Lithuanian editor (editorPass), asked for a list of corrections instead of the whole edition again. */
+export function correctionsPass({ data, findings, brief }) {
+  const p = editorPass({ lang: 'lt', data, findings, brief, schema: null });
+  const str = { type: 'string' };
+  const item = {
+    type: 'object', additionalProperties: false, required: ['sign', 'field', 'old', 'new'],
+    properties: { sign: { ...str, enum: ['intro', ...data.signs.map((x) => x.sign)] }, field: { ...str, enum: ['intro', ...FIELDS] }, old: str, new: str },
+  };
+  return {
+    user: p.user,
+    schema: { type: 'object', additionalProperties: false, required: ['changes'], properties: { changes: { type: 'array', items: item } } },
+    system: swap(
+      swap(p.system, 'Jūsų darbas – grąžinti TĄ PATĮ JSON, pataisytą:', 'Jūsų darbas – grąžinti TIK PATAISYMUS (sąrašą „changes“), ne visą tekstą:'),
+      'Atsakykite tik pataisytu JSON objektu pagal tą pačią schemą.',
+      'Atsakykite tik JSON objektu su sąrašu „changes“. Kiekvienas įrašas: „sign“ ir „field“ – kur taisote (įžangai abu „intro“); „old“ – tiksli ištrauka iš to lauko, nukopijuota raidė į raidę, pakankamai ilga, kad lauke būtų vienintelė; „new“ – kuo ją pakeisti. Vienas įrašas – vienas pataisymas; ištraukos nesikerta. Ko taisyti nereikia, to neminėkite.',
+    ),
+  };
+}
+
+/** Apply the corrections. One whose quote is missing or not unique is skipped, never guessed. */
+export function applyCorrections(data, changes) {
+  const out = structuredClone(data);
+  let skipped = 0;
+  for (const c of changes) {
+    const at = c.sign === 'intro' ? out : out.signs.find((x) => x.sign === c.sign);
+    const field = c.sign === 'intro' ? 'intro' : c.field;
+    if (!c.old || typeof at?.[field] !== 'string' || at[field].split(c.old).length !== 2) skipped++;
+    else at[field] = at[field].replace(c.old, () => c.new);
+  }
+  return { data: out, skipped };
 }

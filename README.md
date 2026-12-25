@@ -128,7 +128,8 @@ How it works:
    day, week and month, plus the next one ahead of time (tomorrow from noon, next week from Thursday, next month from the 20th).
    The day turns at midnight in Vilnius for Lithuanian and in UTC for English.
 2. `POST /sky-period` (astro service) computes the sky. `services/sign-brief.js` turns it into plain facts for each sign.
-3. One Claude call writes all 12 signs, so they stay different. Lithuanian then goes through the editor pass. Every text is checked
+3. One Claude call writes all 12 signs, so they stay different. Lithuanian then goes through an editor that returns only its
+   corrections. `SETUPS` in `services/sign-horoscopes.js` lists the models; they don't affect personal or yearly readings. Every text is checked
    (dates, safety rules, jargon, "why" line against the real sky). A sign that fails is written once more, then held.
 4. Texts are stored in `sign_editions`. Addresses never change, only the text on them. A page whose new text is missing shows the
    earlier one with its real date and asks search engines not to index it.
@@ -156,7 +157,8 @@ ADMIN_TOKEN=...                  # For /admin access
 GOOGLE_MAPS_API_KEY=...          # For geocoding (or use fallback)
 SIGN_HOROSCOPES=off              # Stop writing public sign horoscopes (pages keep working)
 SIGN_LANGS=lt,en                 # Languages to write and serve
-SIGN_EFFORT=low                  # Default medium; low halves the cost, the texts get a little plainer
+SIGN_SETUP_LT=opus56            # Who writes the Lithuanian sign horoscopes: today, opus55, opus56, sonnet56, haiku55
+SIGN_SETUP_EN=sonnet56          # Same for English. "today" = Opus 5.5 medium with the full editor, the costliest one
 ```
 
 ## Running Locally
