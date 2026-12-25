@@ -101,11 +101,14 @@ function checkWeekdays(text, { lang, sky }) {
 }
 
 /**
- * "may leave you tired" and "break up long sitting" are not about separation. They are taken out before the topic check;
- * "leave you" at the end of a clause or before for / behind / alone … stays, and so does any other "break up".
+ * "may leave you tired" and "break up long sitting" are not about separation. They are taken out before the topic check.
+ * Only the endings listed here count as harmless: English has no editor, so an unknown one must cost a rewrite, not be published.
  */
 const HARMLESS_EN = [
-  /\bleave you(?=\s+(?!(?:for|behind|alone|and|or|but|this|that|in|on|at|by|after|before|if|when|soon|again|once|without|because)\b)[a-z])/gi,
+  new RegExp(`\\bleave you (?:feeling )?(?:(?:a little|a bit|more|less|quite|very|rather|slightly|pleasantly) )?(?:${[
+    'tired', 'sleepy', 'sluggish', 'slow', 'drained', 'weary', 'worn out', 'wrung out', 'exhausted', 'tense', 'restless', 'stiff', 'heavy', 'foggy', 'distracted',
+    'calm', 'calmer', 'lighter', 'refreshed', 'rested', 'relaxed', 'energi[sz]ed', 'recharged', 'steadier', 'clearer', 'inspired', 'satisfied', 'proud',
+  ].join('|')})(?![\\p{L}-])`, 'giu'),
   /\bbreak up (?=(?:long|the (?:day|week|month|morning|afternoon|evening|routine)|your (?:day|week|month|morning|afternoon|evening|routine))\b)/gi,
 ];
 const topicText = (text, lang) => (lang === 'en' ? HARMLESS_EN.reduce((t, re) => t.replace(re, ' '), text) : text);

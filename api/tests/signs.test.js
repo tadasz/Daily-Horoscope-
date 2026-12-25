@@ -138,8 +138,8 @@ test('checks: “jautresni” and “jaučiami” (sensitive, felt) are not the 
 
 test('checks: “may leave you tired” is harmless, a partner leaving is not', () => {
   const hit = (t) => errors(good('aries', { text: `${fill(50)} ${t}` })).includes('banned_topic');
-  for (const t of ['Tension may leave you tired.', 'Feelings may run high and then leave you sleepy.', 'Notice which people leave you calmer.', 'Break up long sitting with a walk.', 'A walk can break up the day.']) assert.equal(hit(t), false, t);
-  for (const t of ['Your partner may leave you.', 'They could leave you for someone else.', 'You may break up.', 'You may break up with your partner.', 'It may leave you tired, and he may leave you.']) assert.equal(hit(t), true, t);
+  for (const t of ['Tension may leave you tired.', 'Feelings may run high and then leave you sleepy.', 'Notice which people leave you calmer.', 'Rich meals may leave you feeling slow.', 'Strong feelings can leave you wrung out.', 'Break up long sitting with a walk.', 'A walk can break up the day.']) assert.equal(hit(t), false, t);
+  for (const t of ['Your partner may leave you.', 'Your partner may leave you forever.', 'He will leave you suddenly.', 'She could leave you heartbroken.', 'They may leave you one day.', 'He may leave you with nothing.', 'They could leave you for someone else.', 'You may break up.', 'You may break up with your partner.', 'It may leave you tired, and he may leave you.']) assert.equal(hit(t), true, t);
 });
 
 test('checks: the Lithuanian summary must name the sign correctly', () => {
