@@ -38,8 +38,9 @@ const PLANET_RE = {
   lt: { Sun: 'saul', Moon: 'mėnul|jaunat|pilnat|delči|priešpiln', Mercury: 'merkurij', Venus: 'vener', Mars: 'mars', Jupiter: 'jupiter', Saturn: 'saturn', Uranus: 'uran', Neptune: 'neptūn', Pluto: 'pluton' },
   en: { Sun: 'sun\\b', Moon: 'moon', Mercury: 'mercury', Venus: 'venus', Mars: 'mars\\b', Jupiter: 'jupiter', Saturn: 'saturn', Uranus: 'uranus', Neptune: 'neptune', Pluto: 'pluto' },
 };
+// Taurus needs whole word forms: „jautresni“ and „jaučiami“ are everyday words in these texts.
 const SIGN_RE = {
-  lt: { aries: 'avin', taurus: 'jau[tč]', gemini: 'dvyni', cancer: 'vėž', leo: 'liūt', virgo: 'mergel', libra: 'svarstykl', scorpio: 'skorpion', sagittarius: 'šaul', capricorn: 'ožiarag', aquarius: 'vanden', pisces: 'žuv' },
+  lt: { aries: 'avin', taurus: 'jau(?:tis|čio|čiui|tį|čiu|tyje|čiai|čių|čiams|čius|čiais|čiuose)(?![\\p{L}])', gemini: 'dvyni', cancer: 'vėž', leo: 'liūt', virgo: 'mergel', libra: 'svarstykl', scorpio: 'skorpion', sagittarius: 'šaul', capricorn: 'ožiarag', aquarius: 'vanden', pisces: 'žuv' },
   en: Object.fromEntries(SIGN_KEYS.map((k) => [k, k])),
 };
 const mentions = (map, text) => Object.keys(map).filter((k) => new RegExp(`(?<![\\p{L}])(?:${map[k]})`, 'iu').test(text));

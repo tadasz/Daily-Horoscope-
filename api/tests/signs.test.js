@@ -130,6 +130,12 @@ test('checks: Lithuanian “vakare” (evening) is fine, “vakar” (yesterday)
   assert.ok(errors(d('Tavo diena bus gera.'), lt).includes('tu_form'));
 });
 
+test('checks: “jautresni” and “jaučiami” (sensitive, felt) are not the sign Taurus, “Jaučio” is', () => {
+  const why = (text) => errors({ ...good('aries'), why: text }, { lang: 'lt' }).filter((r) => r === 'reason_not_in_sky').length;
+  assert.equal(why('Pilnatis Vėžio ženkle apšvies namų sritį, todėl santykiai taps jautresni ir bus jaučiami stipriau.'), 0);
+  assert.equal(why('Pilnatis Jaučio ženkle apšvies namų, šeimos ir šaknų sritį, todėl namuose bus daugiau šurmulio.'), 1);
+});
+
 test('checks: a weekday next to a date must be the real one', () => {
   const lt = (text) => errors({ ...good('aries'), text: `${fill(50, 'ram')} ${text}` }, { lang: 'lt', cadence: 'weekly', sky: SKY.week }).filter((r) => r === 'wrong_weekday').length;
   assert.equal(lt('Trečiadienį, gruodžio 23 d., susitikite.'), 0);
