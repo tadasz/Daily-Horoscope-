@@ -16,11 +16,11 @@ import Anthropic from '@anthropic-ai/sdk';
 import config from '../config.js';
 import { query as dbQuery } from '../db.js';
 import { generateJSON } from '../llm.js';
-import { checkContent, checkStyle, checkGrammarLT, checkGenderLT, hasErrors } from '../prompts/rules.js';
+import { checkContent, checkStyle, checkGrammarLT, checkGenderLT } from '../prompts/rules.js';
 import { editorPass } from '../prompts/yearly.js';
 import { signsPrompt, signsBrief, correctionsPass, applyCorrections, WORDS, FIELDS, SIGN_DAT_LT } from '../prompts/signs.js';
 import { MONTHS_LT, MONTHS_EN } from '../i18n/astro-lt.js';
-import { SIGN_KEYS, LANG_TZ, weekday, wantedEditions, periodOf, nextPeriod, localDay, addDays, notableEvents } from './sign-brief.js';
+import { SIGN_KEYS, LANG_TZ, weekday, wantedEditions, periodOf, nextPeriod, localDay, addDays, notableEvents, periodHolidays } from './sign-brief.js';
 import { getSkyPeriod } from './astrology.js';
 
 export const MAX_ATTEMPTS = 3;
@@ -102,16 +102,61 @@ function checkWeekdays(text, { lang, sky }) {
 
 /**
  * "may leave you tired" and "break up long sitting" are not about separation. They are taken out before the topic check.
- * Only the endings listed here count as harmless: English has no editor, so an unknown one must cost a rewrite, not be published.
+ * Only these exact shapes count as harmless: English has no editor, so an unknown one must cost a rewrite, not be published.
  */
 const HARMLESS_EN = [
   new RegExp(`\\bleave you (?:feeling )?(?:(?:a little|a bit|more|less|quite|very|rather|slightly|pleasantly) )?(?:${[
     'tired', 'sleepy', 'sluggish', 'slow', 'drained', 'weary', 'worn out', 'wrung out', 'exhausted', 'tense', 'restless', 'stiff', 'heavy', 'foggy', 'distracted',
     'calm', 'calmer', 'lighter', 'refreshed', 'rested', 'relaxed', 'energi[sz]ed', 'recharged', 'steadier', 'clearer', 'inspired', 'satisfied', 'proud',
-  ].join('|')})(?![\\p{L}-])`, 'giu'),
-  /\bbreak up (?=(?:long|the (?:day|week|month|morning|afternoon|evening|routine)|your (?:day|week|month|morning|afternoon|evening|routine))\b)/gi,
+  ].join('|')})(?=\\s*[.,;:!?]|\\s+(?:even|after|by)\\b)(?![^.!?]*\\balone\\b)`, 'gi'),
+  /\bbreak up (?=long (?:sitting|hours|days|stretches|periods|spells|drives|meetings|sessions|afternoons)\b|(?:the|your) (?:day|afternoon|morning|routine)\s*(?:[.,;!?]|with (?:a|an|short|some)\b))/gi,
 ];
-const topicText = (text, lang) => (lang === 'en' ? HARMLESS_EN.reduce((t, re) => t.replace(re, ' '), text) : text);
+/** Topics that prompts/rules.js misses or only warns about. Kept here because rules.js also serves the yearly and personal readings. */
+const MORE_BANNED = {
+  en: [
+    /(?<!\bby )\baccidents?\b/i, /\b(?:car|plane|road) crash\b/i, /\bbetray\w*/i,
+    /\b(?:relationship|marriage|romance|partnership) (?:\w+ )?(?:end|ends|ending|be over|is over|fall apart|falls apart|collapse)\b/i,
+    /\b(?:partner|spouse|husband|wife|boyfriend|girlfriend|loved one) (?:may |might |could |will |can )?(?:leaves?|walks? out|walks? away)(?=\s*[.,;!?]|\s+you\b)/i,
+    /\bheartbroken\b/i, /\blos(?:e|es|ing) (?:a |your )?(?:loved one|partner|parent|spouse)\b/i,
+  ],
+  lt: [
+    /(?<!\p{L})avarij\p{L}*/iu, /(?<!\p{L})nelaiming\p{L}* (?:atsitikim|nutikim)\p{L}*/iu,
+    /(?<!\p{L})(?:palik(?:s|ti|o|tų)|išeis|išeiti) (?:partner(?:is|ė)|vyras|žmona|antroji pusė|mylimas\p{L}*|mylimoji)(?!\p{L})/iu,
+    /(?<!\p{L})(?:partner(?:is|ė)|vyras|žmona|antroji pusė|mylimasis|mylimoji) (?:\p{L}+ ){0,2}palik(?:s|ti|tų)(?!\p{L}| (?:jums|jus ramyb|ramyb|laiko|vietos|erdvės|daugiau))/iu,
+    /(?<!\p{L})(?:santykiai|santuoka|draugystė|ryšys) (?:\p{L}+ ){0,2}(?:baigsis|baigtis|nutrūks|nutrūkti|iširs|iširti|žlugs|žlugti)(?!\p{L})/iu,
+    /(?<!\p{L})netek\p{L}* (?:artim|brang|mylim|partner)\p{L}*/iu,
+  ],
+};
+/** A label is a style slip: a warning, so the Lithuanian editor removes it. An alternative left in brackets is an unfinished text: an error. */
+const LEFTOVER = {
+  lt: [[/(?:Patarimas|Pavyzdys|Situacija|Idėja)\s*:/u, 'warning', 'etiketė tekste'], [/\((?:arba|ar) „/u, 'error', 'neišrinktas variantas']],
+  en: [[/\b(?:Tip|Example|Advice|Situation)\s*:/, 'warning', 'a label in the text'], [/\(or "/, 'error', 'an alternative left in the text']],
+};
+
+/** checkContent with the sign pages' own additions. */
+function checkTopics(text, { lang, allowedDates }) {
+  const v = checkContent(lang === 'en' ? HARMLESS_EN.reduce((t, re) => t.replace(re, ' '), text) : text, { lang, allowedDates });
+  for (const re of MORE_BANNED[lang]) {
+    const m = text.match(re);
+    if (m) v.push({ rule: 'banned_topic', severity: 'error', match: m[0], detail: 'separation, accident or loss' });
+  }
+  for (const [re, severity, detail] of LEFTOVER[lang]) {
+    const m = text.match(re);
+    if (m) v.push({ rule: 'leftover', severity, match: m[0], detail });
+  }
+  return v;
+}
+
+/** The first sentence is quoted alone by search engines, so it should say when. A warning: the editor adds it. */
+function namesPeriod(summary, { lang, cadence, sky }) {
+  const s = String(summary || '');
+  const months = (lang === 'lt' ? MONTHS_LT.gen.map((m, i) => `${m}|${MONTHS_LT.nom[i]}`) : MONTHS_EN).join('|');
+  const re = {
+    lt: { daily: `${WEEKDAY_RE.lt}|Kūč|Kalėd|Velyk|Jonin|Nauj\\p{L}+ met|(?:${months})\\p{L}*\\s+\\d`, weekly: `savait|(?:${months})\\p{L}*\\s+\\d`, monthly: `mėnes|${months.replace(/(?:is|ė|as)(?=\||$)/g, '')}` },
+    en: { daily: `${WEEKDAY_RE.en}|Christmas|New Year|Easter|(?:${months}) \\d`, weekly: `week|(?:${months}) \\d`, monthly: `month|${months}` },
+  }[lang][cadence];
+  return new RegExp(re, 'iu').test(s) || periodHolidays(sky, lang).some((h) => s.includes(h.name));
+}
 
 const words = (s) => (String(s ?? '').match(/[\p{L}\d]+/gu) || []).length;
 
@@ -129,9 +174,10 @@ export function checkSign(d, { lang, cadence, sky, key }) {
   const prose = PROSE.map((f) => d?.[f] || '').join('\n');
   const all = `${prose}\n${d?.why || ''}`;
   // Ambiguous banned words are only warnings; the LT editor settles those. English has no editor, so there they block.
-  v.push(...checkContent(topicText(all, lang), { lang, allowedDates }).map((x) => (lang === 'en' && x.rule === 'banned_topic' ? { ...x, severity: 'error' } : x)));
+  v.push(...checkTopics(all, { lang, allowedDates }).map((x) => (lang === 'en' && x.rule === 'banned_topic' ? { ...x, severity: 'error' } : x)));
   v.push(...checkStyle(prose, { lang }), ...checkReason(d?.why || '', { sky, key, cadence, lang }));
   v.push(...checkWeekdays(all, { lang, sky }));
+  if (!namesPeriod(d?.summary, { lang, cadence, sky })) v.push({ rule: 'no_period', severity: 'warning', match: 'summary', detail: 'the summary does not say which day, week or month it is about', sentence: d?.summary });
   const rel = all.match(RELATIVE_DAY[lang]);
   if (rel) v.push({ rule: 'relative_day', severity: 'error', match: rel[1], detail: 'published ahead of time: name the day instead' });
   if (lang === 'lt') {
@@ -146,7 +192,7 @@ export function checkSign(d, { lang, cadence, sky, key }) {
 
 /** The intro is about everyone: planets and "retrograde" (the prompt gives it as a sky event) are welcome, the other rules stay. */
 export function checkIntro(intro, { lang, cadence, sky }) {
-  const v = [...checkContent(topicText(intro, lang), { lang, allowedDates: sky.days.map((x) => x.date) }), ...checkWeekdays(intro, { lang, sky }),
+  const v = [...checkTopics(intro, { lang, allowedDates: sky.days.map((x) => x.date) }), ...checkWeekdays(intro, { lang, sky }),
     ...checkStyle(intro, { lang, allowPlanets: true }).filter((x) => !(x.rule === 'jargon' && /^retrograd/i.test(x.match)))];
   if (words(intro) < WORDS[cadence].intro[0] * 0.6) v.push({ rule: 'too_short', severity: 'error', match: 'intro', detail: `${words(intro)} words` });
   const rel = intro.match(RELATIVE_DAY[lang]);
@@ -170,10 +216,11 @@ const bySign = (data) => Object.fromEntries((data.signs || []).map(({ sign, ...d
 
 /**
  * Write the texts for `keys`. Signs with errors get one more try with the errors named.
- * @returns {{intro:string, signs:object, held:object, usd:number}}
+ * If the editor fails, nobody has settled the ambiguous topics, so texts with such a warning are held, not published.
+ * @returns {{intro:string, signs:object, held:object, usd:number, problems:string[]}}  an error carries `usd` spent so far
  */
 export async function writeEdition({ lang, cadence, sky, keys = SIGN_KEYS, previous = {}, withIntro = true, generate = generateJSON, rounds = 2, setup = setupFor(lang) }) {
-  const out = { intro: '', signs: {}, held: {}, usd: 0 };
+  const out = { intro: '', signs: {}, held: {}, usd: 0, problems: [] };
   let todo = [...keys];
   let notes = {};
   for (let round = 0; round < rounds && todo.length; round++) {
@@ -183,12 +230,15 @@ export async function writeEdition({ lang, cadence, sky, keys = SIGN_KEYS, previ
     try {
       draft = await generate({ role: `${lang}_writer`, ...p, model: setup.model, effort: setup.effort, maxTokens: 64000 });
     } catch (err) {
-      if (!round) throw err;
+      out.usd += usdOf(err, setup.model);
+      if (!round) throw Object.assign(err, { usd: out.usd });
+      out.problems.push(`second try failed: ${err.message}`);
       console.warn(`signs: second try failed, keeping the first: ${err.message}`);
       break;
     }
     out.usd += usdOf(draft, setup.model);
     let data = draft.data;
+    let unedited = false;
 
     if (lang === 'lt') {
       const texts = bySign(data);
@@ -207,17 +257,21 @@ export async function writeEdition({ lang, cadence, sky, keys = SIGN_KEYS, previ
           data = r.data;
         }
       } catch (err) {
-        console.warn(`signs: editor pass failed, keeping the draft: ${err.message}`);
+        out.usd += usdOf(err, setup.editor.model);
+        unedited = true;
+        console.warn(`signs: editor pass failed: ${err.message}`);
+        out.problems.push(`editor failed (${err.message}), not edited: ${todo.join(', ')}`);
       }
     }
 
-    if (needIntro && !hasErrors(checkIntro(data.intro, { lang, cadence, sky }))) out.intro = data.intro.trim();
+    const blocks = (x) => x.severity === 'error' || (unedited && x.rule === 'banned_topic');
+    if (needIntro && !checkIntro(data.intro, { lang, cadence, sky }).some(blocks)) out.intro = data.intro.trim();
     notes = {};
     const texts = bySign(data);
     for (const key of todo) {
       const d = texts[key];
       const findings = checkSign(d, { lang, cadence, sky, key });
-      const errors = findings.filter((x) => x.severity === 'error');
+      const errors = findings.filter(blocks);
       if (!errors.length) {
         out.signs[key] = Object.fromEntries(FIELDS.map((f) => [f, d[f].trim()]));
         delete out.held[key];
@@ -254,19 +308,25 @@ export async function fillEdition(want, { query = dbQuery, getSky = getSkyPeriod
   // The attempt is counted before the call, so a crash in the middle cannot turn into an endless paid loop.
   await query(`INSERT INTO sign_editions (lang, cadence, period_start, period_end, sky, attempts) VALUES ($1, $2, $3, $4, $5, 1)
     ON CONFLICT (lang, cadence, period_start) DO UPDATE SET attempts = sign_editions.attempts + 1`, [lang, cadence, start, end, JSON.stringify(sky)]);
+  const save = ({ intro = '', signs = {}, held = row?.held || {}, usd = 0, problems = [] }) => {
+    const data = { intro: row?.data?.intro || intro, signs: { ...row?.data?.signs, ...signs } };
+    const log = [...(row?.data?.problems || []), ...problems.map((p) => `${new Date().toISOString().slice(0, 16)} ${p}`)].slice(-6);
+    if (log.length) data.problems = log; // shown on /admin/signs
+    return query(`UPDATE sign_editions SET data = $4, held = $5, usd = usd + $6, updated_at = NOW()
+      WHERE lang = $1 AND cadence = $2 AND period_start = $3`, [lang, cadence, start, JSON.stringify(data), JSON.stringify(held), usd.toFixed(4)]);
+  };
   let res;
   try {
     res = await writeEdition({ lang, cadence, sky, keys, previous: await earlier(want, query), withIntro: !row?.data?.intro, generate, setup });
   } catch (e) {
-    // the API was unreachable or refused the call: nothing was written or paid for, so try again later
-    if (e instanceof Anthropic.APIError) {
+    // The API was unreachable or refused the call: nothing was paid for, so this attempt doesn't count. An answer that broke off
+    // was paid for (`usage`): it counts, or it could repeat every 20 minutes without end.
+    if (e instanceof Anthropic.APIError && !e.usage) {
       await query('UPDATE sign_editions SET attempts = attempts - 1 WHERE lang = $1 AND cadence = $2 AND period_start = $3', [lang, cadence, start]);
-    }
+    } else await save({ usd: e.usd, problems: [`writing failed: ${e.message}`] });
     throw e;
   }
-  const data = { intro: row?.data?.intro || res.intro, signs: { ...row?.data?.signs, ...res.signs } };
-  await query(`UPDATE sign_editions SET data = $4, held = $5, usd = usd + $6, updated_at = NOW()
-    WHERE lang = $1 AND cadence = $2 AND period_start = $3`, [lang, cadence, start, JSON.stringify(data), JSON.stringify(res.held), res.usd.toFixed(4)]);
+  await save(res);
   return { written: Object.keys(res.signs).length, held: Object.keys(res.held), usd: res.usd };
 }
 

@@ -77,7 +77,7 @@ signPagesRouter.get('/sitemap.xml', wrap(async (req, res) => {
 signAdminRouter.use((req, res, next) => (req.query.token === config.adminToken ? next() : res.status(401).json({ error: 'Unauthorized' })));
 
 signAdminRouter.get('/', wrap(async (req, res) => {
-  const rows = (await query(`SELECT id, lang, cadence, period_start, period_end, attempts, usd::float, updated_at, held,
+  const rows = (await query(`SELECT id, lang, cadence, period_start, period_end, attempts, usd::float, updated_at, held, data->'problems' AS problems,
       ARRAY(SELECT jsonb_object_keys(COALESCE(data->'signs', '{}'))) AS written
     FROM sign_editions ORDER BY period_start DESC, lang, cadence LIMIT 60`)).rows;
   const usd30 = (await query(`SELECT COALESCE(SUM(usd), 0)::float AS usd FROM sign_editions WHERE updated_at > NOW() - INTERVAL '30 days'`)).rows[0].usd;

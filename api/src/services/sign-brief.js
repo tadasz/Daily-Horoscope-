@@ -207,7 +207,8 @@ export function signDays(sky, key, cadence) {
 
 /** Everything the writer gets about one sign. Areas are words, never house numbers. */
 export function signFacts(sky, key, cadence, lang) {
-  const area = (s) => houseArea(areaOf(key, s), lang);
+  // the shared label says „vertini“ (tu); these texts address the reader as „jūs“
+  const area = (s) => houseArea(areaOf(key, s), lang).replace('ką vertini', 'kas jums svarbu');
   const at = (p) => sky.planets.find((x) => x.planet === p).sign;
   const own = notableEvents(sky, cadence).filter((e) => e.type !== 'aspect');
   // the reason shown to readers: the event in the most personal area; on a single day, the Moon

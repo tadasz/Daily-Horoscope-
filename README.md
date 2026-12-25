@@ -134,7 +134,8 @@ How it works:
 4. Texts are stored in `sign_editions`. Addresses never change, only the text on them. A page whose new text is missing shows the
    earlier one with its real date and asks search engines not to index it.
 
-Texts publish without a human reading them first. `GET /admin/signs?token=…` lists the editions, held texts and AI cost.
+Texts publish without a human reading them first. `GET /admin/signs?token=…` lists the editions, held texts, AI cost and
+`problems` (for example an editor that failed; texts with a sensitive topic it should have judged are then held).
 `POST /admin/signs/<id>/rewrite?token=…` with `{"signs": ["leo"]}` takes a text down and writes it again (all 12 without a body).
 
 After the first deploy: check that `APP_URL` is the public address (canonical links and the sitemap use it), add the site to Google

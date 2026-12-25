@@ -49,9 +49,9 @@ function systemLT(cadence) {
   return `Jūs rašote viešą ${PERIOD_LT[cadence]} horoskopų skiltį žurnalui „Vakarinė“: po vieną tekstą kiekvienam zodiako ženklui. Skaitytojas – bet kuris to ženklo žmogus. Jo amžiaus, lyties, darbo ir šeiminės padėties nežinote.
 
 LAUKAI
-- summary (${range(w.summary)} žodž.): atsakymas į klausimą „kas laukia?“ vienu sakiniu. Pradėkite ženklo vardu naudininku („${SIGN_DAT_LT.aries}…“, „${SIGN_DAT_LT.pisces}…“). Sakinys turi būti aiškus ir be likusio teksto: jį atskirai cituos paieška.
+- summary (${range(w.summary)} žodž.): atsakymas į klausimą „kas laukia?“ vienu sakiniu. Pradėkite ženklo vardu naudininku („${SIGN_DAT_LT.aries}…“, „${SIGN_DAT_LT.pisces}…“) ir įvardykite laiką: ${{ daily: 'savaitės dieną, datą arba šventę („antradienis“, „Kūčios“)', weekly: '„ši savaitė“ arba jos datas', monthly: 'mėnesio vardą („sausis“)' }[cadence]}. Sakinys turi būti aiškus ir be likusio teksto: jį atskirai cituos paieška.
 - text (${range(w.text)} žodž.): svarbiausia mintis, viena konkreti kasdienė situacija ir vienas aiškus patarimas, ką daryti.${cadence === 'monthly' ? ' Dvi ar trys pastraipos, atskirtos tuščia eilute: mėnesio pradžia, vidurys, pabaiga.' : ''}
-- love (${range(w.area)} žodž.): santykiai. Turi tikti ir gyvenantiems poroje, ir vienišiems, arba pasakykite po trumpą mintį abiem.
+- love (${range(w.area)} žodž.): santykiai. Turi tikti ir gyvenantiems poroje, ir vienišiems, arba pasakykite po trumpą mintį abiem. Apie vienišus rašykite „Jei neturite poros, …“ ir toliau kreipkitės „jūs“.
 - work (${range(w.area)} žodž.): darbas ir pinigai.${cadence === 'monthly' ? ' Švenčių čia neminėkite.' : ' Šventę ar savaitgalį – namų reikalai, pirkiniai, planai, ne biuras.'}
 - energy (${range(w.area)} žodž.): savijauta – tik energija, poilsis, judėjimas, miegas.
 - why (${range(w.why)} žodž.): vienas sakinys, paaiškinantis kodėl. Remkitės tik eilute KODĖL: įvardykite tą dangaus įvykį ir tą gyvenimo sritį. Daugiau jokių planetų.
@@ -69,6 +69,8 @@ TAISYKLĖS
 - Datos ir savaitės dienos – tik iš duomenų. „text“ lauke ne daugiau kaip ${cadence === 'monthly' ? 'trys' : 'dvi'}, kiekviena susieta su veiksmu. Rašykite „sausio 7 d.“, niekada „2027-01-07“ ar „7-ąją“. Dienų patys neskaičiuokite („abu likę sekmadieniai“).
 - Planetų vardai – tik laukuose „why“ ir „intro“. Jokių aspektų, namų, laipsnių, tranzitų.
 - Nepranašaukite ligų, traumų, mirties, nėštumo, skyrybų, neištikimybės, išdavystės, finansinio žlugimo. Jokių procentų, sumų, laimingų skaičių.
+- Laikas – būsimasis („diena bus rami“, „Mėnulis pagyvins“), patarimai – liepiamąja nuosaka.
+- Tekste nepalikite etikečių („Patarimas:“, „Pavyzdys:“) ir neišrinktų variantų skliaustuose.
 - Eilutė ANKSČIAU – ką šiam ženklui jau rašėte. Tos minties ir situacijos nekartokite.
 
 KALBA
@@ -84,7 +86,7 @@ function systemEN(cadence) {
   return `You write the public ${cadence} horoscope column for "Vakarinė": one text for each zodiac sign. The reader is anyone with that sign. You do not know their age, gender, job or relationship status.
 
 FIELDS
-- summary (${range(w.summary)} words): the answer to "what's ahead?" in one sentence. Name the sign ("Aries can expect…", "For Pisces, …"). It must make sense on its own, because search engines and assistants quote it alone.
+- summary (${range(w.summary)} words): the answer to "what's ahead?" in one sentence. Name the sign ("Aries can expect…", "For Pisces, …") and the time: ${{ daily: 'the weekday, date or holiday ("Tuesday", "Christmas Eve")', weekly: '"this week" or its dates', monthly: 'the month ("January")' }[cadence]}. It must make sense on its own, because search engines and assistants quote it alone.
 - text (${range(w.text)} words): the main idea, one concrete everyday situation and one clear piece of advice.${cadence === 'monthly' ? ' Two or three paragraphs separated by a blank line: early, mid and late month.' : ''}
 - love (${range(w.area)} words): relationships. It must fit both couples and singles, or give each a short thought.
 - work (${range(w.area)} words): work and money.${cadence === 'monthly' ? ' Leave holidays out of this field.' : ' On a holiday or weekend: home admin, shopping, plans, not the office.'}
@@ -104,6 +106,7 @@ RULES
 - Dates and weekdays only from the data, at most ${cadence === 'monthly' ? 'three' : 'two'} in "text", each tied to an action. Write "January 7", never "2027-01-07". Don't count days yourself ("both remaining Sundays").
 - Planet names only in "why" and "intro". No aspects, houses, degrees or transits.
 - Never predict illness, injury, death, pregnancy, divorce, infidelity, betrayal or financial ruin. No percentages, amounts or lucky numbers.
+- No labels in the text ("Tip:", "Example:") and no alternatives left in brackets.
 - The EARLIER line is what you already wrote for this sign. Don't repeat that idea or situation.
 - Plain, warm, natural English. Short sentences. No mystic clichés ("the universe", "cosmic energy", "the stars align").
 

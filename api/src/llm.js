@@ -70,6 +70,24 @@ export function resolveModel({ role, model } = {}) {
 }
 
 /**
+ * The finished message. If the connection breaks after the answer has started, it was already billed: the error then carries
+ * `usage` (output estimated from the text received, since the real count comes last) and `model`.
+ */
+async function finish(stream) {
+  try {
+    return await stream.finalMessage();
+  } catch (err) {
+    const m = stream.currentMessage;
+    if (m && err && typeof err === 'object') {
+      const chars = (m.content || []).reduce((t, b) => t + (b.text || b.thinking || '').length, 0);
+      err.usage = { ...m.usage, output_tokens: Math.max(m.usage?.output_tokens || 0, Math.ceil(chars / 3)) };
+      err.model = m.model;
+    }
+    throw err;
+  }
+}
+
+/**
  * Call Claude and get schema-valid JSON back.
  *
  * @param {object} opts
@@ -110,17 +128,18 @@ export async function generateJSON({
     // On a safety-classifier decline, the API re-runs the request on the model
     // Anthropic recommends for that refusal category, inside the same call.
     // streamed: long outputs (high max_tokens) are refused by the SDK without streaming
-    response = await client.beta.messages.stream({
+    response = await finish(client.beta.messages.stream({
       ...params,
       betas: [FALLBACK_BETA],
       fallbacks: 'default',
-    }).finalMessage();
+    }));
   } else {
-    response = await client.messages.stream(params).finalMessage();
+    response = await finish(client.messages.stream(params));
   }
 
   const usage = response.usage;
   const servedModel = response.model;
+  const billed = (message) => Object.assign(new Error(message), { usage, model: servedModel });
   const fellBack = (usage?.iterations ?? []).some((it) => it.type === 'fallback_message');
 
   if (response.stop_reason === 'refusal') {
@@ -138,20 +157,20 @@ export async function generateJSON({
   }
 
   if (response.stop_reason === 'schema_enforcement_failed') {
-    throw new Error('Claude output did not match the JSON schema; it was discarded');
+    throw billed('Claude output did not match the JSON schema; it was discarded');
   }
 
   const text = response.content
     .filter((b) => b.type === 'text')
     .map((b) => b.text)
     .join('');
-  if (!text) throw new Error(`Claude returned no text content (stop_reason: ${response.stop_reason})`);
+  if (!text) throw billed(`Claude returned no text content (stop_reason: ${response.stop_reason})`);
 
   let data;
   try {
     data = JSON.parse(text);
   } catch (e) {
-    throw new Error(`Claude returned invalid JSON despite structured outputs: ${e.message}`);
+    throw billed(`Claude returned invalid JSON despite structured outputs: ${e.message}`);
   }
 
   return { data, usage, model: servedModel, requestedModel, fellBack };

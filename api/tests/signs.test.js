@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import Anthropic from '@anthropic-ai/sdk';
 
 import { SIGN_KEYS, periodOf, nextPeriod, wantedEditions, dayStart, periodLabel, areaOf, signFacts, signDays, skyFacts, toneOf, periodHolidays } from '../src/services/sign-brief.js';
@@ -34,7 +35,7 @@ function fakeDb(rows = []) {
       if (r) r.attempts += 1;
       else rows.push({ lang: p[0], cadence: p[1], period_start: p[2], period_end: p[3], sky: JSON.parse(p[4]), data: {}, held: {}, attempts: 1, updated_at: new Date('2026-12-23T12:00:00Z') });
     } else if (/attempts - 1/.test(sql)) at(p).attempts -= 1;
-    else if (/^UPDATE/.test(sql)) Object.assign(at(p), { data: JSON.parse(p[3]), held: JSON.parse(p[4]) });
+    else if (/^UPDATE/.test(sql)) Object.assign(at(p), { data: JSON.parse(p[3]), held: JSON.parse(p[4]), usd: (at(p).usd || 0) + Number(p[5]) });
     else if (/BETWEEN/.test(sql)) return { rows: rows.filter((r) => r.lang === p[0] && r.cadence === p[1] && r.period_start >= p[2] && r.period_start <= p[3]).sort((a, b) => b.period_start.localeCompare(a.period_start)) };
     else if (/period_start < \$3/.test(sql)) return { rows: rows.filter((r) => r.lang === p[0] && r.cadence === p[1] && r.period_start < p[2]).map((r) => ({ signs: r.data.signs })) };
     else return { rows: [at(p)].filter(Boolean) };
@@ -142,6 +143,23 @@ test('checks: “may leave you tired” is harmless, a partner leaving is not', 
   for (const t of ['Your partner may leave you.', 'Your partner may leave you forever.', 'He will leave you suddenly.', 'She could leave you heartbroken.', 'They may leave you one day.', 'He may leave you with nothing.', 'They could leave you for someone else.', 'You may break up.', 'You may break up with your partner.', 'It may leave you tired, and he may leave you.']) assert.equal(hit(t), true, t);
 });
 
+test('checks: accidents, endings and loss are errors on the sign pages, everyday phrases are not', () => {
+  const en = (t) => errors(good('aries', { text: `${fill(50)} ${t}` })).includes('banned_topic');
+  for (const t of ['Some couples may break up long before the evening ends.', 'He may leave you calm and alone.', 'A car accident is possible.', 'Your relationship may end.', 'Your partner may leave.', 'The marriage could fall apart.', 'You may lose a loved one.']) assert.equal(en(t), true, t);
+  for (const t of ['You may meet by accident.', 'A long walk may leave you calm.', 'Break up long meetings with a pause.', 'Leave your partner some space.', 'The working day may end early.', 'Ask your partner to leave work earlier.']) assert.equal(en(t), false, t);
+  const lt = (t) => checkSign(good('aries', { text: `${fill(50, 'ram')} ${t}` }), { lang: 'lt', cadence: 'daily', sky: SKY.day, key: 'aries' }).some((x) => x.rule === 'banned_topic' && x.severity === 'error');
+  for (const t of ['Jus gali palikti partneris.', 'Partneris gali jus palikti.', 'Galite netekti artimo žmogaus.', 'Galima avarija.', 'Santykiai gali nutrūkti.', 'Santykiai baigsis.']) assert.equal(lt(t), true, t);
+  for (const t of ['Palikite partneriui laiko.', 'Tai paliks jus ramybėje.', 'Santykiai bus šilti.', 'Teks paskambinti artimiesiems.', 'Partneris paliks jums laiko.', 'Teks artimiesiems padėti.']) assert.equal(lt(t), false, t);
+});
+
+test('checks: a summary without the day, a label and an unpicked alternative are noticed', () => {
+  const rules = (o, cadence = 'daily') => checkSign(good('aries', o), { lang: 'lt', cadence, sky: SKY.day, key: 'aries' }).map((x) => `${x.rule}:${x.severity}`);
+  assert.ok(rules({ summary: 'Avinams diena bus rami.' }).includes('no_period:warning'));
+  for (const [s, c] of [['Avinams ketvirtadienis bus ramus.', 'daily'], ['Avinams Kūčios bus ramios.', 'daily'], ['Avinams ši savaitė bus rami.', 'weekly'], ['Avinams sausis bus ramus.', 'monthly'], ['Avinams sausį seksis.', 'monthly']]) assert.ok(!rules({ summary: s }, c).includes('no_period:warning'), s);
+  assert.ok(rules({ text: `${fill(50, 'ram')} Patarimas: pailsėkite.` }).includes('leftover:warning'));
+  assert.ok(rules({ text: `${fill(50, 'ram')} Pailsėkite (arba „pamiegokite“).` }).includes('leftover:error'));
+});
+
 test('checks: the Lithuanian summary must name the sign correctly', () => {
   const v = (key, summary) => checkSign({ ...good(key), summary }, { lang: 'lt', cadence: 'daily', sky: SKY.day, key }).some((x) => x.rule === 'sign_name');
   for (const k of SIGN_KEYS) assert.equal(v(k, `${SIGN_DAT_LT[k]} diena bus rami.`), false);
@@ -188,7 +206,7 @@ test('writing: a sign that fails twice is held, the other eleven are published',
   assert.equal(r.held.leo.findings[0].rule, 'banned_topic');
 });
 
-test('writing: Lithuanian goes through the editor; if the editor fails, the draft is used', async () => {
+test('writing: Lithuanian goes through the editor; an editor failure does not stop the edition', async () => {
   const roles = [];
   await writeEdition({ lang: 'lt', cadence: 'daily', sky: SKY.day, rounds: 1, generate: async (o) => {
     roles.push(o.role);
@@ -245,6 +263,49 @@ test('storing: missing signs are filled in later; complete or given-up editions 
   const stuck = fakeDb([edition('2026-12-24', [], { attempts: MAX_ATTEMPTS })]);
   assert.equal(await fillEdition(want, { ...deps, query: stuck.query }), null);
   assert.equal(calls, 1);
+});
+
+test('writing: without the editor, texts with an unsettled topic are held and the failure is recorded', async () => {
+  const risky = `${fill(50, 'ram')} Galite netekti kantrybės.`;
+  const ctx = { lang: 'lt', cadence: 'daily', sky: SKY.day };
+  const lt = (k) => good(k, { summary: `${SIGN_DAT_LT[k]} ketvirtadienis bus ramus, o vakare pagelbės vienas atviras pokalbis namuose su artimaisiais.`, why: 'Mėnulio pilnatis Vėžyje pagyvins namų temą, todėl jausmai bus arčiau paviršiaus.', ...(k === 'leo' ? { text: risky } : {}) });
+  const found = checkSign(lt('leo'), { ...ctx, key: 'leo' }).filter((x) => x.rule === 'banned_topic');
+  const generate = async (o) => {
+    if (o.role === 'lt_editor') throw Object.assign(new Error('broke off'), { usage: { input_tokens: 1e6, output_tokens: 0 }, model: 'claude-opus-5-5' });
+    return reply(o.schema.properties.signs.items.properties.sign.enum.map(lt));
+  };
+  const r = await writeEdition({ ...ctx, generate, setup: SETUPS.opus56 });
+  assert.ok(found.length, 'the example must trip the topic check');
+  assert.deepEqual(Object.keys(r.held), ['leo']);
+  assert.match(r.problems[0], /editor failed/);
+  assert.ok(r.usd >= 4, 'the failed editor call is paid for');
+});
+
+test('storing: an answer that breaks off after it started counts as an attempt and its cost is kept', async () => {
+  const sent = [];
+  const server = http.createServer((req, res) => {
+    sent.push(req.url);
+    res.writeHead(200, { 'content-type': 'text/event-stream' });
+    const ev = (type, o) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...o })}\n\n`);
+    ev('message_start', { message: { id: 'm', type: 'message', role: 'assistant', model: 'claude-sonnet-5-6', content: [], stop_reason: null, usage: { input_tokens: 1000, output_tokens: 1 } } });
+    ev('content_block_start', { index: 0, content_block: { type: 'text', text: '' } });
+    ev('content_block_delta', { index: 0, delta: { type: 'text_delta', text: 'x'.repeat(3000) } });
+    setTimeout(() => res.destroy(), 50);
+  });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  // The shared client is pointed at the fake server with a fake key: this test must never reach the paid API.
+  const { generateJSON, client } = await import('../src/llm.js');
+  const real = { baseURL: client.baseURL, apiKey: client.apiKey, maxRetries: client.maxRetries };
+  Object.assign(client, { baseURL: `http://127.0.0.1:${server.address().port}`, apiKey: 'test', maxRetries: 0 });
+  const db = fakeDb();
+  const want = { lang: 'en', cadence: 'daily', start: '2026-12-24', end: '2026-12-24' };
+  try {
+    await assert.rejects(fillEdition(want, { query: db.query, getSky: async () => SKY.day, generate: generateJSON }));
+  } finally { Object.assign(client, real); server.closeAllConnections(); server.close(); }
+  assert.equal(sent.length, 1);
+  assert.equal(db.rows[0].attempts, 1);
+  assert.ok(db.rows[0].usd >= 0.01, `usd ${db.rows[0].usd}`);
+  assert.match(db.rows[0].data.problems[0], /writing failed/);
 });
 
 test('storing: an unreachable API does not use up an attempt, a bad answer does', async () => {
