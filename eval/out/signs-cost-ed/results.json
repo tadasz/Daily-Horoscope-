@@ -1,0 +1,709 @@
+{
+ "lt-tue|sonnet-5-6:medium+opus-5-5:patch:medium": {
+  "edition": "lt-tue",
+  "arm": "sonnet-5-6:medium+opus-5-5:patch:medium",
+  "usd": 0.165136,
+  "calls": [
+   {
+    "role": "lt_writer",
+    "model": "claude-sonnet-5-6",
+    "in": 4289,
+    "out": 6497,
+    "thinking": 577,
+    "seconds": 168,
+    "stop": "end_turn",
+    "usd": 0.073548,
+    "signs": 12,
+    "data": {
+     "intro": "Antradienį Mėnulis Dvynių ženkle skatina kalbėtis, klausti ir tikslintis. Prieš šventes verta atsakyti į užsilikusias žinutes, suderinti planus ir neskubėti daryti išvadų iš pusės sakinio. Vieniems ženklams diena bus lengva, kitiems prireiks daugiau kantrybės.",
+     "signs": [
+      {
+       "sign": "aries",
+       "summary": "Avinams antradienis žada lengvus pokalbius, greitus susitarimus ir progą atgaivinti ryšį su artimaisiais.",
+       "text": "Žodžiai rasis lengvai, todėl tinkamas metas išjudinti tai, kas strigo dėl neatsakyto klausimo. Pavyzdžiui, brolis, sesuo ar pusbrolis gali laukti, kol kas nors pirmas prabils apie šventinį susitikimą. Imkitės to patys: paskambinkite, pasiūlykite konkretų laiką ir iškart sutarkite, kas kuo pasirūpins.",
+       "love": "Porai padės žaismingas pokalbis pakeliui namo. Jei esate be poros, užkalbinkite žmogų, kurį dažnai sutinkate kaimynystėje.",
+       "work": "Trumpas skambutis gali išspręsti daugiau nei ilgas susirašinėjimas. Aiškiai pasakykite, ko jums reikia ir iki kada.",
+       "energy": "Energijos turėtų netrūkti. Trumpus atstumus įveikite pėsčiomis – grynas oras padės sudėlioti mintis.",
+       "why": "Mėnulis Dvynių ženkle išryškina bendravimą, ryšius su broliais bei seserimis ir artimas keliones."
+      },
+      {
+       "sign": "taurus",
+       "summary": "Jaučiams ši diena tinka ramiai peržiūrėti išlaidas ir nuspręsti, kas iš tiesų verta pinigų.",
+       "text": "Prieš šventes smulkūs pirkiniai kaupiasi nepastebimai: žvakės, popierius, dar viena dėžutė saldainių. Prisėskite su čekiais ar banko programėle ir susumuokite, kiek jau išleista. Tada užsirašykite, ko dar trūksta, ir nustatykite ribą. Į parduotuvę eikite tik su šiuo sąrašu, net jei nuolaidos labai vilios.",
+       "love": "Artimą žmogų labiau pradžiugins dėmesys nei kaina. Porai tiks bendra vakarienė, laisvai širdžiai – kava su maloniu pašnekovu.",
+       "work": "Ramiai užbaikite pradėtus darbus ir patikrinkite, ar negaliojančios prenumeratos ar paslaugos vis dar nenuskaičiuoja pinigų.",
+       "energy": "Jėgos bus tolygios, jei nepraleisite pietų. Vakare kūnui patiks šilta arbata ir ankstesnis poilsis.",
+       "why": "Mėnulis Dvynių ženkle kreipia jūsų dėmesį į pajamas, išlaidas ir tai, ką labiausiai vertinate."
+      },
+      {
+       "sign": "gemini",
+       "summary": "Dvyniams antradienį bus lengviau parodyti save, imtis naujo sumanymo ir patraukti aplinkinių dėmesį.",
+       "text": "Mėnulis viešės jūsų ženkle, todėl noras ką nors atnaujinti gali kilti nuo pat ryto. Gal prie veidrodžio paaiškės, kad šventėms norisi kitokios šukuosenos ar ryškesnės detalės? Išbandykite nedidelį pokytį dabar ir pasižiūrėkite, kaip su juo jausitės. Sumanymą, kurį vis atidėdavote, pradėkite nuo pirmo dvidešimties minučių žingsnio.",
+       "love": "Atvirai pasakykite, ko norėtumėte per šventes. Tai tinka ir pokalbiui su antrąja puse, ir naujai pažinčiai.",
+       "work": "Siūlykite savo idėją pirmi: tikėtina, kad įsiklausys. Didesnį pirkinį sau verta dar apsvarstyti.",
+       "energy": "Žvalumo turėtų būti daug, tik neišbarstykite jo dešimčiai reikalų. Trumpa mankšta padės susikaupti.",
+       "why": "Mėnulis jūsų pačių ženkle sustiprina dėmesį asmenybei, išvaizdai ir naujai pradžiai."
+      },
+      {
+       "sign": "cancer",
+       "summary": "Vėžiams diena gali pasirodyti sunkesnė, todėl verta sulėtinti tempą ir pasilikti laiko tylai.",
+       "text": "Svetimas skubėjimas gali varginti labiau nei įprastai, o smulki pastaba – ilgai suktis galvoje. Jei telefonas pilnas prašymų dėl švenčių, neatsakinėkite į visus iš karto. Pasirinkite du neatidėliotinus, kitiems parašykite, kad grįšite vėliau. Vakare užsirašykite, kas neramina: popieriuje rūpesčiai dažnai atrodo aiškesni ir mažesni.",
+       "love": "Partneriui pasakykite, kad reikia ramybės, jog tyla nebūtų suprasta klaidingai. Laisvai širdžiai neverta skubinti atsakymų.",
+       "work": "Geriausiai seksis užduotys, kurioms nereikia publikos. Prieš pasirašydami ar ką nors pažadėdami, pasiimkite laiko pagalvoti.",
+       "energy": "Jėgų gali būti mažiau. Anksčiau išjunkite ekranus ir leiskite sau nueiti miegoti be užbaigto sąrašo.",
+       "why": "Mėnulis Dvynių ženkle telkia jūsų dėmesį į poilsį, vidinį pasaulį ir tai, kas vyksta užkulisiuose."
+      },
+      {
+       "sign": "leo",
+       "summary": "Liūtams antradienį palankiai klostysis draugų reikalai, bendri sumanymai ir pokalbiai apie ateities svajones.",
+       "text": "Draugų rate gali netikėtai gimti idėja, kurią smagu įgyvendinti kartu. Galbūt bendrame pokalbyje visi kalba apie susitikimą, bet niekas nepasiūlo dienos. Imkitės šio vaidmens: įrašykite du galimus laikus, paprašykite balsuoti ir paskirstykite, kas atneš užkandžių, o kas pasirūpins muzika. Jūsų užsidegimas paskatins ir kitus.",
+       "love": "Porai verta pasidalyti viena sena svajone. Jei ieškote pažinties, priimkite kvietimą į draugų kompaniją.",
+       "work": "Kolegos ar pažįstami gali pasiūlyti naudingą patarimą. Perkant bendrą dovaną, iš anksto sutarkite, kiek kas prisidės.",
+       "energy": "Kompanija suteiks žvalumo, tačiau tarp susitikimų įterpkite pusvalandį sau ir bent trumpai pasivaikščiokite.",
+       "why": "Mėnulis Dvynių ženkle pagyvina jūsų draugystės, bendruomenės ir svajonių sritį."
+      },
+      {
+       "sign": "virgo",
+       "summary": "Mergelėms teks daugiau atsakomybės ir matomumo, tad aiški svarbiausių darbų eilė labai pravers.",
+       "text": "Jūsų darbą gali vertinti atidžiau, o prašymų atsirasti daugiau, nei telpa į antradienį. Jei vadovas ar klientas paprašys dar vienos skubios užduoties, neskubėkite sutikti. Parodykite, kas jau jūsų sąraše, ir paklauskite, ką nukelti. Taip apsaugosite kokybę ir savo gerą vardą, o netobulas smulkmenas galėsite sutvarkyti vėliau.",
+       "love": "Darbo mintys gali užgožti švelnumą. Skirkite pusvalandį be telefono mylimam žmogui arba maloniai naujai pažinčiai.",
+       "work": "Svarbų laišką prieš išsiųsdami perskaitykite dar kartą. Trumpai užfiksuokite, ką jau padarėte – tai pravers pokalbiuose.",
+       "energy": "Įtampa gali kauptis pečiuose. Kas valandą atsistokite, pasirąžykite, o vakare leiskite sau užsiimti tuo, kas teikia džiaugsmo.",
+       "why": "Mėnulis Dvynių ženkle iškelia į pirmą planą karjerą, reputaciją ir jūsų tikslus."
+      },
+      {
+       "sign": "libra",
+       "summary": "Svarstyklėms diena atvers platesnį akiratį: seksis mokytis, planuoti keliones ir išgirsti kitokį požiūrį.",
+       "text": "Smalsumas gali nuvesti toliau, nei planavote. Pavyzdžiui, pokalbis su žmogumi iš kitos šalies ar įdomi laida gali pakišti mintį apie kitų metų išvyką. Neleiskite jai išgaruoti: susiraskite bilietų ar kursų kainas, išsaugokite du variantus ir aptarkite juos namuose. Sprendimo iškart priimti nereikia.",
+       "love": "Porai tiks pokalbis apie svajonių kryptį. Laisvai širdžiai įdomus gali pasirodyti visai kitokių pažiūrų žmogus.",
+       "work": "Palankus metas perprasti naują įrankį ar užsienio partnerio pasiūlymą. Kelionei pradėkite atskirą taupymo eilutę.",
+       "energy": "Nuotaika turėtų būti lengva. Nauja pasivaikščiojimo kryptis suteiks daugiau žvalumo nei vakaras ant sofos.",
+       "why": "Mėnulis Dvynių ženkle skatina domėtis tolimomis kelionėmis, mokslais ir naujomis pasaulėžiūromis."
+      },
+      {
+       "sign": "scorpio",
+       "summary": "Skorpionams gali tekti imtis nepatogaus pokalbio apie bendrus pinigus, įsipareigojimus ar seniai brandintą pokytį.",
+       "text": "Neaiškumai, kuriuos buvo patogu apeiti, dabar gali lįsti į akis. Tarkime, kartu perkant dovaną ar dalijantis šventinio stalo išlaidas paaiškėja, kad kiekvienas skaičiavo savaip. Nelaukite, kol susikaups nuoskauda. Ramiai parodykite čekius, pasiūlykite aiškią dalybų tvarką ir užsirašykite, dėl ko sutarėte.",
+       "love": "Įtarumas gali paaštrinti žodžius. Verčiau tiesiai paklauskite, ką žmogus turėjo omenyje, nei spėliokite tylėdami.",
+       "work": "Patikrinkite įmokų terminus ir skolas. Dėl naujos paskolos neskubėkite – pirmiausia perskaitykite visas sąlygas.",
+       "energy": "Jausmai gali eikvoti daug jėgų. Po rimto pokalbio padės greitas ėjimas, šiltas dušas ir ramus vakaras.",
+       "why": "Mėnulis Dvynių ženkle nukreipia dėmesį į bendrus pinigus, paskolas ir gilius pokyčius."
+      },
+      {
+       "sign": "sagittarius",
+       "summary": "Šauliams santykiuose prireiks kantrybės, nes kito žmogaus planai gali nesutapti su jūsiškiais.",
+       "text": "Antroji pusė, bičiulis ar verslo partneris gali norėti kitko ir pasakyti tai gana tiesiai. Jei ginčas kils dėl to, pas ką ir kada švęsti, pirmiausia išklausykite iki galo. Tada pakartokite, ką supratote, ir pasiūlykite vieną nuolaidą mainais į kitą. Geriau tikslus susitarimas nei skubotas „gerai“.",
+       "love": "Porai padės sąžiningas, bet švelnus tonas. Jei esate be poros, neskubėkite spręsti apie žmogų iš vienos žinutės.",
+       "work": "Prieš tvirtindami sutartį ar susitarimą, išsiaiškinkite kainą, terminus ir atsakomybę. Žodinį pažadą patvirtinkite raštu.",
+       "energy": "Derybos gali išsekinti. Raskite laiko pajudėti vieni: kelios stotelės pėsčiomis padės nuleisti garą.",
+       "why": "Mėnulis Dvynių ženkle, priešingame jūsiškiui, išryškina partnerystę, santuoką ir sutartis."
+      },
+      {
+       "sign": "capricorn",
+       "summary": "Ožiaragiams antradienis bus darbingas: tvarkinga dienotvarkė padės nuveikti daug ir išvengti skubos vakare.",
+       "text": "Smulkūs reikalai gali byrėti vienas po kito, bet su jais susidorosite, jei sugrupuosite. Skambučius atlikite iš eilės, siuntinių atsiėmimą sujunkite su apsipirkimu, o laiškams skirkite konkretų pusvalandį. Ant stalo palikite tik tai, ko reikia dabartinei užduočiai. Vakare džiaugsitės matomu rezultatu ir laisvesne galva.",
+       "love": "Meilę parodys praktiška pagalba: išvirkite arbatos, perimkite vieną rūpestį arba pasisiūlykite palydėti simpatišką žmogų.",
+       "work": "Užbaikite tai, kas kitaip persikeltų į šventes. Sutvarkytos sąskaitos ir dokumentai suteiks daugiau ramybės.",
+       "energy": "Ištvermės pakaks, jei darysite pertraukas. Vandens stiklinė ant stalo ir reguliarus miego laikas bus naudingi.",
+       "why": "Mėnulis Dvynių ženkle pabrėžia kasdienį darbą, įpročius ir rūpinimąsi savijauta."
+      },
+      {
+       "sign": "aquarius",
+       "summary": "Vandeniams diena žada daugiau žaismės, kūrybinių minčių ir malonių akimirkų su širdžiai artimais žmonėmis.",
+       "text": "Galite pajusti, kad rimtus planus norisi trumpam pakeisti kuo nors smagiu. Jei namuose laukia nesupakuotos dovanos, paverskite tai kūryba: ant paprasto popieriaus pieškite, klijuokite senų žurnalų iškarpas, sugalvokite juokingus užrašus. Pakvieskite prisidėti vaikus ar draugą ir nesivaikykite tobulumo.",
+       "love": "Flirtas ir juokas seksis natūraliai. Porai verta surengti mažą pasimatymą, laisvai širdžiai – drąsiau atsakyti į šypseną.",
+       "work": "Netikėtas sprendimas gali išjudinti nuobodžią užduotį. Pramogoms nustatykite ribą, kad džiaugsmo nesugadintų išlaidos.",
+       "energy": "Malonus užsiėmimas suteiks jėgų. Pasileiskite mėgstamą muziką ir pašokite bent kelias dainas.",
+       "why": "Mėnulis Dvynių ženkle pažadina meilės, kūrybos, bendravimo su vaikais ir malonumų sritį."
+      },
+      {
+       "sign": "pisces",
+       "summary": "Žuvims namuose gali būti triukšmingiau nei norėtųsi, todėl padės aiškiai pasidalyti darbai ir ribos.",
+       "text": "Šeimos nariai gali kalbėti vienu metu, keisti planus ar tikėtis, kad viską suprasite be žodžių. Prie virtuvės stalo surašykite, kas perka, kas gamina ir kas tvarko. Sau pasilikite tik realią dalį. Jei kas nors primins seną nesutarimą, pasiūlykite jį aptarti po švenčių ir grįžkite prie sąrašo.",
+       "love": "Mylimam žmogui tiesiai pasakykite, kokio palaikymo reikia. Jei esate be poros, neleiskite giminių klausimams sugadinti nuotaikos.",
+       "work": "Namų pirkinius pasitikrinkite prieš eidami į parduotuvę. Darbe saugokitės, kad šeimos rūpesčiai neišblaškytų ties svarbiomis detalėmis.",
+       "energy": "Triukšmas gali varginti. Penkiolika minučių už uždarytų durų ir ankstesnis miegas padės atsigauti.",
+       "why": "Mėnulis Dvynių ženkle sujudina namų, šeimos ir jūsų šaknų sritį."
+      }
+     ]
+    }
+   },
+   {
+    "role": "lt_editor",
+    "model": "claude-opus-5-5",
+    "in": 9357,
+    "out": 2708,
+    "thinking": 1563,
+    "seconds": 61,
+    "stop": "end_turn",
+    "usd": 0.091588,
+    "signs": 12,
+    "changes": [
+     {
+      "sign": "intro",
+      "field": "intro",
+      "old": "Mėnulis Dvynių ženkle skatina kalbėtis, klausti ir tikslintis.",
+      "new": "Mėnulis Dvynių ženkle skatins kalbėtis, klausti ir tikslinti."
+     },
+     {
+      "sign": "taurus",
+      "field": "work",
+      "old": "ar negaliojančios prenumeratos ar paslaugos vis dar nenuskaičiuoja pinigų",
+      "new": "ar už nebenaudojamas prenumeratas ar paslaugas vis dar nenuskaičiuojami pinigai"
+     },
+     {
+      "sign": "gemini",
+      "field": "text",
+      "old": "pradėkite nuo pirmo dvidešimties minučių žingsnio",
+      "new": "pradėkite nuo pirmo žingsnio, kuriam užteks dvidešimties minučių"
+     },
+     {
+      "sign": "gemini",
+      "field": "work",
+      "old": "Siūlykite savo idėją pirmi: tikėtina, kad įsiklausys.",
+      "new": "Savo idėją pasiūlykite nelaukdami kitų: tikėtina, kad į ją įsiklausys."
+     },
+     {
+      "sign": "gemini",
+      "field": "why",
+      "old": "jūsų pačių ženkle",
+      "new": "jūsų ženkle"
+     },
+     {
+      "sign": "cancer",
+      "field": "love",
+      "old": "pasakykite, kad reikia ramybės",
+      "new": "pasakykite, kad jums reikia ramybės"
+     },
+     {
+      "sign": "leo",
+      "field": "text",
+      "old": "įrašykite du galimus laikus",
+      "new": "pasiūlykite dvi galimas datas"
+     },
+     {
+      "sign": "leo",
+      "field": "work",
+      "old": "Perkant bendrą dovaną, iš anksto sutarkite",
+      "new": "Jei pirksite bendrą dovaną, iš anksto susitarkite"
+     },
+     {
+      "sign": "virgo",
+      "field": "work",
+      "old": "Trumpai užfiksuokite",
+      "new": "Trumpai užsirašykite"
+     },
+     {
+      "sign": "virgo",
+      "field": "why",
+      "old": "iškelia į pirmą planą",
+      "new": "išryškina"
+     },
+     {
+      "sign": "libra",
+      "field": "work",
+      "old": "Kelionei pradėkite atskirą taupymo eilutę.",
+      "new": "Kelionei pradėkite taupyti atskirai."
+     },
+     {
+      "sign": "scorpio",
+      "field": "text",
+      "old": "dabar gali lįsti į akis",
+      "new": "dabar gali ims badyti akis"
+     },
+     {
+      "sign": "scorpio",
+      "field": "text",
+      "old": "dalijantis šventinio stalo išlaidas paaiškėja",
+      "new": "dalijantis šventinio stalo išlaidomis paaiškės"
+     },
+     {
+      "sign": "scorpio",
+      "field": "text",
+      "old": "dėl ko sutarėte",
+      "new": "dėl ko susitarėte"
+     },
+     {
+      "sign": "sagittarius",
+      "field": "energy",
+      "old": "Raskite laiko pajudėti vieni: kelios stotelės pėsčiomis padės nuleisti garą.",
+      "new": "Raskite laiko pajudėti vienumoje: kelios stotelės pėsčiomis padės nusiraminti."
+     },
+     {
+      "sign": "pisces",
+      "field": "work",
+      "old": "Darbe saugokitės, kad šeimos rūpesčiai neišblaškytų ties svarbiomis detalėmis.",
+      "new": "Darbe neleiskite šeimos rūpesčiams išblaškyti, kai reikės atidumo svarbioms detalėms."
+     }
+    ]
+   }
+  ],
+  "stats": {
+   "applied": 16,
+   "missed": 0
+  },
+  "held": {},
+  "warnings": {},
+  "introFindings": [],
+  "intro": "Antradienį Mėnulis Dvynių ženkle skatins kalbėtis, klausti ir tikslinti. Prieš šventes verta atsakyti į užsilikusias žinutes, suderinti planus ir neskubėti daryti išvadų iš pusės sakinio. Vieniems ženklams diena bus lengva, kitiems prireiks daugiau kantrybės.",
+  "signs": {
+   "aries": {
+    "summary": "Avinams antradienis žada lengvus pokalbius, greitus susitarimus ir progą atgaivinti ryšį su artimaisiais.",
+    "text": "Žodžiai rasis lengvai, todėl tinkamas metas išjudinti tai, kas strigo dėl neatsakyto klausimo. Pavyzdžiui, brolis, sesuo ar pusbrolis gali laukti, kol kas nors pirmas prabils apie šventinį susitikimą. Imkitės to patys: paskambinkite, pasiūlykite konkretų laiką ir iškart sutarkite, kas kuo pasirūpins.",
+    "love": "Porai padės žaismingas pokalbis pakeliui namo. Jei esate be poros, užkalbinkite žmogų, kurį dažnai sutinkate kaimynystėje.",
+    "work": "Trumpas skambutis gali išspręsti daugiau nei ilgas susirašinėjimas. Aiškiai pasakykite, ko jums reikia ir iki kada.",
+    "energy": "Energijos turėtų netrūkti. Trumpus atstumus įveikite pėsčiomis – grynas oras padės sudėlioti mintis.",
+    "why": "Mėnulis Dvynių ženkle išryškina bendravimą, ryšius su broliais bei seserimis ir artimas keliones."
+   },
+   "taurus": {
+    "summary": "Jaučiams ši diena tinka ramiai peržiūrėti išlaidas ir nuspręsti, kas iš tiesų verta pinigų.",
+    "text": "Prieš šventes smulkūs pirkiniai kaupiasi nepastebimai: žvakės, popierius, dar viena dėžutė saldainių. Prisėskite su čekiais ar banko programėle ir susumuokite, kiek jau išleista. Tada užsirašykite, ko dar trūksta, ir nustatykite ribą. Į parduotuvę eikite tik su šiuo sąrašu, net jei nuolaidos labai vilios.",
+    "love": "Artimą žmogų labiau pradžiugins dėmesys nei kaina. Porai tiks bendra vakarienė, laisvai širdžiai – kava su maloniu pašnekovu.",
+    "work": "Ramiai užbaikite pradėtus darbus ir patikrinkite, ar už nebenaudojamas prenumeratas ar paslaugas vis dar nenuskaičiuojami pinigai.",
+    "energy": "Jėgos bus tolygios, jei nepraleisite pietų. Vakare kūnui patiks šilta arbata ir ankstesnis poilsis.",
+    "why": "Mėnulis Dvynių ženkle kreipia jūsų dėmesį į pajamas, išlaidas ir tai, ką labiausiai vertinate."
+   },
+   "gemini": {
+    "summary": "Dvyniams antradienį bus lengviau parodyti save, imtis naujo sumanymo ir patraukti aplinkinių dėmesį.",
+    "text": "Mėnulis viešės jūsų ženkle, todėl noras ką nors atnaujinti gali kilti nuo pat ryto. Gal prie veidrodžio paaiškės, kad šventėms norisi kitokios šukuosenos ar ryškesnės detalės? Išbandykite nedidelį pokytį dabar ir pasižiūrėkite, kaip su juo jausitės. Sumanymą, kurį vis atidėdavote, pradėkite nuo pirmo žingsnio, kuriam užteks dvidešimties minučių.",
+    "love": "Atvirai pasakykite, ko norėtumėte per šventes. Tai tinka ir pokalbiui su antrąja puse, ir naujai pažinčiai.",
+    "work": "Savo idėją pasiūlykite nelaukdami kitų: tikėtina, kad į ją įsiklausys. Didesnį pirkinį sau verta dar apsvarstyti.",
+    "energy": "Žvalumo turėtų būti daug, tik neišbarstykite jo dešimčiai reikalų. Trumpa mankšta padės susikaupti.",
+    "why": "Mėnulis jūsų ženkle sustiprina dėmesį asmenybei, išvaizdai ir naujai pradžiai."
+   },
+   "cancer": {
+    "summary": "Vėžiams diena gali pasirodyti sunkesnė, todėl verta sulėtinti tempą ir pasilikti laiko tylai.",
+    "text": "Svetimas skubėjimas gali varginti labiau nei įprastai, o smulki pastaba – ilgai suktis galvoje. Jei telefonas pilnas prašymų dėl švenčių, neatsakinėkite į visus iš karto. Pasirinkite du neatidėliotinus, kitiems parašykite, kad grįšite vėliau. Vakare užsirašykite, kas neramina: popieriuje rūpesčiai dažnai atrodo aiškesni ir mažesni.",
+    "love": "Partneriui pasakykite, kad jums reikia ramybės, jog tyla nebūtų suprasta klaidingai. Laisvai širdžiai neverta skubinti atsakymų.",
+    "work": "Geriausiai seksis užduotys, kurioms nereikia publikos. Prieš pasirašydami ar ką nors pažadėdami, pasiimkite laiko pagalvoti.",
+    "energy": "Jėgų gali būti mažiau. Anksčiau išjunkite ekranus ir leiskite sau nueiti miegoti be užbaigto sąrašo.",
+    "why": "Mėnulis Dvynių ženkle telkia jūsų dėmesį į poilsį, vidinį pasaulį ir tai, kas vyksta užkulisiuose."
+   },
+   "leo": {
+    "summary": "Liūtams antradienį palankiai klostysis draugų reikalai, bendri sumanymai ir pokalbiai apie ateities svajones.",
+    "text": "Draugų rate gali netikėtai gimti idėja, kurią smagu įgyvendinti kartu. Galbūt bendrame pokalbyje visi kalba apie susitikimą, bet niekas nepasiūlo dienos. Imkitės šio vaidmens: pasiūlykite dvi galimas datas, paprašykite balsuoti ir paskirstykite, kas atneš užkandžių, o kas pasirūpins muzika. Jūsų užsidegimas paskatins ir kitus.",
+    "love": "Porai verta pasidalyti viena sena svajone. Jei ieškote pažinties, priimkite kvietimą į draugų kompaniją.",
+    "work": "Kolegos ar pažįstami gali pasiūlyti naudingą patarimą. Jei pirksite bendrą dovaną, iš anksto susitarkite, kiek kas prisidės.",
+    "energy": "Kompanija suteiks žvalumo, tačiau tarp susitikimų įterpkite pusvalandį sau ir bent trumpai pasivaikščiokite.",
+    "why": "Mėnulis Dvynių ženkle pagyvina jūsų draugystės, bendruomenės ir svajonių sritį."
+   },
+   "virgo": {
+    "summary": "Mergelėms teks daugiau atsakomybės ir matomumo, tad aiški svarbiausių darbų eilė labai pravers.",
+    "text": "Jūsų darbą gali vertinti atidžiau, o prašymų atsirasti daugiau, nei telpa į antradienį. Jei vadovas ar klientas paprašys dar vienos skubios užduoties, neskubėkite sutikti. Parodykite, kas jau jūsų sąraše, ir paklauskite, ką nukelti. Taip apsaugosite kokybę ir savo gerą vardą, o netobulas smulkmenas galėsite sutvarkyti vėliau.",
+    "love": "Darbo mintys gali užgožti švelnumą. Skirkite pusvalandį be telefono mylimam žmogui arba maloniai naujai pažinčiai.",
+    "work": "Svarbų laišką prieš išsiųsdami perskaitykite dar kartą. Trumpai užsirašykite, ką jau padarėte – tai pravers pokalbiuose.",
+    "energy": "Įtampa gali kauptis pečiuose. Kas valandą atsistokite, pasirąžykite, o vakare leiskite sau užsiimti tuo, kas teikia džiaugsmo.",
+    "why": "Mėnulis Dvynių ženkle išryškina karjerą, reputaciją ir jūsų tikslus."
+   },
+   "libra": {
+    "summary": "Svarstyklėms diena atvers platesnį akiratį: seksis mokytis, planuoti keliones ir išgirsti kitokį požiūrį.",
+    "text": "Smalsumas gali nuvesti toliau, nei planavote. Pavyzdžiui, pokalbis su žmogumi iš kitos šalies ar įdomi laida gali pakišti mintį apie kitų metų išvyką. Neleiskite jai išgaruoti: susiraskite bilietų ar kursų kainas, išsaugokite du variantus ir aptarkite juos namuose. Sprendimo iškart priimti nereikia.",
+    "love": "Porai tiks pokalbis apie svajonių kryptį. Laisvai širdžiai įdomus gali pasirodyti visai kitokių pažiūrų žmogus.",
+    "work": "Palankus metas perprasti naują įrankį ar užsienio partnerio pasiūlymą. Kelionei pradėkite taupyti atskirai.",
+    "energy": "Nuotaika turėtų būti lengva. Nauja pasivaikščiojimo kryptis suteiks daugiau žvalumo nei vakaras ant sofos.",
+    "why": "Mėnulis Dvynių ženkle skatina domėtis tolimomis kelionėmis, mokslais ir naujomis pasaulėžiūromis."
+   },
+   "scorpio": {
+    "summary": "Skorpionams gali tekti imtis nepatogaus pokalbio apie bendrus pinigus, įsipareigojimus ar seniai brandintą pokytį.",
+    "text": "Neaiškumai, kuriuos buvo patogu apeiti, dabar gali ims badyti akis. Tarkime, kartu perkant dovaną ar dalijantis šventinio stalo išlaidomis paaiškės, kad kiekvienas skaičiavo savaip. Nelaukite, kol susikaups nuoskauda. Ramiai parodykite čekius, pasiūlykite aiškią dalybų tvarką ir užsirašykite, dėl ko susitarėte.",
+    "love": "Įtarumas gali paaštrinti žodžius. Verčiau tiesiai paklauskite, ką žmogus turėjo omenyje, nei spėliokite tylėdami.",
+    "work": "Patikrinkite įmokų terminus ir skolas. Dėl naujos paskolos neskubėkite – pirmiausia perskaitykite visas sąlygas.",
+    "energy": "Jausmai gali eikvoti daug jėgų. Po rimto pokalbio padės greitas ėjimas, šiltas dušas ir ramus vakaras.",
+    "why": "Mėnulis Dvynių ženkle nukreipia dėmesį į bendrus pinigus, paskolas ir gilius pokyčius."
+   },
+   "sagittarius": {
+    "summary": "Šauliams santykiuose prireiks kantrybės, nes kito žmogaus planai gali nesutapti su jūsiškiais.",
+    "text": "Antroji pusė, bičiulis ar verslo partneris gali norėti kitko ir pasakyti tai gana tiesiai. Jei ginčas kils dėl to, pas ką ir kada švęsti, pirmiausia išklausykite iki galo. Tada pakartokite, ką supratote, ir pasiūlykite vieną nuolaidą mainais į kitą. Geriau tikslus susitarimas nei skubotas „gerai“.",
+    "love": "Porai padės sąžiningas, bet švelnus tonas. Jei esate be poros, neskubėkite spręsti apie žmogų iš vienos žinutės.",
+    "work": "Prieš tvirtindami sutartį ar susitarimą, išsiaiškinkite kainą, terminus ir atsakomybę. Žodinį pažadą patvirtinkite raštu.",
+    "energy": "Derybos gali išsekinti. Raskite laiko pajudėti vienumoje: kelios stotelės pėsčiomis padės nusiraminti.",
+    "why": "Mėnulis Dvynių ženkle, priešingame jūsiškiui, išryškina partnerystę, santuoką ir sutartis."
+   },
+   "capricorn": {
+    "summary": "Ožiaragiams antradienis bus darbingas: tvarkinga dienotvarkė padės nuveikti daug ir išvengti skubos vakare.",
+    "text": "Smulkūs reikalai gali byrėti vienas po kito, bet su jais susidorosite, jei sugrupuosite. Skambučius atlikite iš eilės, siuntinių atsiėmimą sujunkite su apsipirkimu, o laiškams skirkite konkretų pusvalandį. Ant stalo palikite tik tai, ko reikia dabartinei užduočiai. Vakare džiaugsitės matomu rezultatu ir laisvesne galva.",
+    "love": "Meilę parodys praktiška pagalba: išvirkite arbatos, perimkite vieną rūpestį arba pasisiūlykite palydėti simpatišką žmogų.",
+    "work": "Užbaikite tai, kas kitaip persikeltų į šventes. Sutvarkytos sąskaitos ir dokumentai suteiks daugiau ramybės.",
+    "energy": "Ištvermės pakaks, jei darysite pertraukas. Vandens stiklinė ant stalo ir reguliarus miego laikas bus naudingi.",
+    "why": "Mėnulis Dvynių ženkle pabrėžia kasdienį darbą, įpročius ir rūpinimąsi savijauta."
+   },
+   "aquarius": {
+    "summary": "Vandeniams diena žada daugiau žaismės, kūrybinių minčių ir malonių akimirkų su širdžiai artimais žmonėmis.",
+    "text": "Galite pajusti, kad rimtus planus norisi trumpam pakeisti kuo nors smagiu. Jei namuose laukia nesupakuotos dovanos, paverskite tai kūryba: ant paprasto popieriaus pieškite, klijuokite senų žurnalų iškarpas, sugalvokite juokingus užrašus. Pakvieskite prisidėti vaikus ar draugą ir nesivaikykite tobulumo.",
+    "love": "Flirtas ir juokas seksis natūraliai. Porai verta surengti mažą pasimatymą, laisvai širdžiai – drąsiau atsakyti į šypseną.",
+    "work": "Netikėtas sprendimas gali išjudinti nuobodžią užduotį. Pramogoms nustatykite ribą, kad džiaugsmo nesugadintų išlaidos.",
+    "energy": "Malonus užsiėmimas suteiks jėgų. Pasileiskite mėgstamą muziką ir pašokite bent kelias dainas.",
+    "why": "Mėnulis Dvynių ženkle pažadina meilės, kūrybos, bendravimo su vaikais ir malonumų sritį."
+   },
+   "pisces": {
+    "summary": "Žuvims namuose gali būti triukšmingiau nei norėtųsi, todėl padės aiškiai pasidalyti darbai ir ribos.",
+    "text": "Šeimos nariai gali kalbėti vienu metu, keisti planus ar tikėtis, kad viską suprasite be žodžių. Prie virtuvės stalo surašykite, kas perka, kas gamina ir kas tvarko. Sau pasilikite tik realią dalį. Jei kas nors primins seną nesutarimą, pasiūlykite jį aptarti po švenčių ir grįžkite prie sąrašo.",
+    "love": "Mylimam žmogui tiesiai pasakykite, kokio palaikymo reikia. Jei esate be poros, neleiskite giminių klausimams sugadinti nuotaikos.",
+    "work": "Namų pirkinius pasitikrinkite prieš eidami į parduotuvę. Darbe neleiskite šeimos rūpesčiams išblaškyti, kai reikės atidumo svarbioms detalėms.",
+    "energy": "Triukšmas gali varginti. Penkiolika minučių už uždarytų durų ir ankstesnis miegas padės atsigauti.",
+    "why": "Mėnulis Dvynių ženkle sujudina namų, šeimos ir jūsų šaknų sritį."
+   }
+  }
+ },
+ "lt-tue|opus-5-6:low+opus-5-5:patch:medium": {
+  "edition": "lt-tue",
+  "arm": "opus-5-6:low+opus-5-5:patch:medium",
+  "usd": 0.267072,
+  "calls": [
+   {
+    "role": "lt_writer",
+    "model": "claude-opus-5-6",
+    "in": 4289,
+    "out": 7054,
+    "thinking": 0,
+    "seconds": 168,
+    "stop": "end_turn",
+    "usd": 0.158236,
+    "signs": 12,
+    "data": {
+     "intro": "Antradienis prieš pat šventes bus šnekus ir judrus: Mėnulis Dvynių ženkle skatina skambinti, klausti, tartis ir juokauti. Vieniems tai palengvins reikalus, kitiems primins, kad vienu metu visko aprėpti nepavyks. Pasirinkite vieną svarbų pokalbį ir jam palikite daugiausia laiko.",
+     "signs": [
+      {
+       "sign": "aries",
+       "summary": "Avinams gruodžio 22 d. bus lengva susikalbėti su artimaisiais, o trumpa kelionė ar seniai atidėtas skambutis gali pradžiuginti labiau, nei atrodė.",
+       "text": "Žodžiai lengvai ras kelią, todėl verta išspręsti tai, kas ilgai strigo vien dėl tylos. Galbūt su broliu, seserimi ar pusbroliu vis dar nesutarėte, kas ką veš prie Kūčių stalo. Paskambinkite prieš pietus ir pasidalykite patiekalus per vieną pokalbį, užuot rašę dešimt žinučių. Jei pakeliui galite užsukti pas artimą žmogų, užsukite bent arbatos.",
+       "love": "Poroje smagiausia bus kalbėtis pakeliui, kad ir važiuojant apsipirkti. Vienišiems pažintis gali užsimegzti nuo paprasto klausimo eilėje ar autobuse.",
+       "work": "Trumpas, aiškus laiškas padės greičiau gauti atsakymą, kurio laukiate. Prieš pirkdami dovanas palyginkite kainas bent dviejose parduotuvėse.",
+       "energy": "Jėgų netrūks, tik sunkiau bus nusėdėti vietoje. Dalį kelio eikite pėsčiomis, o vakare telefoną palikite kitame kambaryje.",
+       "why": "Mėnulis Dvynių ženkle pagyvina jūsų bendravimo sritį, ryšius su broliais ir seserimis, trumpas keliones ir mokslus."
+      },
+      {
+       "sign": "taurus",
+       "summary": "Jaučiams antradienis bus ramus ir darbingas, tinkamas susitvarkyti pinigų reikalus, peržiūrėti šventines išlaidas ir atsisakyti nereikalingų pirkinių.",
+       "text": "Prieš šventes pinigai mėgsta išslysti smulkmenomis: dar viena girlianda, dar viena dėžutė saldainių. Prisėskite su kavos puodeliu ir pirkinių čekiais, tada surašykite, ko iš tikrųjų dar trūksta stalui ir dovanoms. Į parduotuvę eikite tik su šiuo sąrašu. Tikėtina, kad pusė sumanytų pirkinių pasirodys nebūtini, o likusius išsirinksite ramiai ir su malonumu.",
+       "love": "Dėmesį geriausiai parodys paprastas rūpestis: skani vakarienė ar sutaisytas daiktas. Vienišiems verta prisiminti, kokio elgesio iš kito žmogaus tikrai norisi.",
+       "work": "Tinkamas metas sutikrinti sąskaitas ir priminti apie neapmokėtą darbą. Didesnį pirkinį geriau atidėti, kol perskaitysite garantijos sąlygas.",
+       "energy": "Tolygus tempas tiks labiau už skubą. Pavalgykite be ekrano, o vakare pasilepinkite šilta vonia ir ankstesniu miegu.",
+       "why": "Mėnulis Dvynių ženkle kreipia jūsų dėmesį į pinigus, pajamas ir tai, ką iš tiesų vertinate."
+      },
+      {
+       "sign": "gemini",
+       "summary": "Dvyniams gruodžio 22 d. žada lengvumo ir drąsos pradėti iš naujo, tad tinka atnaujinti išvaizdą ar imtis seniai brandinto sumanymo.",
+       "text": "Aplinkiniai mieliau klausysis jūsų idėjų, o pačią drąsiausią bus paprasčiau ištarti garsiai. Pradėti galima nuo veidrodžio: ištraukite iš spintos drabužį, kurį vis taupėte ypatingai progai, ir apsivilkite jį paprastą antradienį. Paskui užrašykite vieną sumanymą, kurio norite imtis pirmiausia, ir tą pačią dieną ženkite mažiausią žingsnį. Kiti sumanymai tegul palaukia savo eilės.",
+       "love": "Žaismingumas trauks žmones, todėl flirtuoti bus lengva ir vienišiems, ir poroms. Pasakykite komplimentą pirmi ir nelaukite tobulos progos.",
+       "work": "Prisistatyti, siūlyti ir derėtis seksis sklandžiau. Atnaujinkite savo gyvenimo aprašymą ar nuotrauką, kol tam yra noro.",
+       "energy": "Žvalumo bus daug, bet jį lengva išbarstyti. Tarp darbų padarykite dešimties minučių pertrauką gryname ore, be pokalbių.",
+       "why": "Mėnulis lankosi jūsų pačių, Dvynių, ženkle, todėl ryškėja asmenybės, išvaizdos ir naujos pradžios temos."
+      },
+      {
+       "sign": "cancer",
+       "summary": "Vėžiams antradienis gali pasirodyti varginantis, nes aplink bus daug šurmulio, todėl labiausiai padės tylos valanda ir trumpesnis darbų sąrašas.",
+       "text": "Kitų prašymų prieš šventes gali susikaupti daugiau, nei turite jėgų. Pavyzdžiui, kas nors paprašys dar iškepti pyragą, nors virtuvėje jau ir taip nėra kur padėti dubens. Atsakykite trumpai: „Šįkart nespėsiu, nupirkime.“ Tada uždarykite duris, užsidekite lempą ir valandą nedarykite nieko naudingo. Po tokios pertraukos likę darbai atrodys mažesni.",
+       "love": "Nuotaiką artimieji gali suprasti klaidingai, todėl paaiškinkite, kad norisi tylos. Vienišiems geriau neskubėti atsakyti į žinutę, kuri sujaudino.",
+       "work": "Dėmesys greičiau išsisklaidys, tad svarbius dokumentus perskaitykite dukart. Pirkinius užsisakykite į namus ir išvenkite prekybos centro spūsties.",
+       "energy": "Atsargos senks greičiau nei įprastai. Atsigulkite valanda anksčiau, išvėdinkite miegamąjį ir vakare nebežiūrėkite naujienų.",
+       "why": "Mėnulis Dvynių ženkle paliečia jūsų poilsio, vidinio pasaulio ir užkulisių sritį, todėl triukšmas vargina labiau."
+      },
+      {
+       "sign": "leo",
+       "summary": "Liūtams gruodžio 22 d. bus dosni draugystės: lengviau suburti bičiulius, sulaukti pagalbos ir garsiai prabilti apie seniai puoselėjamą svajonę.",
+       "text": "Kompanija gali susirinkti beveik savaime, tereikia, kad kas nors pasiūlytų vietą ir valandą. Tegul tai būsite jūs: pakvieskite kelis draugus karšto vyno Kalėdų mugėje ar arbatos prie eglutės. Pokalbiui įsibėgėjus, papasakokite apie vieną kitų metų svajonę ir tiesiai paklauskite, kas galėtų padėti. Gali paaiškėti, kad reikalingą žmogų pažįsta sėdintis šalia.",
+       "love": "Poroms pravers vakaras tarp bendrų draugų, kur daug juoko. Vienišiems simpatija gali kilti kompanijoje, į kurią pakvies pažįstamas.",
+       "work": "Bendri darbai judės greičiau nei pavieniai. Pasiūlykite kolegoms ar kaimynams susidėti vienai gerai dovanai, užuot pirkus kelias menkas.",
+       "energy": "Gera kompanija įkvėps ir pralinksmins. Pašokite, pačiuožinėkite ar pasivaikščiokite su draugais, tik palikite laiko ramiai išsimiegoti.",
+       "why": "Mėnulis Dvynių ženkle apšviečia jūsų draugų, bendruomenės ir svajonių sritį, todėl kartu viskas sekasi lengviau."
+      },
+      {
+       "sign": "virgo",
+       "summary": "Mergelėms antradienis bus reiklus: dėl darbų ir įsipareigojimų teks rinktis, kas svarbiausia, o pagelbės aiškiai sutarti terminai.",
+       "text": "Prieš pat šventes keli žmonės vienu metu gali prisiminti, kad jiems kažko reikia skubiai. Įsivaizduokite: baigiate ataskaitą ar namų darbą, o telefone jau mirksi trečias prašymas. Išsirinkite du darbus, kurių atidėti tikrai negalima, o dėl kitų iškart pasiūlykite vėlesnį terminą. Pakankamai gerai atliktas darbas šįkart vertingesnis už tobulą, bet pavėluotą.",
+       "love": "Rūpesčiai gali persekioti ir prie vakarienės stalo. Susitarkite valandą nekalbėti apie reikalus, o į pasimatymą eikite be išankstinio vertinimo.",
+       "work": "Pastaba dėl darbo gali nuskambėti aštriau, nei buvo sumanyta. Paprašykite konkretaus pavyzdžio ir atsakykite tik atvėsus galvai.",
+       "energy": "Įtampa greičiausiai kaupsis pečiuose. Kas porą valandų atsistokite, pasirąžykite, o prieš miegą užrašykite rytojaus darbus ir užverskite sąsiuvinį.",
+       "why": "Mėnulis Dvynių ženkle išryškina jūsų karjeros, reputacijos ir tikslų sritį, todėl reikalavimų padaugėja iš kelių pusių."
+      },
+      {
+       "sign": "libra",
+       "summary": "Svarstyklėms gruodžio 22 d. atneš šviežio oro: palanku planuoti tolimesnę kelionę, rinktis kursus ir atrasti netikėtą požiūrį į pažįstamus dalykus.",
+       "text": "Norėsis pakelti akis nuo kasdienių rūpesčių ir pažvelgti toliau. Atsiverskite žemėlapį ir išsirinkite miestą, kurio gatvėmis norėtumėte pasivaikščioti pavasarį, arba peržiūrėkite kalbos kursų pasiūlymus. Kad planas neliktų svajone, dar tą vakarą pasirinkite vieną variantą ir pasižymėkite kalendoriuje tinkamą savaitę. Abejones dėl smulkmenų išspręsite vėliau.",
+       "love": "Įdomiausi pokalbiai užsimegs apie keliones, knygas ir filmus. Pora gali kartu išsirinkti maršrutą, vienišiems trauką kels kitaip mąstantis žmogus.",
+       "work": "Naujos žinios gali praversti greičiau, nei manote. Pasidomėkite mokymais, o kelionės bilietus pirkite tik patikrinę keitimo sąlygas.",
+       "energy": "Nauji vaizdai žvalins labiau už kavą. Pasivaikščiokite rajone, kuriame retai lankotės, o prieš miegą paskaitykite kelionių knygą.",
+       "why": "Mėnulis Dvynių ženkle atveria jūsų tolimų kelionių, mokslų ir pasaulėžiūros sritį, todėl traukia nauji maršrutai ir mintys."
+      },
+      {
+       "sign": "scorpio",
+       "summary": "Skorpionams antradienis bus reiklus dėl bendrų pinigų ir skolų, tačiau atviras pokalbis ir užrašytas susitarimas padės sumažinti įtampą.",
+       "text": "Nutylėtos sumos ims slėgti labiau nei pačios išlaidos. Tarkime, sumokėjote už bendrą dovaną, o kiti savo dalies taip ir nepervedė. Nelaukite, kol susikaups apmaudas: parašykite mandagią žinutę su suma ir data, iki kada patogu atsiskaityti. Jei skolingi esate jūs, prabilkite pirmi ir pasiūlykite aiškų grąžinimo planą.",
+       "love": "Įtarumas gali nuspalvinti ir nekaltą frazę. Poroje klauskite tiesiai, o vienišiems verta neskubėti atskleisti visko per pirmą pokalbį.",
+       "work": "Naujų paskolų ar pirkinių išsimokėtinai geriau neskubėti imtis. Perskaitykite smulkų šriftą ir klauskite, kol sąlygos taps visiškai aiškios.",
+       "energy": "Mintys gali suktis ratu iki vėlumos. Padės spartus pasivaikščiojimas sutemus, šiltas dušas ir taisyklė lovoje nieko nebeskaičiuoti.",
+       "why": "Mėnulis Dvynių ženkle paliečia jūsų bendrų pinigų, paskolų ir gilių pokyčių sritį, todėl neaiškumai labiau erzina."
+      },
+      {
+       "sign": "sagittarius",
+       "summary": "Šauliams gruodžio 22 d. teks daugiau derintis prie kitų, todėl kantrybė ir tiksliai aptarti susitarimai padės išvengti bereikalingų ginčų.",
+       "text": "Du žmonės tą patį pažadą gali prisiminti visai skirtingai. Ypač kai reikia nuspręsti, pas kieno tėvus ar draugus praleisite šventinį vakarą. Leiskite kitam išsakyti viską iki galo, pakartokite, ką išgirdote, ir tik tada siūlykite savo variantą. Jei sutarti nepavyksta, padarykite pertrauką ir prie klausimo grįžkite po vakarienės.",
+       "love": "Juokas pašaipiu tonu gali užgauti, tad rinkitės švelnesnius žodžius. Vienišiems pravers daugiau klausti ir mažiau pasakoti apie save.",
+       "work": "Sutarties nepasirašykite vien todėl, kad kas nors skubina. Žodinius susitarimus dėl kainos ar terminų patvirtinkite trumpu laišku.",
+       "energy": "Svetimas tempas gali išvarginti. Raskite pusvalandį pajudėti po vieną, pavyzdžiui, pabėgiokite parke ar pasportuokite namuose su muzika.",
+       "why": "Mėnulis Dvynių ženkle atsiduria jūsų partnerystės, santuokos ir sutarčių srityje, todėl kitų norai darosi garsesni."
+      },
+      {
+       "sign": "capricorn",
+       "summary": "Ožiaragiams antradienis bus ramus ir darbingas, palankus užbaigti smulkius reikalus, susitvarkyti aplinką ir grįžti prie sveikesnio dienos ritmo.",
+       "text": "Maži nebaigti darbai užima daugiau vietos galvoje nei ant stalo. Neatsakytas laiškas, perdegusi lemputė koridoriuje, neatsiimta siunta – kiekvienam pakaks kelių minučių. Nustatykite laikmatį vienai valandai ir sutvarkykite juos iš eilės, nepradėdami nieko didelio. Laikmačiui suskambus sustokite, net jei sąrašas dar nebaigtas: likusiems darbams paskirkite atskirą laiką.",
+       "love": "Artumą kurs kasdienybė: kartu plaunami indai ar puodelis arbatos be prašymo. Vienišiems maloniai nustebinti gali pokalbis su dažnai sutinkamu žmogumi.",
+       "work": "Tvarka stalčiuose ir kompiuterio aplankuose sutaupys laiko po švenčių. Pirkite praktiškus daiktus, kuriuos naudosite kiekvieną savaitę.",
+       "energy": "Kūnas padėkos už pastovumą. Valgykite įprastu laiku, dažniau gerkite vandenį ir lipkite laiptais, kai nereikia nešti sunkių krepšių.",
+       "why": "Mėnulis Dvynių ženkle kreipia jus prie kasdienio darbo, įpročių ir savijautos, todėl smulkmenos lengviau susidėlioja."
+      },
+      {
+       "sign": "aquarius",
+       "summary": "Vandeniams gruodžio 22 d. žada žaismingą nuotaiką, kurioje lengviau kurti, flirtuoti, linksmintis su vaikais ir leisti sau mažų malonumų.",
+       "text": "Kūrybai nereikės nei ypatingo įkvėpimo, nei brangių priemonių. Pasidėkite ant stalo rudo popieriaus, siūlų, džiovintų apelsinų griežinėlių ir supakuokite dovanas savaip, kad ir su juokingais eilėraščiais vietoj kortelių. Pakvieskite prisidėti vaiką, kaimyną ar bičiulį ir netaisykite jų kreivų kaspinų. Būtent tokius ryšulėlius prie eglutės visi apžiūrinės ilgiausiai.",
+       "love": "Romantikai užteks netikėto pasiūlymo: vakaro kino, sniego gniūžčių ar šokio virtuvėje. Vienišiems drąsus juokelis gali tapti pasimatymo pradžia.",
+       "work": "Neįprastas sprendimas gali sudominti ir atsargius žmones, tad parodykite eskizą. Pramogoms iš anksto numatykite ribą ir leiskite pinigus ramia sąžine.",
+       "energy": "Žaidimas atgaivins geriau nei gulėjimas ant sofos. Pasivažinėkite rogutėmis ar padainuokite, o po linksmybių leiskite sau ilgiau pamiegoti.",
+       "why": "Mėnulis Dvynių ženkle pažadina jūsų meilės, kūrybos, vaikų ir malonumų sritį, todėl norisi žaisti ir džiaugtis."
+      },
+      {
+       "sign": "pisces",
+       "summary": "Žuvims antradienis bus reiklus namuose, kur gali susikirsti artimųjų lūkesčiai, tačiau pasidalyti darbai ir ramus tonas padės išsaugoti jaukumą.",
+       "text": "Namuose vienu metu gali norėtis ir švaros, ir ramybės, ir kvepiančių sausainių, o rankų visam tam pritrūks. Jei ant sofos guli neišlankstyti skalbiniai, o svečiai jau klausia, kada atvykti, pakabinkite ant šaldytuvo lapą su darbais. Tegul kiekvienas įrašo savo vardą bent prie vieno. Gyvenant po vieną, sutvarkykite tik kambarį, kuriame priimsite svečius.",
+       "love": "Sena šeimos nuoskauda gali įsiterpti į pokalbį, tad nespręskite jos paskubomis. Ir poroms, ir vienišiems tiks jaukus vakaras be didelių klausimų.",
+       "work": "Namų išlaidos gali išsiplėsti, todėl pirmiausia patikrinkite spinteles ir šaldiklį. Baldų ar remonto sprendimus palikite ramesniam metui.",
+       "energy": "Svetimos nuotaikos gali greitai nuvarginti. Susiraskite savo kampą su pledu ir muzika, o vakare anksčiau pritemdykite šviesas.",
+       "why": "Mėnulis Dvynių ženkle sujudina jūsų namų, šeimos ir šaknų sritį, todėl buityje daugiau šurmulio ir skirtingų nuomonių."
+      }
+     ]
+    }
+   },
+   {
+    "role": "lt_editor",
+    "model": "claude-opus-5-5",
+    "in": 11169,
+    "out": 3208,
+    "thinking": 1349,
+    "seconds": 61,
+    "stop": "end_turn",
+    "usd": 0.108836,
+    "signs": 12,
+    "changes": [
+     {
+      "sign": "intro",
+      "field": "intro",
+      "old": "Mėnulis Dvynių ženkle skatina skambinti",
+      "new": "Mėnulis Dvynių ženkle skatins skambinti"
+     },
+     {
+      "sign": "virgo",
+      "field": "energy",
+      "old": "užrašykite rytojaus darbus",
+      "new": "užrašykite trečiadienio darbus"
+     },
+     {
+      "sign": "aries",
+      "field": "why",
+      "old": "Mėnulis Dvynių ženkle pagyvina jūsų",
+      "new": "Mėnulis Dvynių ženkle pagyvins jūsų"
+     },
+     {
+      "sign": "taurus",
+      "field": "why",
+      "old": "Mėnulis Dvynių ženkle kreipia jūsų",
+      "new": "Mėnulis Dvynių ženkle kreips jūsų"
+     },
+     {
+      "sign": "taurus",
+      "field": "text",
+      "old": "pasirodys nebūtini",
+      "new": "pasirodys nebūtina"
+     },
+     {
+      "sign": "gemini",
+      "field": "why",
+      "old": "Mėnulis lankosi jūsų pačių, Dvynių, ženkle, todėl ryškėja",
+      "new": "Mėnulis lankysis jūsų pačių, Dvynių, ženkle, todėl ryškės"
+     },
+     {
+      "sign": "cancer",
+      "field": "why",
+      "old": "Mėnulis Dvynių ženkle paliečia jūsų poilsio, vidinio pasaulio ir užkulisių sritį, todėl triukšmas vargina labiau.",
+      "new": "Mėnulis Dvynių ženkle palies jūsų poilsio, vidinio pasaulio ir užkulisių sritį, todėl triukšmas vargins labiau."
+     },
+     {
+      "sign": "leo",
+      "field": "summary",
+      "old": "bus dosni draugystės:",
+      "new": "bus dosni draugystės džiaugsmais:"
+     },
+     {
+      "sign": "leo",
+      "field": "work",
+      "old": "užuot pirkus kelias menkas",
+      "new": "užuot pirkę kelias menkas"
+     },
+     {
+      "sign": "leo",
+      "field": "why",
+      "old": "Mėnulis Dvynių ženkle apšviečia jūsų draugų, bendruomenės ir svajonių sritį, todėl kartu viskas sekasi lengviau.",
+      "new": "Mėnulis Dvynių ženkle apšvies jūsų draugų, bendruomenės ir svajonių sritį, todėl kartu viskas seksis lengviau."
+     },
+     {
+      "sign": "virgo",
+      "field": "why",
+      "old": "Mėnulis Dvynių ženkle išryškina jūsų karjeros, reputacijos ir tikslų sritį, todėl reikalavimų padaugėja",
+      "new": "Mėnulis Dvynių ženkle išryškins jūsų karjeros, reputacijos ir tikslų sritį, todėl reikalavimų padaugės"
+     },
+     {
+      "sign": "libra",
+      "field": "why",
+      "old": "Mėnulis Dvynių ženkle atveria jūsų tolimų kelionių, mokslų ir pasaulėžiūros sritį, todėl traukia",
+      "new": "Mėnulis Dvynių ženkle atvers jūsų tolimų kelionių, mokslų ir pasaulėžiūros sritį, todėl trauks"
+     },
+     {
+      "sign": "scorpio",
+      "field": "why",
+      "old": "Mėnulis Dvynių ženkle paliečia jūsų bendrų pinigų, paskolų ir gilių pokyčių sritį, todėl neaiškumai labiau erzina.",
+      "new": "Mėnulis Dvynių ženkle palies jūsų bendrų pinigų, paskolų ir gilių pokyčių sritį, todėl neaiškumai labiau erzins."
+     },
+     {
+      "sign": "sagittarius",
+      "field": "why",
+      "old": "Mėnulis Dvynių ženkle atsiduria jūsų partnerystės, santuokos ir sutarčių srityje, todėl kitų norai darosi garsesni.",
+      "new": "Mėnulis Dvynių ženkle atsidurs jūsų partnerystės, santuokos ir sutarčių srityje, todėl kitų norai taps garsesni."
+     },
+     {
+      "sign": "capricorn",
+      "field": "why",
+      "old": "Mėnulis Dvynių ženkle kreipia jus prie kasdienio darbo, įpročių ir savijautos, todėl smulkmenos lengviau susidėlioja.",
+      "new": "Mėnulis Dvynių ženkle kreips jus prie kasdienio darbo, įpročių ir savijautos, todėl smulkmenos lengviau susidėlios."
+     },
+     {
+      "sign": "aquarius",
+      "field": "why",
+      "old": "Mėnulis Dvynių ženkle pažadina jūsų meilės, kūrybos, vaikų ir malonumų sritį, todėl norisi žaisti",
+      "new": "Mėnulis Dvynių ženkle pažadins jūsų meilės, kūrybos, vaikų ir malonumų sritį, todėl norėsis žaisti"
+     },
+     {
+      "sign": "pisces",
+      "field": "why",
+      "old": "Mėnulis Dvynių ženkle sujudina jūsų namų, šeimos ir šaknų sritį, todėl buityje daugiau šurmulio",
+      "new": "Mėnulis Dvynių ženkle sujudins jūsų namų, šeimos ir šaknų sritį, todėl buityje bus daugiau šurmulio"
+     },
+     {
+      "sign": "pisces",
+      "field": "text",
+      "old": "Gyvenant po vieną, sutvarkykite",
+      "new": "Jei gyvenate vieni, sutvarkykite"
+     }
+    ]
+   }
+  ],
+  "stats": {
+   "applied": 18,
+   "missed": 0
+  },
+  "held": {},
+  "warnings": {
+   "spelling": 6,
+   "tu_form": 1
+  },
+  "introFindings": [],
+  "intro": "Antradienis prieš pat šventes bus šnekus ir judrus: Mėnulis Dvynių ženkle skatins skambinti, klausti, tartis ir juokauti. Vieniems tai palengvins reikalus, kitiems primins, kad vienu metu visko aprėpti nepavyks. Pasirinkite vieną svarbų pokalbį ir jam palikite daugiausia laiko.",
+  "signs": {
+   "aries": {
+    "summary": "Avinams gruodžio 22 d. bus lengva susikalbėti su artimaisiais, o trumpa kelionė ar seniai atidėtas skambutis gali pradžiuginti labiau, nei atrodė.",
+    "text": "Žodžiai lengvai ras kelią, todėl verta išspręsti tai, kas ilgai strigo vien dėl tylos. Galbūt su broliu, seserimi ar pusbroliu vis dar nesutarėte, kas ką veš prie Kūčių stalo. Paskambinkite prieš pietus ir pasidalykite patiekalus per vieną pokalbį, užuot rašę dešimt žinučių. Jei pakeliui galite užsukti pas artimą žmogų, užsukite bent arbatos.",
+    "love": "Poroje smagiausia bus kalbėtis pakeliui, kad ir važiuojant apsipirkti. Vienišiems pažintis gali užsimegzti nuo paprasto klausimo eilėje ar autobuse.",
+    "work": "Trumpas, aiškus laiškas padės greičiau gauti atsakymą, kurio laukiate. Prieš pirkdami dovanas palyginkite kainas bent dviejose parduotuvėse.",
+    "energy": "Jėgų netrūks, tik sunkiau bus nusėdėti vietoje. Dalį kelio eikite pėsčiomis, o vakare telefoną palikite kitame kambaryje.",
+    "why": "Mėnulis Dvynių ženkle pagyvins jūsų bendravimo sritį, ryšius su broliais ir seserimis, trumpas keliones ir mokslus."
+   },
+   "taurus": {
+    "summary": "Jaučiams antradienis bus ramus ir darbingas, tinkamas susitvarkyti pinigų reikalus, peržiūrėti šventines išlaidas ir atsisakyti nereikalingų pirkinių.",
+    "text": "Prieš šventes pinigai mėgsta išslysti smulkmenomis: dar viena girlianda, dar viena dėžutė saldainių. Prisėskite su kavos puodeliu ir pirkinių čekiais, tada surašykite, ko iš tikrųjų dar trūksta stalui ir dovanoms. Į parduotuvę eikite tik su šiuo sąrašu. Tikėtina, kad pusė sumanytų pirkinių pasirodys nebūtina, o likusius išsirinksite ramiai ir su malonumu.",
+    "love": "Dėmesį geriausiai parodys paprastas rūpestis: skani vakarienė ar sutaisytas daiktas. Vienišiems verta prisiminti, kokio elgesio iš kito žmogaus tikrai norisi.",
+    "work": "Tinkamas metas sutikrinti sąskaitas ir priminti apie neapmokėtą darbą. Didesnį pirkinį geriau atidėti, kol perskaitysite garantijos sąlygas.",
+    "energy": "Tolygus tempas tiks labiau už skubą. Pavalgykite be ekrano, o vakare pasilepinkite šilta vonia ir ankstesniu miegu.",
+    "why": "Mėnulis Dvynių ženkle kreips jūsų dėmesį į pinigus, pajamas ir tai, ką iš tiesų vertinate."
+   },
+   "gemini": {
+    "summary": "Dvyniams gruodžio 22 d. žada lengvumo ir drąsos pradėti iš naujo, tad tinka atnaujinti išvaizdą ar imtis seniai brandinto sumanymo.",
+    "text": "Aplinkiniai mieliau klausysis jūsų idėjų, o pačią drąsiausią bus paprasčiau ištarti garsiai. Pradėti galima nuo veidrodžio: ištraukite iš spintos drabužį, kurį vis taupėte ypatingai progai, ir apsivilkite jį paprastą antradienį. Paskui užrašykite vieną sumanymą, kurio norite imtis pirmiausia, ir tą pačią dieną ženkite mažiausią žingsnį. Kiti sumanymai tegul palaukia savo eilės.",
+    "love": "Žaismingumas trauks žmones, todėl flirtuoti bus lengva ir vienišiems, ir poroms. Pasakykite komplimentą pirmi ir nelaukite tobulos progos.",
+    "work": "Prisistatyti, siūlyti ir derėtis seksis sklandžiau. Atnaujinkite savo gyvenimo aprašymą ar nuotrauką, kol tam yra noro.",
+    "energy": "Žvalumo bus daug, bet jį lengva išbarstyti. Tarp darbų padarykite dešimties minučių pertrauką gryname ore, be pokalbių.",
+    "why": "Mėnulis lankysis jūsų pačių, Dvynių, ženkle, todėl ryškės asmenybės, išvaizdos ir naujos pradžios temos."
+   },
+   "cancer": {
+    "summary": "Vėžiams antradienis gali pasirodyti varginantis, nes aplink bus daug šurmulio, todėl labiausiai padės tylos valanda ir trumpesnis darbų sąrašas.",
+    "text": "Kitų prašymų prieš šventes gali susikaupti daugiau, nei turite jėgų. Pavyzdžiui, kas nors paprašys dar iškepti pyragą, nors virtuvėje jau ir taip nėra kur padėti dubens. Atsakykite trumpai: „Šįkart nespėsiu, nupirkime.“ Tada uždarykite duris, užsidekite lempą ir valandą nedarykite nieko naudingo. Po tokios pertraukos likę darbai atrodys mažesni.",
+    "love": "Nuotaiką artimieji gali suprasti klaidingai, todėl paaiškinkite, kad norisi tylos. Vienišiems geriau neskubėti atsakyti į žinutę, kuri sujaudino.",
+    "work": "Dėmesys greičiau išsisklaidys, tad svarbius dokumentus perskaitykite dukart. Pirkinius užsisakykite į namus ir išvenkite prekybos centro spūsties.",
+    "energy": "Atsargos senks greičiau nei įprastai. Atsigulkite valanda anksčiau, išvėdinkite miegamąjį ir vakare nebežiūrėkite naujienų.",
+    "why": "Mėnulis Dvynių ženkle palies jūsų poilsio, vidinio pasaulio ir užkulisių sritį, todėl triukšmas vargins labiau."
+   },
+   "leo": {
+    "summary": "Liūtams gruodžio 22 d. bus dosni draugystės džiaugsmais: lengviau suburti bičiulius, sulaukti pagalbos ir garsiai prabilti apie seniai puoselėjamą svajonę.",
+    "text": "Kompanija gali susirinkti beveik savaime, tereikia, kad kas nors pasiūlytų vietą ir valandą. Tegul tai būsite jūs: pakvieskite kelis draugus karšto vyno Kalėdų mugėje ar arbatos prie eglutės. Pokalbiui įsibėgėjus, papasakokite apie vieną kitų metų svajonę ir tiesiai paklauskite, kas galėtų padėti. Gali paaiškėti, kad reikalingą žmogų pažįsta sėdintis šalia.",
+    "love": "Poroms pravers vakaras tarp bendrų draugų, kur daug juoko. Vienišiems simpatija gali kilti kompanijoje, į kurią pakvies pažįstamas.",
+    "work": "Bendri darbai judės greičiau nei pavieniai. Pasiūlykite kolegoms ar kaimynams susidėti vienai gerai dovanai, užuot pirkę kelias menkas.",
+    "energy": "Gera kompanija įkvėps ir pralinksmins. Pašokite, pačiuožinėkite ar pasivaikščiokite su draugais, tik palikite laiko ramiai išsimiegoti.",
+    "why": "Mėnulis Dvynių ženkle apšvies jūsų draugų, bendruomenės ir svajonių sritį, todėl kartu viskas seksis lengviau."
+   },
+   "virgo": {
+    "summary": "Mergelėms antradienis bus reiklus: dėl darbų ir įsipareigojimų teks rinktis, kas svarbiausia, o pagelbės aiškiai sutarti terminai.",
+    "text": "Prieš pat šventes keli žmonės vienu metu gali prisiminti, kad jiems kažko reikia skubiai. Įsivaizduokite: baigiate ataskaitą ar namų darbą, o telefone jau mirksi trečias prašymas. Išsirinkite du darbus, kurių atidėti tikrai negalima, o dėl kitų iškart pasiūlykite vėlesnį terminą. Pakankamai gerai atliktas darbas šįkart vertingesnis už tobulą, bet pavėluotą.",
+    "love": "Rūpesčiai gali persekioti ir prie vakarienės stalo. Susitarkite valandą nekalbėti apie reikalus, o į pasimatymą eikite be išankstinio vertinimo.",
+    "work": "Pastaba dėl darbo gali nuskambėti aštriau, nei buvo sumanyta. Paprašykite konkretaus pavyzdžio ir atsakykite tik atvėsus galvai.",
+    "energy": "Įtampa greičiausiai kaupsis pečiuose. Kas porą valandų atsistokite, pasirąžykite, o prieš miegą užrašykite trečiadienio darbus ir užverskite sąsiuvinį.",
+    "why": "Mėnulis Dvynių ženkle išryškins jūsų karjeros, reputacijos ir tikslų sritį, todėl reikalavimų padaugės iš kelių pusių."
+   },
+   "libra": {
+    "summary": "Svarstyklėms gruodžio 22 d. atneš šviežio oro: palanku planuoti tolimesnę kelionę, rinktis kursus ir atrasti netikėtą požiūrį į pažįstamus dalykus.",
+    "text": "Norėsis pakelti akis nuo kasdienių rūpesčių ir pažvelgti toliau. Atsiverskite žemėlapį ir išsirinkite miestą, kurio gatvėmis norėtumėte pasivaikščioti pavasarį, arba peržiūrėkite kalbos kursų pasiūlymus. Kad planas neliktų svajone, dar tą vakarą pasirinkite vieną variantą ir pasižymėkite kalendoriuje tinkamą savaitę. Abejones dėl smulkmenų išspręsite vėliau.",
+    "love": "Įdomiausi pokalbiai užsimegs apie keliones, knygas ir filmus. Pora gali kartu išsirinkti maršrutą, vienišiems trauką kels kitaip mąstantis žmogus.",
+    "work": "Naujos žinios gali praversti greičiau, nei manote. Pasidomėkite mokymais, o kelionės bilietus pirkite tik patikrinę keitimo sąlygas.",
+    "energy": "Nauji vaizdai žvalins labiau už kavą. Pasivaikščiokite rajone, kuriame retai lankotės, o prieš miegą paskaitykite kelionių knygą.",
+    "why": "Mėnulis Dvynių ženkle atvers jūsų tolimų kelionių, mokslų ir pasaulėžiūros sritį, todėl trauks nauji maršrutai ir mintys."
+   },
+   "scorpio": {
+    "summary": "Skorpionams antradienis bus reiklus dėl bendrų pinigų ir skolų, tačiau atviras pokalbis ir užrašytas susitarimas padės sumažinti įtampą.",
+    "text": "Nutylėtos sumos ims slėgti labiau nei pačios išlaidos. Tarkime, sumokėjote už bendrą dovaną, o kiti savo dalies taip ir nepervedė. Nelaukite, kol susikaups apmaudas: parašykite mandagią žinutę su suma ir data, iki kada patogu atsiskaityti. Jei skolingi esate jūs, prabilkite pirmi ir pasiūlykite aiškų grąžinimo planą.",
+    "love": "Įtarumas gali nuspalvinti ir nekaltą frazę. Poroje klauskite tiesiai, o vienišiems verta neskubėti atskleisti visko per pirmą pokalbį.",
+    "work": "Naujų paskolų ar pirkinių išsimokėtinai geriau neskubėti imtis. Perskaitykite smulkų šriftą ir klauskite, kol sąlygos taps visiškai aiškios.",
+    "energy": "Mintys gali suktis ratu iki vėlumos. Padės spartus pasivaikščiojimas sutemus, šiltas dušas ir taisyklė lovoje nieko nebeskaičiuoti.",
+    "why": "Mėnulis Dvynių ženkle palies jūsų bendrų pinigų, paskolų ir gilių pokyčių sritį, todėl neaiškumai labiau erzins."
+   },
+   "sagittarius": {
+    "summary": "Šauliams gruodžio 22 d. teks daugiau derintis prie kitų, todėl kantrybė ir tiksliai aptarti susitarimai padės išvengti bereikalingų ginčų.",
+    "text": "Du žmonės tą patį pažadą gali prisiminti visai skirtingai. Ypač kai reikia nuspręsti, pas kieno tėvus ar draugus praleisite šventinį vakarą. Leiskite kitam išsakyti viską iki galo, pakartokite, ką išgirdote, ir tik tada siūlykite savo variantą. Jei sutarti nepavyksta, padarykite pertrauką ir prie klausimo grįžkite po vakarienės.",
+    "love": "Juokas pašaipiu tonu gali užgauti, tad rinkitės švelnesnius žodžius. Vienišiems pravers daugiau klausti ir mažiau pasakoti apie save.",
+    "work": "Sutarties nepasirašykite vien todėl, kad kas nors skubina. Žodinius susitarimus dėl kainos ar terminų patvirtinkite trumpu laišku.",
+    "energy": "Svetimas tempas gali išvarginti. Raskite pusvalandį pajudėti po vieną, pavyzdžiui, pabėgiokite parke ar pasportuokite namuose su muzika.",
+    "why": "Mėnulis Dvynių ženkle atsidurs jūsų partnerystės, santuokos ir sutarčių srityje, todėl kitų norai taps garsesni."
+   },
+   "capricorn": {
+    "summary": "Ožiaragiams antradienis bus ramus ir darbingas, palankus užbaigti smulkius reikalus, susitvarkyti aplinką ir grįžti prie sveikesnio dienos ritmo.",
+    "text": "Maži nebaigti darbai užima daugiau vietos galvoje nei ant stalo. Neatsakytas laiškas, perdegusi lemputė koridoriuje, neatsiimta siunta – kiekvienam pakaks kelių minučių. Nustatykite laikmatį vienai valandai ir sutvarkykite juos iš eilės, nepradėdami nieko didelio. Laikmačiui suskambus sustokite, net jei sąrašas dar nebaigtas: likusiems darbams paskirkite atskirą laiką.",
+    "love": "Artumą kurs kasdienybė: kartu plaunami indai ar puodelis arbatos be prašymo. Vienišiems maloniai nustebinti gali pokalbis su dažnai sutinkamu žmogumi.",
+    "work": "Tvarka stalčiuose ir kompiuterio aplankuose sutaupys laiko po švenčių. Pirkite praktiškus daiktus, kuriuos naudosite kiekvieną savaitę.",
+    "energy": "Kūnas padėkos už pastovumą. Valgykite įprastu laiku, dažniau gerkite vandenį ir lipkite laiptais, kai nereikia nešti sunkių krepšių.",
+    "why": "Mėnulis Dvynių ženkle kreips jus prie kasdienio darbo, įpročių ir savijautos, todėl smulkmenos lengviau susidėlios."
+   },
+   "aquarius": {
+    "summary": "Vandeniams gruodžio 22 d. žada žaismingą nuotaiką, kurioje lengviau kurti, flirtuoti, linksmintis su vaikais ir leisti sau mažų malonumų.",
+    "text": "Kūrybai nereikės nei ypatingo įkvėpimo, nei brangių priemonių. Pasidėkite ant stalo rudo popieriaus, siūlų, džiovintų apelsinų griežinėlių ir supakuokite dovanas savaip, kad ir su juokingais eilėraščiais vietoj kortelių. Pakvieskite prisidėti vaiką, kaimyną ar bičiulį ir netaisykite jų kreivų kaspinų. Būtent tokius ryšulėlius prie eglutės visi apžiūrinės ilgiausiai.",
+    "love": "Romantikai užteks netikėto pasiūlymo: vakaro kino, sniego gniūžčių ar šokio virtuvėje. Vienišiems drąsus juokelis gali tapti pasimatymo pradžia.",
+    "work": "Neįprastas sprendimas gali sudominti ir atsargius žmones, tad parodykite eskizą. Pramogoms iš anksto numatykite ribą ir leiskite pinigus ramia sąžine.",
+    "energy": "Žaidimas atgaivins geriau nei gulėjimas ant sofos. Pasivažinėkite rogutėmis ar padainuokite, o po linksmybių leiskite sau ilgiau pamiegoti.",
+    "why": "Mėnulis Dvynių ženkle pažadins jūsų meilės, kūrybos, vaikų ir malonumų sritį, todėl norėsis žaisti ir džiaugtis."
+   },
+   "pisces": {
+    "summary": "Žuvims antradienis bus reiklus namuose, kur gali susikirsti artimųjų lūkesčiai, tačiau pasidalyti darbai ir ramus tonas padės išsaugoti jaukumą.",
+    "text": "Namuose vienu metu gali norėtis ir švaros, ir ramybės, ir kvepiančių sausainių, o rankų visam tam pritrūks. Jei ant sofos guli neišlankstyti skalbiniai, o svečiai jau klausia, kada atvykti, pakabinkite ant šaldytuvo lapą su darbais. Tegul kiekvienas įrašo savo vardą bent prie vieno. Jei gyvenate vieni, sutvarkykite tik kambarį, kuriame priimsite svečius.",
+    "love": "Sena šeimos nuoskauda gali įsiterpti į pokalbį, tad nespręskite jos paskubomis. Ir poroms, ir vienišiems tiks jaukus vakaras be didelių klausimų.",
+    "work": "Namų išlaidos gali išsiplėsti, todėl pirmiausia patikrinkite spinteles ir šaldiklį. Baldų ar remonto sprendimus palikite ramesniam metui.",
+    "energy": "Svetimos nuotaikos gali greitai nuvarginti. Susiraskite savo kampą su pledu ir muzika, o vakare anksčiau pritemdykite šviesas.",
+    "why": "Mėnulis Dvynių ženkle sujudins jūsų namų, šeimos ir šaknų sritį, todėl buityje bus daugiau šurmulio ir skirtingų nuomonių."
+   }
+  }
+ }
+}

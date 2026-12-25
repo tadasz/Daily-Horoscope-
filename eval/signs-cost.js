@@ -6,7 +6,7 @@
  *   node eval/signs-cost.js <out dir> <edition,...> <arm,...> [--confirm]
  *
  * edition  lt-day | lt-tue | lt-week | lt-month | en-day | en-tue | en-week | en-month
- * arm      <writer>:<effort>[+<editor>:<full|patch>], e.g. opus-5-5:medium+opus-5-5:full. Editors run at effort low.
+ * arm      <writer>:<effort>[+<editor>:<full|patch>[:<effort>]], e.g. opus-5-5:medium+opus-5-5:full. Editor effort defaults to low.
  *          Arms with the same writer share its first draft, so their editors are compared on the same text.
  * Without --confirm nothing is sent. Costs in the output are list prices for direct calls; batch is half.
  */
@@ -151,7 +151,7 @@ async function run(name, arm) {
       max_tokens: maxTokens,
       system: patch ? patchSystem(system) : system,
       messages: [{ role: 'user', content: user }],
-      output_config: { format: { type: 'json_schema', schema: patch ? patchSchema(data.signs.map((x) => x.sign)) : schema }, effort: editor ? effort : w[1] },
+      output_config: { format: { type: 'json_schema', schema: patch ? patchSchema(data.signs.map((x) => x.sign)) : schema }, effort: editor ? e[2] || effort : w[1] },
     };
     const { message: m, seconds } = await call(params, `${name}|${role}`);
     const u = m.usage;

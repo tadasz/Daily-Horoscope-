@@ -9,3 +9,4 @@ ephe/
 .deploy-*
 eval/out/*-dry/
 eval/out/*/key.json
+eval/out/*/calls/
