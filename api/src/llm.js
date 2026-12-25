@@ -24,6 +24,7 @@ export const MODELS = Object.freeze({
   en_writer: process.env.MODEL_EN_WRITER || DEFAULT_MODEL,
   yearly_writer: process.env.MODEL_YEARLY_WRITER || DEFAULT_MODEL,
   followup: process.env.MODEL_FOLLOWUP || DEFAULT_MODEL,
+  chat: process.env.MODEL_CHAT || DEFAULT_MODEL,
 });
 
 // Models that accept the server-side `fallbacks` parameter. Others (e.g. Haiku 5.5)
@@ -36,6 +37,9 @@ const SERVER_FALLBACK_MODELS = new Set([
   'claude-fable-5-2',
 ]);
 const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
+
+/** Opus 5.5 list price per token. An estimate for budgets and admin pages, not an invoice. */
+export const usdOf = (u) => ((u?.input_tokens || 0) * 4 + (u?.output_tokens || 0) * 20) / 1e6;
 
 export class LLMRefusalError extends Error {
   constructor(message, { category = null, explanation = null, model, usage } = {}) {
@@ -74,7 +78,8 @@ export function resolveModel({ role, model } = {}) {
  * @param {string} [opts.role]       One of the MODELS keys (preferred).
  * @param {string} [opts.model]      Explicit model id (overrides role).
  * @param {string} opts.system       System prompt.
- * @param {string} opts.user         User message text.
+ * @param {string} [opts.user]       User message text (one-shot calls).
+ * @param {Array<{role: 'user'|'assistant', content: string}>} [opts.messages]  A conversation, instead of `user`.
  * @param {object} opts.schema       JSON schema for the response (objects need additionalProperties:false).
  * @param {'low'|'medium'|'high'|'xhigh'|'max'} [opts.effort]  Omitted -> model default.
  * @param {number} [opts.maxTokens=16000]  Includes thinking tokens (thinking is always on for Opus 5.5).
@@ -85,6 +90,7 @@ export async function generateJSON({
   model,
   system,
   user,
+  messages = [{ role: 'user', content: user }],
   schema,
   effort,
   maxTokens = 16000,
@@ -99,7 +105,7 @@ export async function generateJSON({
     model: requestedModel,
     max_tokens: maxTokens,
     system,
-    messages: [{ role: 'user', content: user }],
+    messages,
     output_config: outputConfig,
   };
 

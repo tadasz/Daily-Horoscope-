@@ -14,7 +14,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import config from '../config.js';
 import { query as dbQuery } from '../db.js';
-import { generateJSON } from '../llm.js';
+import { generateJSON, usdOf } from '../llm.js';
 import { checkContent, checkStyle, checkGrammarLT, checkGenderLT, hasErrors } from '../prompts/rules.js';
 import { editorPass } from '../prompts/yearly.js';
 import { signsPrompt, signsBrief, WORDS, FIELDS } from '../prompts/signs.js';
@@ -121,8 +121,6 @@ const crossSign = (signs, lang) => checkStyle(Object.values(signs).map((d) => PR
   .filter((x) => ['repetition', 'overused', 'tic_ne_o'].includes(x.rule));
 
 // ---------------------------------------------------------------- writing
-/** Opus 5.5 list price per token. An estimate for the admin page, not an invoice. */
-const usdOf = (u) => ((u?.input_tokens || 0) * 4 + (u?.output_tokens || 0) * 20) / 1e6;
 
 const bySign = (data) => Object.fromEntries((data.signs || []).map(({ sign, ...d }) => [sign, d]));
 

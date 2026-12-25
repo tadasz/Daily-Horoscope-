@@ -13,6 +13,7 @@ import {
 import adminRouter from './routes/admin.js';
 import feedbackRouter from './routes/feedback.js';
 import checkoutRouter from './routes/checkout.js';
+import chatRouter from './routes/chat.js';
 import creemWebhookRouter from './routes/creem-webhook.js';
 import { yearlyRouter, yearlyAdminRouter, yearlyPagesRouter, startYearlySweep } from './routes/yearly.js';
 import { signPagesRouter, signAdminRouter } from './routes/signs.js';
@@ -59,6 +60,7 @@ app.use('/admin/signs', signAdminRouter);
 app.use('/admin', adminRouter);
 app.use('/api/yearly', yearlyRouter);
 app.use('/api/feedback', feedbackRouter);
+app.use('/api/chat', chatRouter);
 app.use('/checkout', checkoutRouter);
 app.use('/webhook/creem', creemWebhookRouter);
 app.get('/unsubscribe/:token', unsubscribeRoute);
@@ -89,6 +91,11 @@ app.get('/premium/welcome', (req, res) => {
 // Settings page
 app.get('/settings/:token', (req, res) => {
   res.sendFile('settings.html', { root: landingDir });
+});
+
+// Decision chat
+app.get('/chat/:token', (req, res) => {
+  res.sendFile('chat.html', { root: landingDir });
 });
 
 // Feedback page

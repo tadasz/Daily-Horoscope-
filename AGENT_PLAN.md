@@ -69,7 +69,8 @@ of your sister's wedding — want to talk it through?").
 - [ ] Memories section in `settings.html` (API is ready)
 - [ ] Email-reply agent with tools
 - [ ] Proactive check-ins from dated memories + transits
-- [ ] Telegram bot / web chat
+- [x] Web chat for decisions (`/chat/<token>`, see README)
+- [ ] Telegram bot
 
 ## Memory — how it works
 

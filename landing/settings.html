@@ -135,6 +135,7 @@
       </div>
       <h1 id="pageTitle">Settings</h1>
       <p class="desc" id="pageDesc">Update your horoscope preferences</p>
+      <p style="margin-top:12px;"><a id="chatLink" href="/" style="color:#c4b5fd;font-size:0.95em;">Ask your horoscope →</a></p>
     </header>
 
     <div class="loading" id="loading">Loading...</div>
@@ -279,6 +280,7 @@
     const token = pathParts[pathParts.length - 1];
     const params = new URLSearchParams(window.location.search);
     let lang = params.get('lang') || 'en';
+    document.getElementById('chatLink').href = `/chat/${token}`;
 
     const i18n = {
       lt: {
@@ -307,6 +309,7 @@
         style_direct_desc: 'Be apvalkalų, tiesiai į esmę',
         saveBtn: 'Išsaugoti',
         backLink: '← Grįžti į GATO',
+        chatLink: 'Paklausk savo horoskopo →',
         saved: 'Nustatymai išsaugoti!',
         gender_female: 'Moteris',
         gender_male: 'Vyras',
@@ -348,6 +351,7 @@
       set('lbl_focus', t.lbl_focus);
       set('saveBtn', t.saveBtn);
       set('backLink', t.backLink);
+      set('chatLink', t.chatLink);
 
       // Gender options
       const g = document.getElementById('gender');

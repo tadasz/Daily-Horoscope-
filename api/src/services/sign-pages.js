@@ -306,6 +306,7 @@ export const robots = (base) => `User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
+Disallow: /chat/
 Disallow: /checkout
 Disallow: /feedback/
 Disallow: /settings/

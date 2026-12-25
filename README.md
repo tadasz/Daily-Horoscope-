@@ -139,6 +139,22 @@ Texts publish without a human reading them first. `GET /admin/signs?token=…` l
 After the first deploy: check that `APP_URL` is the public address (canonical links and the sitemap use it), add the site to Google
 Search Console and Bing Webmaster Tools, submit `/sitemap.xml`, and make sure Cloudflare does not block AI crawlers.
 
+## Decision chat (Premium)
+
+`/chat/<token>` (the same private token as in `/settings/<token>`) answers "should I…?" in at most about 40 words, from the
+person's own horoscope. The link is in every daily email, on the settings page and on the page after payment.
+
+1. `services/chat.js` asks the astro service for the person's transits today and the next 6 days. `buildFacts` turns them, plus
+   the reading emailed today, into short facts with refs: `[t1] Venus trine your natal Jupiter … (strongest: Saturday)`.
+2. One Claude call (`prompts/chat.js`, role `chat`) returns a lean (yes, wait, no, open), a headline, a short answer and the refs
+   it used. The code prints the "why" line from those facts, so an answer cannot cite a transit that is not in the sky.
+3. Health, court cases and investing get no verdict, only who to ask instead. In a crisis the app shows fixed text with helplines (LT: 1809, 112).
+4. Decisions people mention are saved as memories (`source = 'chat'`), so the next daily horoscope knows about them.
+   "Clear chat" deletes the texts and those memories.
+
+Limits are per rolling 24 hours: `CHAT_PER_DAY` (20), `CHAT_FREE_PER_DAY` (0, so people without Premium see the offer) and
+`CHAT_DAILY_BUDGET_USD` (20) for everyone together. One question costs about $0.02 with Claude Opus 5.5. `MODEL_CHAT` changes the model.
+
 ## Environment Variables
 
 ```bash

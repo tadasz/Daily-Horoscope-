@@ -131,6 +131,8 @@
       <p id="confirm-text">✓ Check your inbox — your cosmic blueprint is being crafted right now</p>
     </div>
 
+    <p style="margin:20px 0;"><a id="chat-link" href="/" style="color:#c4b5fd;font-weight:600;">Making a decision? Ask your horoscope →</a></p>
+
     <div class="invite-section">
       <h2 id="invite-title">🎁 Give a friend their first reading</h2>
       <p class="desc" id="invite-desc">Know someone who'd love a personalized horoscope? Share the quiz — it takes 2 minutes and they'll get a free cosmic blueprint based on their actual birth chart.</p>
@@ -162,6 +164,9 @@
     const params = new URLSearchParams(window.location.search);
     const token = params.get('token') || '';
     const lang = params.get('lang') || 'en';
+
+    const chatLink = document.getElementById('chat-link');
+    if (token) chatLink.href = `/chat/${encodeURIComponent(token)}`; else chatLink.parentElement.remove();
 
     const shareUrl = window.location.origin + '/quiz' + (lang === 'lt' ? '?lang=lt' : '');
 
@@ -204,6 +209,7 @@
       document.getElementById('title').textContent = 'Esi viduje!';
       document.getElementById('subtitle').textContent = 'Premium aktyvuotas. Tavo pirmasis asmeninis skaitymas jau ruošiamas.';
       document.getElementById('confirm-text').textContent = '✓ Tikrink paštą — tavo kosminis portretas kuriamas dabar';
+      chatLink.textContent = 'Dvejoji dėl sprendimo? Paklausk savo horoskopo →';
       document.getElementById('invite-title').textContent = '🎁 Padovanok draugui pirmą skaitymą';
       document.getElementById('invite-desc').textContent = 'Pažįsti ką nors, kam patiktų asmeninis horoskopas? Pasidalink viktorina — užtrunka 2 minutes ir jie gaus nemokamą kosminį portretą pagal savo gimimo žemėlapį.';
       document.getElementById('btn-copy').textContent = '🔗 Kopijuoti nuorodą';

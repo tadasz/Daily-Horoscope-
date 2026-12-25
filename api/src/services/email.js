@@ -49,8 +49,11 @@ export async function sendHoroscopeEmail(user, { subject, horoscope, preheader }
   const unsubUrl = `${config.appUrl}/unsubscribe/${user.unsub_token}`;
   const feedbackUrl = `${config.appUrl}/feedback/${user.unsub_token}`;
   const settingsUrl = `${config.appUrl}/settings/${user.unsub_token}`;
+  const chatUrl = `${config.appUrl}/chat/${user.unsub_token}`;
   const isLithuanian = user.language === 'lt';
 
+  const chatText = (isLithuanian ? 'Dvejoji dėl sprendimo? Paklausk savo horoskopo' : 'Making a decision? Ask your horoscope')
+    + (user.premium ? '' : ' (Premium)');
   const todaysNumbers = isLithuanian ? 'Dienos skaičiai' : 'Today\'s Numbers';
   const personalDay = isLithuanian ? 'Tavo dienos skaičius' : 'Your personal day';
   const universalEnergy = isLithuanian ? 'Visuotinė energija' : 'Universal energy';
@@ -74,6 +77,9 @@ export async function sendHoroscopeEmail(user, { subject, horoscope, preheader }
     <div style="font-family: Georgia, 'Times New Roman', serif; max-width: 520px; margin: 0 auto; padding: 20px; color: #2d2d2d;">
       <p style="font-size: 17px; line-height: 1.7; margin-bottom: 20px;">
         ${horoscope.replace(/\n/g, '<br>')}
+      </p>
+      <p style="font-size: 16px; margin-bottom: 20px;">
+        <a href="${chatUrl}" style="color: #6b4c9a; font-weight: bold;">${chatText} →</a>
       </p>
       ${numerology ? `
       <div style="background: #f8f6fc; border-radius: 8px; padding: 14px 18px; margin: 24px 0;">
@@ -116,7 +122,7 @@ export async function sendHoroscopeEmail(user, { subject, horoscope, preheader }
     from: { email: config.sweego.fromEmail, name: config.sweego.fromName },
     subject: subject,
     'message-html': htmlBody,
-    'message-txt': `${horoscope}\n\n${numerology ? `${personalDayPlain}: ${numerology.personalDay} · ${universalPlain}: ${numerology.universalDay}\n\n` : ''}${plainQuestionsText}\n\n${settingsText}: ${settingsUrl}\n${plainUnsubText}: ${unsubUrl}`,
+    'message-txt': `${horoscope}\n\n${chatText}: ${chatUrl}\n\n${numerology ? `${personalDayPlain}: ${numerology.personalDay} · ${universalPlain}: ${numerology.universalDay}\n\n` : ''}${plainQuestionsText}\n\n${settingsText}: ${settingsUrl}\n${plainUnsubText}: ${unsubUrl}`,
     'campaign-type': 'transac',
     headers: { 'Reply-To': config.sweego.replyEmail },
     'dry-run': false,

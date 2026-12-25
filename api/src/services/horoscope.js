@@ -16,28 +16,31 @@ const HOROSCOPE_SCHEMA = {
 
 const NULLABLE_STRING = { anyOf: [{ type: 'string' }, { type: 'null' }] };
 
+/** Facts to remember, as returned by the model (validated in services/memory.js). Shared with the chat. */
+export const MEMORIES_SCHEMA = {
+  type: 'array',
+  items: {
+    type: 'object',
+    properties: {
+      content: { type: 'string' },
+      category: {
+        type: 'string',
+        enum: ['life_event', 'relationship', 'career', 'health', 'goal', 'feeling', 'preference', 'other'],
+      },
+      importance: { type: 'integer' },
+      event_date: NULLABLE_STRING, // YYYY-MM-DD
+      replaces: NULLABLE_STRING,   // ref of an existing memory, e.g. "m3"
+    },
+    required: ['content', 'category', 'importance', 'event_date', 'replaces'],
+    additionalProperties: false,
+  },
+};
+
 const FOLLOWUP_SCHEMA = {
   type: 'object',
   properties: {
     followup: { type: 'string' },
-    memories: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          content: { type: 'string' },
-          category: {
-            type: 'string',
-            enum: ['life_event', 'relationship', 'career', 'health', 'goal', 'feeling', 'preference', 'other'],
-          },
-          importance: { type: 'integer' },
-          event_date: NULLABLE_STRING, // YYYY-MM-DD
-          replaces: NULLABLE_STRING,   // ref of an existing memory, e.g. "m3"
-        },
-        required: ['content', 'category', 'importance', 'event_date', 'replaces'],
-        additionalProperties: false,
-      },
-    },
+    memories: MEMORIES_SCHEMA,
   },
   required: ['followup', 'memories'],
   additionalProperties: false,
@@ -276,6 +279,15 @@ Jei tekstas geras — grąžink nepakeistą.
 
 Atsakyk JSON: {"subject": "pataisyta antraštė", "preheader": "pataisytas preheader", "horoscope": "pataisytas tekstas"}`;
 
+/** What is worth remembering. Shared with the chat (prompts/chat.js). */
+export const MEMORY_RULES = `- Only durable, specific facts: life events, relationships, work, goals, feelings that persist, preferences about readings.
+- Skip small talk and anything already in "What I remember" unless it changed.
+- If a fact updates an existing memory (e.g. "interviewing" -> "got the job"), set "replaces" to that memory's ref (e.g. "m3"); otherwise null.
+- If the fact has a date (an upcoming interview, a wedding, a breakup last week), resolve it to YYYY-MM-DD using today's date; otherwise null.
+- Write each memory as one short third-person sentence in English (e.g. "Has a job interview at a design agency").
+- Return 0-3 memories; an empty list if nothing is worth remembering.
+- importance: 1 (minor) to 5 (life-defining).`;
+
 const SYSTEM_FOLLOWUP = `You are their personal astrologer. They just replied to today's horoscope.
 Be warm, insightful, and connect their response to their astrological chart.
 Rules:
@@ -286,13 +298,7 @@ Rules:
 - Reply in the same language they wrote in
 
 Then decide what to REMEMBER about this person for future readings ("memories").
-- Only durable, specific facts: life events, relationships, work, goals, feelings that persist, preferences about readings.
-- Skip small talk and anything already in "What I remember" unless it changed.
-- If a fact updates an existing memory (e.g. "interviewing" -> "got the job"), set "replaces" to that memory's ref (e.g. "m3"); otherwise null.
-- If the fact has a date (an upcoming interview, a wedding, a breakup last week), resolve it to YYYY-MM-DD using today's date; otherwise null.
-- Write each memory as one short third-person sentence in English (e.g. "Has a job interview at a design agency").
-- Return 0-3 memories; an empty list if nothing is worth remembering.
-- importance: 1 (minor) to 5 (life-defining).`;
+${MEMORY_RULES}`;
 
 
 /**

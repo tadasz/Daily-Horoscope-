@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="/favicon.svg">
+  <title>GATO: ask your horoscope</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0a0a1a; color: #e0e0e0; line-height: 1.5;
+      min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+    }
+    header, main, .dock > * { width: 100%; max-width: 560px; margin: 0 auto; }
+    .dock > * { max-width: 520px; }
+    header { padding: 20px 20px 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .logo { font-weight: 700; color: #fbbf24; font-size: 0.95em; }
+    h1 { font-size: 1.25em; margin-top: 4px; text-wrap: balance; }
+    main { flex: 1; padding: 8px 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+    .msg { max-width: 88%; padding: 12px 16px; border-radius: 16px; overflow-wrap: anywhere; }
+    .me { align-self: flex-end; background: #5b21b6; color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+    .bot { align-self: flex-start; background: #17172b; border: 1px solid #2a2a45; border-bottom-left-radius: 4px; }
+    .headline { font-weight: 700; font-size: 1.08em; margin-bottom: 4px; }
+    .yes .headline { color: #6ee7b7; }
+    .wait .headline { color: #fbbf24; }
+    .no .headline { color: #fca5a5; }
+    .headline .icon { margin-right: 6px; }
+    .why { margin-top: 10px; padding-top: 8px; border-top: 1px solid #2a2a45; font-size: 0.82em; color: #a8a8c4; list-style: none; }
+    .why li::before { content: '✦ '; color: #a78bfa; }
+    .help { display: inline-block; margin-top: 12px; }
+    .reading { font-size: 0.95em; }
+    .reading summary { cursor: pointer; font-weight: 600; min-height: 28px; }
+    .reading p { margin-top: 8px; white-space: pre-line; color: #c9c9dc; }
+    .status { text-align: center; color: #a8a8c4; padding: 24px 0; }
+    .typing span { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #a78bfa; animation: blink 1.2s infinite; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .typing span { animation: none; } }
+
+    .ideas { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+    button, .btn { font: inherit; cursor: pointer; border: none; min-height: 44px; border-radius: 12px; }
+    .idea { padding: 10px 16px; background: none; color: #c4b5fd; border: 1px solid #4c3d80; text-align: left; }
+    .idea:hover { background: #1b1633; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 20px; background: #7c3aed; color: #fff; font-weight: 600; text-decoration: none; }
+    .btn:hover { background: #6d28d9; }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .link { background: none; color: #a8a8c4; font-size: 0.85em; padding: 0 4px; white-space: nowrap; }
+    .link:hover { color: #e0e0e0; }
+    button:focus-visible, .btn:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+
+    .dock { position: sticky; bottom: 0; background: #0a0a1a; border-top: 1px solid #22223a; padding: 12px 20px calc(10px + env(safe-area-inset-bottom)); }
+    form { display: flex; gap: 10px; align-items: flex-end; }
+    textarea {
+      flex: 1; min-width: 0; min-height: 44px; max-height: 140px; padding: 10px 14px; resize: none; font: inherit; font-size: 16px;
+      color: #e0e0e0; background: #17172b; border: 1px solid #3a3a5c; border-radius: 12px;
+    }
+    textarea::placeholder { color: #8d8da8; }
+    .note { font-size: 0.78em; color: #8d8da8; text-align: center; padding-top: 8px; }
+    .error { color: #fca5a5; font-size: 0.9em; padding-bottom: 8px; }
+    .paywall { text-align: center; padding: 6px 0; }
+    .paywall h2 { font-size: 1.05em; margin-bottom: 4px; }
+    .paywall p { color: #c9c9dc; font-size: 0.92em; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="logo">🐱 GATO</div>
+      <h1 id="title">Ask your horoscope</h1>
+    </div>
+    <button class="link" id="clear" type="button" hidden>Clear chat</button>
+  </header>
+
+  <main id="log" role="log" aria-live="polite"><p class="status" id="status">…</p></main>
+
+  <div class="dock" id="dock" hidden>
+    <p class="error" id="error" role="alert" hidden></p>
+    <form id="form">
+      <textarea id="q" rows="1" enterkeyhint="send"></textarea>
+      <button class="btn" id="send" type="submit" disabled>Ask</button>
+    </form>
+    <div class="paywall" id="paywall" hidden>
+      <h2 id="pw-title"></h2>
+      <p id="pw-text"></p>
+      <button class="btn" id="buy" type="button"></button>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+
+  <script>
+    const WORDS = {
+      en: {
+        title: 'Ask your horoscope', hello: (n) => `Hi${n ? ` ${n}` : ''}! What are you deciding?`, hint: 'Should I…?', send: 'Ask', label: 'Your question',
+        reading: "Today's horoscope", thinking: 'Reading your sky', clear: 'Clear chat',
+        clearConfirm: 'Delete this conversation and everything noted from it?',
+        ideas: ['Is today good for a hard conversation?', 'Which day this week should I ask for a raise?', 'Buy it now or wait?'],
+        left: (n) => (n === 1 ? '1 question left today.' : `${n} questions left today.`), note: 'For reflection, not professional advice. The decision is yours.',
+        pwTitle: 'Asking your horoscope is part of Premium', pwText: 'Short answers to your “should I…?”, read from your own birth chart. €7.99 a month.', buy: 'Get Premium',
+        call: 'Find a helpline', callUrl: 'https://findahelpline.com',
+        errors: {
+          not_found: 'This link does not work. Open the chat from your latest horoscope email.', limit: 'You have used all your questions for today. Come back tomorrow.',
+          busy: 'One question at a time: the last answer is still on its way.', invalid: 'Please write a question of up to 500 characters.',
+          unavailable: 'No answer came through. Please try again in a minute.', checkout: 'Checkout did not open. Please try again in a minute.',
+        },
+      },
+      lt: {
+        title: 'Paklausk savo horoskopo', hello: (n) => `Labas${n ? `, ${n}` : ''}! Dėl ko dvejoji?`, hint: 'Ar man verta…?', send: 'Klausti', label: 'Tavo klausimas',
+        reading: 'Šiandienos horoskopas', thinking: 'Skaitau tavo dangų', clear: 'Ištrinti pokalbį',
+        clearConfirm: 'Ištrinti šį pokalbį ir viską, kas iš jo įsiminta?',
+        ideas: ['Ar šiandien tinkama diena rimtam pokalbiui?', 'Kurią šios savaitės dieną prašyti didesnės algos?', 'Pirkti dabar ar palaukti?'],
+        left: (n) => `Liko klausimų šiandien: ${n}.`, note: 'Tai peno apmąstymams, o ne specialisto patarimas. Sprendi tu.',
+        pwTitle: 'Klausimai horoskopui yra Premium dalis', pwText: 'Trumpi atsakymai į tavo „ar man verta…?“ pagal tavo gimimo žemėlapį. 7,99 € per mėnesį.', buy: 'Gauti Premium',
+        call: 'Skambinti 1809', callUrl: 'tel:1809',
+        errors: {
+          not_found: 'Ši nuoroda neveikia. Atidaryk pokalbį iš naujausio horoskopo laiško.', limit: 'Šiandienos klausimus jau išnaudojai. Grįžk rytoj.',
+          busy: 'Po vieną klausimą: ankstesnis atsakymas dar pakeliui.', invalid: 'Parašyk klausimą iki 500 ženklų.',
+          unavailable: 'Atsakymo gauti nepavyko. Pabandyk dar kartą po minutės.', checkout: 'Apmokėjimo atidaryti nepavyko. Pabandyk dar kartą po minutės.',
+        },
+      },
+    };
+    const ICONS = { yes: '✓', wait: '◷', no: '✕' };
+    const $ = (id) => document.getElementById(id);
+    const token = location.pathname.split('/')[2] || '';
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    let w = WORDS[(navigator.language || '').startsWith('lt') ? 'lt' : 'en'];
+    let premium = false; let left = 0; let waiting = false;
+
+    /** All text goes in as text, never as HTML. */
+    function el(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    function add(node) {
+      $('log').append(node);
+      window.scrollTo({ top: document.body.scrollHeight });
+      return node;
+    }
+
+    async function api(method, body) {
+      const url = `/api/chat/${encodeURIComponent(token)}${method === 'GET' ? `?tz=${encodeURIComponent(tz)}` : ''}`;
+      let res; let data = null;
+      try {
+        res = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) });
+        data = await res.json();
+      } catch { /* offline, or a proxy error page */ }
+      if (!res?.ok || !data) throw new Error(data?.error || 'unavailable');
+      return data;
+    }
+
+    const question = (text) => el('div', 'msg me', text);
+    function answer(r) {
+      const box = el('div', `msg bot ${r.lean}`);
+      if (r.headline) {
+        const h = el('p', 'headline');
+        if (ICONS[r.lean]) { const i = el('span', 'icon', ICONS[r.lean]); i.setAttribute('aria-hidden', 'true'); h.append(i); }
+        h.append(r.headline);
+        box.append(h);
+      }
+      box.append(el('p', '', r.answer));
+      if (r.lean === 'crisis') {
+        const a = el('a', 'btn help', w.call);
+        a.href = w.callUrl;
+        box.append(a);
+      }
+      if (r.why?.length) {
+        const ul = el('ul', 'why');
+        r.why.forEach((x) => ul.append(el('li', '', `${x.label} · ${x.when}`)));
+        box.append(ul);
+      }
+      return box;
+    }
+
+    function showError(code) {
+      $('error').textContent = code ? w.errors[code] || w.errors.unavailable : '';
+      $('error').hidden = !code;
+    }
+    /** Which of the three the dock shows: the question field, the Premium offer, or "come back tomorrow". */
+    function dock() {
+      $('dock').hidden = false;
+      $('form').hidden = left <= 0;
+      $('paywall').hidden = left > 0 || premium;
+      if (left <= 0 && premium) showError('limit');
+      $('note').textContent = left > 0 && left <= 5 ? `${w.left(left)} ${w.note}` : w.note;
+      $('send').disabled = waiting || !$('q').value.trim();
+    }
+    function ideas() {
+      const box = el('div', 'ideas');
+      box.id = 'ideas';
+      w.ideas.forEach((t) => {
+        const b = el('button', 'idea', t);
+        b.type = 'button';
+        b.onclick = () => send(t);
+        box.append(b);
+      });
+      return box;
+    }
+
+    function render(data) {
+      $('log').textContent = '';
+      if (data.reading) {
+        const box = el('details', 'msg bot reading');
+        box.open = !data.turns.length;
+        box.append(el('summary', '', w.reading), el('p', '', data.reading.text));
+        $('log').append(box);
+      }
+      $('log').append(el('div', 'msg bot', w.hello(data.name)));
+      data.turns.forEach((t) => $('log').append(question(t.question), answer(t.reply)));
+      if (!data.turns.length && left > 0) $('log').append(ideas());
+      $('clear').hidden = !data.turns.length;
+      dock();
+      if (data.turns.length) window.scrollTo({ top: document.body.scrollHeight });
+    }
+
+    async function load() {
+      try {
+        const data = await api('GET');
+        w = WORDS[data.language] || WORDS.en;
+        document.documentElement.lang = data.language;
+        premium = data.premium; left = data.left;
+        document.title = `GATO: ${w.title}`;
+        $('title').textContent = w.title;
+        $('clear').textContent = w.clear;
+        $('q').placeholder = w.hint; $('q').maxLength = data.max_length; $('q').setAttribute('aria-label', w.label);
+        $('send').textContent = w.send;
+        $('pw-title').textContent = w.pwTitle; $('pw-text').textContent = w.pwText; $('buy').textContent = w.buy;
+        render(data);
+      } catch (e) {
+        $('status').textContent = w.errors[e.message] || w.errors.unavailable;
+      }
+    }
+
+    async function send(text) {
+      text = text.trim();
+      if (!text || waiting) return;
+      waiting = true;
+      showError(null);
+      $('ideas')?.remove();
+      const mine = add(question(text));
+      const typing = el('div', 'msg bot typing');
+      typing.setAttribute('aria-label', w.thinking);
+      typing.append(el('span'), el('span'), el('span'));
+      add(typing);
+      $('q').value = ''; grow(); dock();
+      try {
+        const r = await api('POST', { message: text, tz });
+        left = r.left;
+        typing.remove();
+        add(answer(r.reply));
+        $('clear').hidden = false;
+      } catch (e) {
+        // Nothing was stored, so the question goes back to the field
+        typing.remove(); mine.remove();
+        $('q').value = text; grow();
+        if (['premium', 'limit'].includes(e.message)) left = 0;
+        if (e.message !== 'premium') showError(e.message);
+      } finally {
+        waiting = false;
+        dock();
+      }
+    }
+
+    function grow() { $('q').style.height = 'auto'; $('q').style.height = `${$('q').scrollHeight + 2}px`; }
+    $('q').addEventListener('input', () => { grow(); dock(); });
+    $('q').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send($('q').value); }
+    });
+    $('form').addEventListener('submit', (e) => { e.preventDefault(); send($('q').value); });
+    $('clear').addEventListener('click', async () => {
+      if (waiting || !confirm(w.clearConfirm)) return;
+      showError(null);
+      try { await api('DELETE'); await load(); } catch (e) { showError(e.message); }
+    });
+    $('buy').addEventListener('click', async () => {
+      $('buy').disabled = true;
+      try {
+        const res = await fetch('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+        const data = await res.json();
+        if (data.status === 'already_premium') return location.reload();
+        if (!data.checkout_url) throw new Error();
+        location.href = data.checkout_url;
+      } catch { showError('checkout'); $('buy').disabled = false; }
+    });
+    load();
+  </script>
+</body>
+</html>
